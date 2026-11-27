@@ -438,6 +438,8 @@ kronspice/
 ├── kicad/                      # SPICE netlist → .kicad_sch: drawn wires to one rail per net (≤ 1000 elements) or net labels; Read checks connectivity from geometry
 ├── report/                     # results sheet: MNA vs Kron torn solution, links (torn branches) with current and voltage, power invariance
 ├── netlist/                    # SPICE netlist lexer, parser, .subckt expansion, .param
+│   ├── preprocess.go           # .include/.inc, .param (lazy, scoped, cycle-checked), .subckt/.ends with params:, X expansion (ngspice names R.X1.R1, x1.node), .global; ParseFile
+│   ├── expr.go                 # {expr} / 'expr' evaluator: + − * / % ^ **, comparisons, && || !, c ? a : b, pi, sqrt … pwr
 │   └── units.go                # engineering suffixes: f p n u m k meg g t, mil
 ├── exchange/                   # external energy channels + ports carried by EVERY element (§3.1)
 │   ├── channel.go              # channel registry: light, thermal, magnetic, …, neutrino, reserved slots
@@ -445,6 +447,8 @@ kronspice/
 │   └── base.go                 # device.Base embeds this: all channels present, default "not modeled"
 ├── circuit/                    # in-memory circuit model (nodes, elements, models)
 │   ├── builder.go              # programmatic API used by the GA (no text parsing)
+│   ├── royer.go                # Royer stage as a composite of the U core, two NPNs, base resistors, start resistor and base-return diode; RoyerFrequency (§3j)
+│   ├── magamp.go               # half-wave self-saturating magnetic amplifier as a composite: U core (gate, control, feedback windings), rectifier, filter C (§3j)
 │   └── ece.go                  # hypothetical ECE / ECE2 spin-connection terms on R, L, C, K (.ece; H48): forms, per-element ω₀, κ
 ├── device/                     # one file per device family
 │   ├── device.go               # Device interface, stamping context
@@ -452,11 +456,9 @@ kronspice/
 │   ├── source.go               # V, I; DC, PULSE, SIN, PWL, EXP, AC
 │   ├── environment.go          # environment-driven sources: photovoltaic cell, thermoelectric (later)
 │   ├── controlled.go           # E, F, G, H
-│   ├── switch.go               # S, W
-│   ├── arc.go                  # arc / spark-gap models: Cassie, Mayr, combined (§3g)
-│   ├── core.go                 # saturable magnetic core with hysteresis (Jiles–Atherton) (§3j)
-│   ├── royer.go                # Royer self-oscillating converter stage (§3j)
-│   ├── magamp.go               # self-saturating magnetic amplifier on the core model (§3j)
+│   ├── switch.go               # S, W: hysteretic (VT ± VH) or smooth (VH < 0) switches; state held over a transient step, crossings located by StepLimiter
+│   ├── arc.go                  # A element: arc / spark gap, Mayr, Cassie, Habedank (series) laws, breakdown at VBD; exact constant-current step, thermal port (§3g)
+│   ├── core.go                 # U element: Jiles–Atherton saturable core with N windings; pinning loss μ0k(1−c)|dMirr| on the thermal port = loop area (§3j)
 │   ├── diode.go                # D (SPICE3 level-1 diode)
 │   ├── behavioral.go           # B: PWL nonlinear elements — N-type i=f(v), S-type v=g(i), controlled sources
 │   ├── ece.go                  # ECE / ECE2 terms in the R, L, C, K stamps: body voltage α_a·φ_a − α_b·φ_b, torsion s·cω₀L, mutual s·cω₀M; power as model-supplied
@@ -2692,11 +2694,17 @@ one.
 
 **Models needed.** `device/core.go`: saturable magnetic core with
 hysteresis (Jiles–Atherton), required for the Royer transformer to saturate
-and set the frequency. `device/royer.go`: the Royer stage as a composite
-(two switches, centre-tapped saturable transformer, feedback winding).
-`device/magamp.go`: self-saturating magnetic amplifier (half- and
-full-wave) built on `device/core.go`, with control winding, load windings,
-series rectifiers and optional feedback winding. `fluid/mist.go`: a
+and set the frequency. `circuit/royer.go`: the Royer stage as a composite
+of ordinary elements (two switches, centre-tapped saturable transformer,
+feedback winding) built by `Builder.Royer`, so every loss stays on its own
+ledger row. `circuit/magamp.go`: self-saturating magnetic amplifier
+(half-wave so far) built by `Builder.MagAmp` on `device/core.go`, with
+control winding, load winding, series rectifier, optional filter capacitor
+and feedback winding. As implemented: the Royer stage switches at
+B = V/(4·N·Ae·f) between 0.9 and 1.0 of μ0·Ms, rising with the supply;
+the magnetic amplifier's output rises monotonically with control current,
+and 20 feedback turns raise its transfer slope 4.8× (`analysis/royer_test.go`,
+`analysis/magamp_test.go`). `fluid/mist.go`: a
 two-phase gap medium (air or other gas plus water droplets) with droplet
 size distribution, liquid water content, droplet conductivity (H₂O or D₂O,
 from `fluid/media.go`) and evaporation, setting the arc model's (§3g)
