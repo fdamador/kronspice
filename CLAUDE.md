@@ -500,6 +500,7 @@ kronspice/
 │   ├── ece.go                  # ECE / ECE2 terms in Kron's frame (H48): torsion in the coil relation, mutual torsion as a chord, scalar term via control coils to the datum; ledger operating points
 │   ├── nonlinear.go            # nonlinear circuits in Kron's frame: state-dependent primitive device tensors (M9c.1)
 │   ├── machine.go              # Kron's machine dynamics: Christoffel symbols, rotating (non-holonomic) frames (M9c.1)
+│   ├── machineac.go            # machines at speed (Kron 1951 Epilogue eqs. 12–34): frames III/IV on several shafts, absolute-frequency tensor n and Z = n⁻¹R + jX, commutator brush axes; cascade, R_r/s, DC motor and eq. 11 Lorentz twins
 │   ├── gaframe.go              # Kron's network in geometric algebra: branch space, loop/cut-set blades (§3b)
 │   ├── ehline.go               # Kron's plane-wave network (two LC ladders) with the Euler–Heisenberg vacuum as a nonlinear state-dependent primitive: q = A·D(E, B̄), I = Δ·H(B, Ē), leapfrog + Newton per cell; light-by-light phase shifts (16a, 28a, 0, 7a, 4a)
 │   ├── gauge.go                # gauge theory on Kron's network (H22): cell complex (Grad, Curl, Div; Aᵀ·C = 0), U(1) field with Gauss generator, Hamiltonian ½Cv² + ½Li², Yee grid = em/fdtd.go; SU(3) link variables, Wilson loops, non-abelian Gauss law, composition defect
