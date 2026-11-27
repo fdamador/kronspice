@@ -179,14 +179,14 @@ func (j *JacobianTearing) Stats() JacobianStats {
 func (j *JacobianTearing) Matrix(n int) (solver.Matrix, error) {
 	return newTorn[float64](n, j, math.Abs, func(f float64) float64 { return f }, func(n int) (fallbackSolver[float64], error) {
 		return solver.NewMatrix(n, solver.Auto)
-	})
+	}, func(n int) (fallbackSolver[float64], error) { return solver.NewSparse(n) })
 }
 
 // CMatrix makes a torn complex system (AC).
 func (j *JacobianTearing) CMatrix(n int) (solver.CMatrix, error) {
 	return newTorn[complex128](n, j, cmplx.Abs, func(f float64) complex128 { return complex(f, 0) }, func(n int) (fallbackSolver[complex128], error) {
 		return solver.NewCMatrix(n, solver.Auto)
-	})
+	}, func(n int) (fallbackSolver[complex128], error) { return solver.NewCSparse(n) })
 }
 
 type num interface{ float64 | complex128 }
@@ -212,13 +212,23 @@ type tornMat[T num] struct {
 	plan     *tornPlan[T]
 	newFB    func(int) (fallbackSolver[T], error)
 	fallback fallbackSolver[T]
+	// newSparse makes the sparse LU of a large piece (nil: dense only).
+	newSparse func(int) (fallbackSolver[T], error)
+
+	// Stamp-order cache: devices stamp in the same order every Newton
+	// iteration, so the k-th Add after Clear usually hits the same slot
+	// as last time; replaying the sequence avoids a map lookup per stamp
+	// (as solver.sparseLU does).
+	seqKey  []int64
+	seqSlot []int32
+	cursor  int
 }
 
-func newTorn[T num](n int, j *JacobianTearing, abs func(T) float64, real func(float64) T, fb func(int) (fallbackSolver[T], error)) (*tornMat[T], error) {
+func newTorn[T num](n int, j *JacobianTearing, abs func(T) float64, real func(float64) T, fb, sp func(int) (fallbackSolver[T], error)) (*tornMat[T], error) {
 	if n <= 0 {
 		return nil, fmt.Errorf("%w: %d unknowns", solver.ErrBadSize, n)
 	}
-	return &tornMat[T]{n: n, jt: j, abs: abs, real: real, slot: map[int64]int32{}, newFB: fb}, nil
+	return &tornMat[T]{n: n, jt: j, abs: abs, real: real, slot: map[int64]int32{}, newFB: fb, newSparse: sp}, nil
 }
 
 func (m *tornMat[T]) Size() int { return m.n }
@@ -228,6 +238,7 @@ func (m *tornMat[T]) Clear() {
 	for i := range m.val {
 		m.val[i] = zero
 	}
+	m.cursor = 0
 }
 
 func (m *tornMat[T]) Add(i, j int, v T) {
@@ -235,6 +246,11 @@ func (m *tornMat[T]) Add(i, j int, v T) {
 		return
 	}
 	k := int64(i)*int64(m.n) + int64(j)
+	if c := m.cursor; c < len(m.seqKey) && m.seqKey[c] == k {
+		m.val[m.seqSlot[c]] += v
+		m.cursor++
+		return
+	}
 	s, ok := m.slot[k]
 	if !ok {
 		s = int32(len(m.val))
@@ -245,6 +261,14 @@ func (m *tornMat[T]) Add(i, j int, v T) {
 		m.plan = nil
 	}
 	m.val[s] += v
+	// Record the stamp sequence: overwrite from the cursor on a miss.
+	c := m.cursor
+	if c < len(m.seqKey) {
+		m.seqKey[c], m.seqSlot[c] = k, s
+	} else {
+		m.seqKey, m.seqSlot = append(m.seqKey, k), append(m.seqSlot, s)
+	}
+	m.cursor++
 }
 
 func (m *tornMat[T]) AbsProduct(x []T, y []float64) {
@@ -279,7 +303,7 @@ type tpiece[T num] struct {
 	li    []int32 // local row and column of each block slot
 	lj    []int32
 	ports []int32 // indices into plan.rows of the coupling rows in this piece
-	lu    *denseLU[T]
+	lu    pieceLU[T]
 	last  []T
 	have  bool
 	W     [][]T // per port: B⁻¹·e_row, local
@@ -362,7 +386,15 @@ func (m *tornMat[T]) buildPlan() error {
 		if nl > solver.MaxDense {
 			return fmt.Errorf("%w: torn piece of %d unknowns", solver.ErrBadSize, nl)
 		}
-		pc.lu = newDenseLU[T](nl, m.abs, m.real)
+		if nl >= solver.DenseThreshold && m.newSparse != nil {
+			sp, err := m.newSparse(nl)
+			if err != nil {
+				return err
+			}
+			pc.lu = &sparsePiece[T]{m: sp}
+		} else {
+			pc.lu = newDenseLU[T](nl, m.abs, m.real)
+		}
 		pc.last = make([]T, len(pc.slots))
 		pc.ent = make([]lent[T], len(pc.slots))
 		pc.W = make([][]T, len(pc.ports))
@@ -475,7 +507,10 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 				u[i] = zero
 			}
 			u[p.local[p.rows[rk]]] = 1
-			pc.lu.solve(u, pc.W[k])
+			if err := pc.lu.solve(u, pc.W[k]); err != nil {
+				pc.have = false
+				return false, usedStale
+			}
 		}
 		pc.have = true
 	}
@@ -503,7 +538,7 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 			return false, usedStale
 		}
 	}
-	apply := func(rhs, out []T) {
+	apply := func(rhs, out []T) bool {
 		z := out
 		for _, pc := range p.pieces {
 			nz := false
@@ -517,13 +552,15 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 				}
 				continue
 			}
-			pc.lu.solve(pc.b, pc.xl)
+			if pc.lu.solve(pc.b, pc.xl) != nil {
+				return false
+			}
 			for li, g := range pc.idx {
 				z[g] = pc.xl[li]
 			}
 		}
 		if p.icN == 0 {
-			return
+			return true
 		}
 		for a := range p.h {
 			p.h[a] = zero
@@ -531,7 +568,7 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 		for _, s := range p.off {
 			p.h[p.rowIdx[m.ri[s]]] += m.val[s] * z[m.ci[s]]
 		}
-		p.ic.solve(p.h, p.w)
+		_ = p.ic.solve(p.h, p.w)
 		for _, pc := range p.pieces {
 			for k, rk := range pc.ports {
 				wk := p.w[rk]
@@ -544,8 +581,11 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 				}
 			}
 		}
+		return true
 	}
-	apply(b, x)
+	if !apply(b, x) {
+		return false, usedStale
+	}
 	berr := math.Inf(1)
 	for pass := 0; pass <= maxRefine; pass++ {
 		for i := range p.r {
@@ -568,7 +608,9 @@ func (m *tornMat[T]) torn(b, x []T, allowStale bool) (ok, usedStale bool) {
 		if berr <= refineDone || pass == maxRefine {
 			break
 		}
-		apply(p.r, p.dx)
+		if !apply(p.r, p.dx) {
+			return false, usedStale
+		}
 		for i := range x {
 			x[i] += p.dx[i]
 		}
@@ -678,9 +720,32 @@ func (d *denseLU[T]) factor(ent []lent[T]) error {
 	return nil
 }
 
+// pieceLU factors and solves one diagonal block of a torn Jacobian.
+type pieceLU[T num] interface {
+	factor(ent []lent[T]) error
+	solve(b, x []T) error
+}
+
+// sparsePiece is the LU of a large piece on the sparse Gilbert–Peierls
+// backend (solver.Sparse), whose ordering is computed once for the piece's
+// pattern and reused at every refactorization. A torn piece is then solved
+// in time proportional to its factors, as MNA solves the whole matrix,
+// instead of the O(n²) of a dense substitution (doc/M9c.md, "Speed").
+type sparsePiece[T num] struct{ m fallbackSolver[T] }
+
+func (s *sparsePiece[T]) factor(ent []lent[T]) error {
+	s.m.Clear()
+	for _, e := range ent {
+		s.m.Add(int(e.i), int(e.j), e.v)
+	}
+	return nil // factored, and checked, at the first solve
+}
+
+func (s *sparsePiece[T]) solve(b, x []T) error { return s.m.Solve(b, x) }
+
 // solve solves with the factors; x is its working storage (b is not
 // changed, and b and x must differ).
-func (d *denseLU[T]) solve(b, x []T) {
+func (d *denseLU[T]) solve(b, x []T) error {
 	n := d.n
 	lu := d.lu
 	for i := range x {
@@ -708,4 +773,5 @@ func (d *denseLU[T]) solve(b, x []T) {
 	for j := range x {
 		x[j] *= d.ct[j]
 	}
+	return nil
 }
