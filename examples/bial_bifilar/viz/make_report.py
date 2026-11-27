@@ -4,9 +4,10 @@
 
 python examples/bial_bifilar/viz/make_report.py examples/bial_bifilar/bial_bifilar_report.pdf
 
-Numbers come from examples/bial_bifilar/README.md and from the run report it
-links, doc/experiments/bial_bifilar_run2.md (seed 1, 5 weighted-sum runs per
-variant, population 40, 30 generations). The example has no run_output.txt and
+Numbers come from examples/bial_bifilar/README.md and from the run reports it
+links, doc/experiments/bial_bifilar_run2.md (turn-to-turn coil model) and
+bial_bifilar_run3.md (Knight's coil model, the default; seed 1, 5 weighted-sum
+runs per variant, population 40, 30 generations). The example has no run_output.txt and
 no PNG figures (the equivalent-circuit drawings in doc/experiments are SVG).
 """
 import os
@@ -21,7 +22,7 @@ def build(out):
     r = Report("examples/bial_bifilar", "Bi–Al capacitor element with a bifilar coil",
                "The project's first experiment: Q at resonance against stored energy per volume, with every "
                "joule traced to its port — CLAUDE.md §3e, milestone M5a", "CLAUDE.md §3e, M5a",
-               "run 2, seed 1, 5 weighted-sum runs × population 40 × 30 generations per variant")
+               "runs 2 and 3, seed 1, 5 weighted-sum runs × population 40 × 30 generations per variant")
 
     r.h1("Summary")
     r.p("A bismuth–aluminium capacitor element and a bifilar coil (Tesla, US 512,340) are connected in parallel and "
@@ -40,8 +41,9 @@ def build(out):
         "(on 13 of 59 dry designs by more than 0.1 %), but leaves the stored energy unchanged and raises Q on no dry design.",
         "<b>The ledger closes:</b> worst per-point residual 1.6×10<super>−14</super> of peak power, worst integration mismatch "
         "7.9×10<super>−4</super> of the energy taken in, model-supplied energy 0 J.",
-        "<b>The coil model is superseded for prediction</b> (Knight 2016): the Q and resonance values must be re-run with "
-        "the helical-line model before they are relied on.",
+        "<b>Re-checked with Knight's coil model (run 3): the values stand.</b> With the self-capacitance from Knight's "
+        "helical-line model (em/helix.go, now the default) the run-2 extreme designs move by less than 1 % in f<sub>0</sub> "
+        "and Q, because a bifilar coil's self-capacitance is almost all strand-to-strand coupling, which both models share.",
     ])
 
     r.h1("Background")
@@ -68,8 +70,12 @@ def build(out):
          "charge transfer), geometric plate capacitance; plate capacity by Faraday's law", "chemical port"],
     ], [0.13, 0.67, 0.2])
     r.bullets([
-        "<b>Coil</b> (em/coil.go): Wheeler inductance; turn-to-turn capacitance from the two-wire formula with V/N per gap "
-        "(ordinary) or V/2 (bifilar); skin effect at resonance; wire longer than λ/10 at resonance is rejected as not quasi-static.",
+        "<b>Coil</b> (em/coil.go, em/helix.go): Wheeler inductance; self-capacitance from Knight's model (default, run 3): "
+        "the ordinary coil's is Knight's DAE capacitance of the solenoid, set by length and diameter and not by the turn count, "
+        "and the bifilar coil adds the strand coupling (N − 1)·C<sub>tt</sub>/4 (adjacent turns at V/2, two-wire formula); "
+        "the free coil's first self-resonance from Knight's helical-line model is reported. The superseded turn-to-turn "
+        "model (V/N per gap ordinary, V/2 bifilar; runs 1–2) stays selectable with -coil-model turn. Skin effect at "
+        "resonance; wire longer than λ/10 at resonance is rejected as not quasi-static.",
         "<b>Circuit:</b> the coil as series R and L with its self-capacitance across its terminals, in parallel with the "
         "element, between node a and ground. A 1 A AC probe current into a makes v(a) the tank impedance. For the switch-on "
         "transient the EMF steps on at t = 0 (idealized).",
@@ -91,12 +97,14 @@ def build(out):
         ["wet: electrolyte", "ρ = 0.21 Ω·m (sea water, S = 35, 20 °C), ε = 80", "UNESCO 1981"],
         ["wet: double layer, charge transfer", "20 µF/cm², 10 Ω·cm² per electrode", "Bard &amp; Faulkner ch. 13 (typical)"],
         ["plates", "1 mm Bi + 1 mm Al", "assumption"],
-        ["coil", "copper; Wheeler L; two-wire turn-to-turn C; skin effect at f<sub>0</sub>", "Wheeler 1928; Tesla; Terman 1943"],
+        ["coil", "copper; Wheeler L; Knight DAE self-C + bifilar strand coupling (N − 1)·C<sub>tt</sub>/4; skin effect at f<sub>0</sub>",
+         "Wheeler 1928; Knight 2016 §5, §11; Tesla; Terman 1943"],
         ["spectral line", "Cu I 324.754 nm (air), 922.9 THz", "NIST"],
     ], [0.3, 0.45, 0.25])
 
-    r.h1("Results (run 2)")
-    r.p("Each variant: 5,710 evaluations. Dry and wet are bit-identical to run 1 (same seed); run 2 adds the thermopile.")
+    r.h1("Results (run 2, turn-to-turn coil model)")
+    r.p("Each variant: 5,710 evaluations. Dry and wet are bit-identical to run 1 (same seed); run 2 adds the thermopile. "
+        "Run 3 below repeats it with Knight's coil model.")
     r.table([
         ["variant", "penalized", "front", "highest Q", "highest energy per volume"],
         ["dry", "271", "59 designs", "39 turns, 150 mm, 311.7 kHz, Q 1,050, 5.4 pJ/m³",
@@ -142,10 +150,55 @@ def build(out):
         "ledger) to store 1.4 mJ, and the plates charge through 16.86 kΩ with a 33 ms time constant.",
         "<b>Bifilar against ordinary.</b> At DC no voltage stands across the turn-to-turn capacitance, so the stored energy "
         "is the same for both windings. Lower resonance by more than 0.1 %: dry 13 of 59, wet 0 of 38, thermopile 4 of 19. "
-        "Q raised by more than 0.1 %: dry 0, wet 0, thermopile 2.",
+        "Q raised by more than 0.1 %: dry 0, wet 0, thermopile 2 (run 3: dry 20 of 63, wet 0 of 44, thermopile 6 of 23 "
+        "lower the resonance; none raises Q).",
         "<b>Edges of the gene ranges.</b> The highest-energy optimum of every variant sits at the edge of some allowed ranges "
         "(e.g. dry: coil and wire diameter, insulation ε, gap, dielectric ε), so it is set by the chosen limits.",
     ])
+
+    r.h1("Run 3: Knight's coil model")
+    r.p("Run 3 repeats run 2 (same seed, populations and generations) with the coil's self-capacitance from Knight's model "
+        "(doc/experiments/bial_bifilar_run3.md). First the run-2 extreme designs are re-simulated under both models:")
+    r.table([
+        ["design (runs 1–2)", "f<sub>0</sub>, Q: turn-to-turn model", "f<sub>0</sub>, Q: Knight's model"],
+        ["dry, highest Q (39 turns, 150 mm)", "311.7 kHz, 1,050", "311.1 kHz, 1,049"],
+        ["dry, highest energy (15 turns, 5 mm)", "78.93 kHz, 0.754", "78.93 kHz, 0.754"],
+        ["wet, highest Q (23 turns)", "11.16 kHz, 6.43", "11.16 kHz, 6.43"],
+        ["wet, highest energy (10 turns)", "15.63 kHz, 2.40", "15.63 kHz, 2.40"],
+        ["thermopile, highest Q (11 turns)", "21.15 MHz, 1,245", "20.97 MHz, 1,240"],
+        ["thermopile, highest energy (19 turns)", "27.75 MHz, 43.3", "27.62 MHz, 43.5"],
+        ["dry highest-Q geometry wound ordinarily", "621.5 kHz, 1,479", "619.1 kHz, 1,476"],
+    ], [0.4, 0.3, 0.3])
+    r.bullets([
+        "<b>Why so little.</b> The 39-turn bifilar coil's self-capacitance is 872 pF, of which 868 pF is the strand coupling "
+        "both models share; Knight's end-to-end term adds a few pF. The ordinary coil's self-capacitance does change "
+        "(2.3 → 4.6 pF for that coil), but it sits in parallel with the Bi–Al plate capacitance, which sets the tank.",
+        "<b>Stored energy does not depend on the coil model:</b> at the steady state no voltage stands across the self-capacitance.",
+        "<b>The run-3 fronts</b> differ from run 2 more than this (dry highest Q 1,400 at 3.669 MHz with 14 turns), but that is "
+        "the search taking a different path from the same seed once fitness values shift in their last digits: the 39-turn "
+        "design scores the same under both models. The ranges are the same (table below).",
+    ])
+    r.table([
+        ["variant", "highest Q, run 2", "run 3", "highest energy per volume, run 2", "run 3"],
+        ["dry", "1,050 at 311.7 kHz", "1,400 at 3.669 MHz", "1.254 µJ/m³", "1.254 µJ/m³"],
+        ["wet", "6.43 at 11.16 kHz", "6.37 at 11.60 kHz", "89.3 J/m³", "89.6 J/m³"],
+        ["thermopile", "1,245 at 21.15 MHz", "1,202 at 2.112 MHz", "31.25 J/m³", "31.31 J/m³"],
+    ], [0.14, 0.2, 0.2, 0.26, 0.2])
+    r.h2("Run-3 extreme designs")
+    r.table([
+        ["design", "L", "self-C bifilar (ordinary; ratio)", "free-coil SRF (Knight)", "switch-on ledger"],
+        ["dry, highest Q (14 turns)", "13.6 µH", "98.89 pF (2.025 pF; 48.83)", "34.39 MHz", "in 151.3 pJ, dissipated 151.3 pJ, stored 1.117 fJ"],
+        ["dry, highest energy (10 turns)", "582.1 nH", "1.79 pF (162.4 fF; 11.03)", "593.9 MHz", "in 552.6 pJ, dissipated 496.3 pJ, stored 56.78 pJ"],
+        ["wet, highest Q (20 turns)", "60.71 µH", "158.2 pF (4.402 pF; 35.93)", "11.06 MHz", "in 145 µJ, dissipated 110.8 µJ, stored 6.071 µJ"],
+        ["wet, highest energy (10 turns)", "204.5 nH", "8.163 pF (191.4 fF; 42.66)", "997.1 MHz", "in 16.83 mJ, dissipated 14.07 mJ, stored 985.9 µJ; 5.068 A"],
+        ["thermopile, highest Q (6 pairs, 26 turns)", "34.49 µH", "148.5 pF (2.302 pF; 64.5)", "20.05 MHz", "in 2.536 pJ, dissipated 2.52 pJ, stored 16.51 fJ"],
+        ["thermopile, highest energy (5,000 pairs, 33 turns)", "4.747 µH", "58.73 pF (152.5 fF; 385.2)", "208.2 MHz",
+         "in 1.452 µJ, dissipated 1.451 µJ, stored 492.9 pJ; heat leak 153.1 W"],
+    ], [0.24, 0.1, 0.23, 0.13, 0.30])
+    r.small("With Knight's model the bifilar/ordinary self-capacitance ratio is far below Tesla's idealized N²/4 for short "
+            "coils and approaches it only when the strand coupling dominates. Every resonance lies well below the coil's "
+            "own free self-resonance, as the lumped model requires. Run-3 ledger: no design failed the operating-point "
+            "check; worst integration mismatch 9.2×10<super>−4</super> of the energy taken in; model-supplied energy 0 J.")
 
     r.h1("Ledger and validation")
     r.bullets([
@@ -154,7 +207,8 @@ def build(out):
         "taken in, and model-supplied energy is 0 J: every joule comes from the element's declared port.",
         "Tests: TestTeslaComparison (250,000 at 1,000 turns), TestResonanceOfKnownTank (f<sub>0</sub>, Q of a parallel RLC), "
         "TestDrySteadyState, TestWetSteadyState, TestThermopileScaling (EMF × n, stored × n²), TestOutsideValidityIsRejected "
-        "(λ/10), TestQuickExperiment, TestExport.",
+        "(λ/10), TestCoilModels (ordinary = Knight, independent of N at fixed length; bifilar = Knight + strand coupling; "
+        "turn model selectable), TestQuickExperiment, TestExport.",
         "Resonances are also reported as the nearest whole-number subharmonic of the Cu I line; adjacent subharmonics are "
         "about 1/n apart with n ~ 10<super>7</super>–10<super>11</super>, so this is reported, not a constraint.",
         "The neutrino channel is listed as not modelled in this run.",
@@ -162,11 +216,11 @@ def build(out):
 
     r.h1("Limits of the model")
     r.bullets([
-        "<b>Superseded coil model.</b> Knight (2016, §6, §13 point 8) shows turn-to-turn capacitance theories have no "
-        "predictive power for single-layer solenoids (Medhurst 1947 already found the model underestimates an ordinary coil's "
-        "self-capacitance). The V/N model is kept to reproduce Tesla's idealized comparison; ordinary-coil self-capacitance "
-        "and self-resonance belong to em/helix.go, and the strand coupling to the coupled-line model. The Q and resonance "
-        "values above must be re-run before they are relied on (§3e).",
+        "<b>Coil model.</b> Knight (2016, §6, §13 point 8) shows turn-to-turn capacitance theories have no predictive "
+        "power for single-layer solenoids, so the V/N model is kept only to reproduce Tesla's idealized comparison and "
+        "Knight's model (em/helix.go) is the default. Run 3 re-checked the Q and resonance values and they stand. Still a "
+        "first approximation: the strand coupling uses the two-wire formula with adjacent turns at V/2; Paul's coupled-line "
+        "model (§3e) is the next refinement, and it is the term that matters here.",
         "The wet results are upper bounds: the charge-transfer resistance is assumed, and aluminium passivates well below "
         "the current densities found.",
         "ΔT = 100 K, the 1.97 V cell EMF and the plate thicknesses are assumptions; the EMF steps on instantly, while a real "
@@ -178,10 +232,12 @@ def build(out):
     r.code("go run ./examples/bial_bifilar                 # about 1 min: report in runs/<time>-bial_bifilar/\n"
            "go run ./examples/bial_bifilar -quick          # a few seconds\n"
            "go run ./examples/bial_bifilar -deltaT 300 -emf-factor 0.6 -line Al\n"
+           "go run ./examples/bial_bifilar -coil-model turn   # the superseded model of runs 1-2\n"
            "go run ./examples/bial_bifilar -netlists doc/experiments   # netlists + schematics of the best designs\n"
            "go test ./examples/bial_bifilar\n"
            "python examples/bial_bifilar/viz/make_report.py examples/bial_bifilar/bial_bifilar_report.pdf")
-    r.p("The kept runs, their fronts (front_dry_run1.csv, front_wet_run1.csv, front_thermopile_run2.csv) and the "
+    r.p("The kept runs, their fronts (front_dry_run1.csv, front_wet_run1.csv, front_thermopile_run2.csv; run 3: "
+        "front_dry_run3.csv, front_wet_run3.csv, front_thermopile_run3.csv) and the "
         "netlists, LTspice files and equivalent-circuit drawings of the best designs are in doc/experiments/.")
     r.build(out)
 

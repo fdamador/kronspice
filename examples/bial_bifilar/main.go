@@ -288,10 +288,18 @@ func main() {
 	dT := flag.Float64("deltaT", 100, "dry variant: plate temperature above the coil connections [K]")
 	emf := flag.Float64("emf-factor", 1, "wet variant: fraction of the standard cell EMF reached")
 	seed := flag.Uint64("seed", 1, "random seed")
+	coilModel := flag.String("coil-model", "knight", "coil self-capacitance: knight (Knight 2016, default) or turn (superseded turn-to-turn model of run 1)")
 	netlists := flag.String("netlists", "", "write SPICE netlists of the best designs from the front CSVs in this directory, then exit")
 	flag.Parse()
 	a := DefaultAssumptions()
 	a.DeltaT, a.EMFFactor = *dT, *emf
+	switch m := CoilModel(strings.ToLower(*coilModel)); m {
+	case CoilKnight, CoilTurnToTurn:
+		a.CoilModel = m
+	default:
+		fmt.Fprintf(os.Stderr, "bial_bifilar: unknown -coil-model %q (knight or turn)\n", *coilModel)
+		os.Exit(2)
+	}
 	switch strings.ToLower(*line) {
 	case "cu", "copper":
 		a.Line = material.LineCopper
@@ -407,7 +415,11 @@ func report(a Assumptions, rs []sweepResult, pop, gens int, seed uint64) (string
 	p("| Wet: double layer, charge transfer | %g µF/cm², %g Ω·cm² per electrode | Bard & Faulkner (typical); assumed |\n",
 		a.DoubleLayer*100, a.ChargeTransfer*1e4)
 	p("| Plates | %g mm Bi + %g mm Al | assumption |\n", a.PlateThickness*1e3, a.PlateThickness*1e3)
-	p("| Coil | copper; Wheeler inductance; turn-to-turn capacitance (two-wire formula), V/N per gap ordinary, V/2 bifilar; skin effect at f0 | Wheeler 1928; Tesla US 512,340; Terman 1943 |\n")
+	if a.CoilModel == CoilTurnToTurn {
+		p("| Coil | copper; Wheeler inductance; turn-to-turn capacitance (two-wire formula), V/N per gap ordinary, V/2 bifilar; skin effect at f0. **Superseded model** (Knight 2016 §6), run with -coil-model turn | Wheeler 1928; Tesla US 512,340; Terman 1943 |\n")
+	} else {
+		p("| Coil | copper; Wheeler inductance; self-capacitance = Knight's DAE capacitance of the solenoid (independent of N), plus (N − 1)·C_tt/4 between the strands for bifilar (adjacent turns at V/2); free-coil SRF from Knight's helical-line model; skin effect at f0 | Wheeler 1928; Knight 2016 §5, §11; Tesla US 512,340; Terman 1943 |\n")
+	}
 	p("| Spectral line | %s %.3f nm (air), %.4g THz | NIST Handbook of Basic Atomic Spectroscopic Data |\n\n",
 		a.Line.Element, a.Line.AirWavelength*1e9, a.Line.Frequency()/1e12)
 
@@ -464,10 +476,9 @@ func report(a Assumptions, rs []sweepResult, pop, gens int, seed uint64) (string
 		}{{"Highest Q", hiQ}, {"Highest energy per volume", hiE}} {
 			r := c.pt.Bifilar
 			d := r.Design
-			p("**%s** — %d turns, L = %s, coil self-capacitance %s bifilar (ordinary would be %s; ratio %.4g = N²/4 at this N), ",
-				c.name, d.Coil.Turns, eng(r.L, "H"), eng(r.Cself, "F"),
-				eng(withBifilar(d, false).Coil.SelfCapacitance(), "F"),
-				r.Cself/withBifilar(d, false).Coil.SelfCapacitance())
+			co, _ := withBifilar(d, false).CoilCself()
+			p("**%s** — %d turns, L = %s, coil self-capacitance %s bifilar (ordinary would be %s; ratio %.4g), free-coil SRF %s (Knight), ",
+				c.name, d.Coil.Turns, eng(r.L, "H"), eng(r.Cself, "F"), eng(co, "F"), r.Cself/co, eng(r.CoilSRF, "Hz"))
 			p("coil resistance at f0 %s. Element EMF %s. ", eng(r.Rcoil, "Ω"), eng(r.Element.EMF, "V"))
 			if d.Variant.seebeck() {
 				p("At the steady state no current flows (the plate capacitance blocks DC): the EMF only charges the plates, "+
@@ -580,8 +591,13 @@ func report(a Assumptions, rs []sweepResult, pop, gens int, seed uint64) (string
 	} else {
 		p("**The ledger does not close within tolerance: this must be investigated as a model or numerical error before any result is used** (CLAUDE.md §1, rule 4).\n")
 	}
-	p("- The bifilar winding raises the coil's self-capacitance by about N²/4 compared with an ordinary winding of the same geometry (Tesla's 250,000 at N = 1,000), which lowers the self-resonance; the inductance is unchanged.\n")
-	p("- The idealized turn-to-turn model is a first approximation (it underestimates an ordinary coil's measured self-capacitance; Medhurst 1947). Field-solved values arrive with `em/extract` (M9i).\n")
+	if a.CoilModel == CoilTurnToTurn {
+		p("- The bifilar winding raises the coil's self-capacitance by about N²/4 compared with an ordinary winding of the same geometry (Tesla's 250,000 at N = 1,000), which lowers the self-resonance; the inductance is unchanged.\n")
+		p("- This run used the superseded turn-to-turn model (Knight 2016 §6: no predictive power for single-layer solenoids); use the default -coil-model knight for predictions.\n")
+	} else {
+		p("- The ordinary coil's self-capacitance is Knight's DAE value, set by the solenoid's length and diameter and not by its turn count; the bifilar winding adds the strand-to-strand capacitance (N − 1)·C_tt/4, so the bifilar/ordinary ratio is far below Tesla's idealized N²/4 for short coils and approaches it only when the strand coupling dominates. The inductance is unchanged.\n")
+		p("- The strand coupling is the two-wire formula with adjacent turns at V/2, a first approximation until Paul's coupled-line model (CLAUDE.md §3e); the coil is lumped (λ/10 check), so f0 must stay below the coil's own self-resonance.\n")
+	}
 	p("- The neutrino channel is not yet computed (the environment model, M9k); it is listed as not modeled.\n")
 	return b.String(), nil
 }

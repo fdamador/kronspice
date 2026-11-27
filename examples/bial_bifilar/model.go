@@ -67,7 +67,28 @@ type Assumptions struct {
 	ChargeTransfer float64 // wet: charge-transfer resistance × area per electrode [Ω·m²]
 	WaterEps       float64 // wet: relative permittivity of the electrolyte
 	Line           material.SpectralLine
+	// CoilModel selects the coil's self-capacitance: CoilKnight (default)
+	// or CoilTurnToTurn, the superseded idealized model kept for Tesla's
+	// 250,000× comparison (CLAUDE.md §3e, "Superseded for prediction").
+	CoilModel CoilModel
 }
+
+// CoilModel names a self-capacitance model for the coil.
+type CoilModel string
+
+const (
+	// CoilKnight: Knight's DAE self-capacitance of the whole solenoid
+	// (em.Helix, Knight 2016 §5), which does not depend on the turn count;
+	// a bifilar winding adds the real capacitance between its two strands,
+	// adjacent turns at V/2, (N − 1)·C_tt/4 (Tesla US 512,340). The empty
+	// value means CoilKnight.
+	CoilKnight CoilModel = "knight"
+	// CoilTurnToTurn: (N − 1)·C_tt/N² ordinary, (N − 1)·C_tt/4 bifilar
+	// (em.Coil.SelfCapacitance). Knight (2016, §6; §13 point 8) shows that
+	// turn-to-turn theories have no predictive power for single-layer
+	// solenoids, so this is kept only to reproduce run 1.
+	CoilTurnToTurn CoilModel = "turn"
+)
 
 // DefaultAssumptions are typical values, not measurements of a built device.
 func DefaultAssumptions() Assumptions {
@@ -87,6 +108,7 @@ func DefaultAssumptions() Assumptions {
 		ChargeTransfer: 1e-3,
 		WaterEps:       80,
 		Line:           material.LineCopper,
+		CoilModel:      CoilKnight,
 	}
 }
 
@@ -199,6 +221,31 @@ func (d Design) ElementModel() (Element, error) {
 	return e, nil
 }
 
+// CoilCself is the coil's self-capacitance [F] under the design's coil
+// model (Assumptions.CoilModel).
+func (d Design) CoilCself() (float64, error) {
+	switch d.A.CoilModel {
+	case CoilTurnToTurn:
+		return d.Coil.SelfCapacitance(), nil
+	case CoilKnight, "":
+	default:
+		return 0, fmt.Errorf("%w: unknown coil model %q", em.ErrOutsideModelValidity, d.A.CoilModel)
+	}
+	cl, err := d.helix().SelfCapacitance()
+	if err != nil {
+		return 0, err
+	}
+	if d.Coil.Bifilar {
+		cl += float64(d.Coil.Turns-1) * d.Coil.TurnCapacitance() / 4
+	}
+	return cl, nil
+}
+
+// helix is the coil as Knight's single-layer solenoid: air core, in air.
+func (d Design) helix() em.Helix {
+	return em.Helix{Length: d.Coil.Length(), Diameter: d.Coil.Diameter, Turns: float64(d.Coil.Turns)}
+}
+
 // Build returns the circuit: the coil (series R and L, self-capacitance
 // across its terminals) in parallel with the Bi–Al element, between node
 // "a" and ground, plus a 1 A AC probe current into "a" (DC 0) to measure the
@@ -214,10 +261,14 @@ func (d Design) Build(rCoil float64, step bool) (*circuit.Circuit, error) {
 	if err != nil {
 		return nil, err
 	}
+	cself, err := d.CoilCself()
+	if err != nil {
+		return nil, err
+	}
 	b := circuit.NewBuilder(fmt.Sprintf("Bi–Al %s element with %s coil", d.Variant, coilKind(d.Coil.Bifilar)))
 	b.Resistor("Rcoil", "a", "c", rCoil).
 		Inductor("Lcoil", "c", "0", d.Coil.Inductance()).
-		Capacitor("Cself", "a", "0", d.Coil.SelfCapacitance())
+		Capacitor("Cself", "a", "0", cself)
 	src := circuit.Element{Name: "Vbial", Kind: circuit.VoltageSource, Value: el.EMF, HasDC: true,
 		Channel: el.Channel, ChannelNote: el.Note}
 	if step {
@@ -314,6 +365,7 @@ type Result struct {
 	Design          Design
 	Element         Element
 	L, Cself, Rcoil float64
+	CoilSRF         float64 // Knight's first self-resonance of the free coil alone [Hz]
 	F0, Q, Zmax     float64
 	StoredJ         float64 // stored energy at the steady state with the EMF on [J]
 	Volume          float64 // coil + element [m³]
@@ -329,7 +381,14 @@ type Result struct {
 // frequency). When the tank has no resonance the steady-state fields are
 // still filled in and ErrNoResonance is returned.
 func Measure(d Design, o analysis.Options) (Result, error) {
-	res := Result{Design: d, L: d.Coil.Inductance(), Cself: d.Coil.SelfCapacitance()}
+	res := Result{Design: d, L: d.Coil.Inductance()}
+	var err error
+	if res.Cself, err = d.CoilCself(); err != nil {
+		return res, err
+	}
+	if res.CoilSRF, err = d.helix().SelfResonance(false); err != nil {
+		return res, err
+	}
 	el, err := d.ElementModel()
 	if err != nil {
 		return res, err
