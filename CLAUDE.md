@@ -2012,7 +2012,12 @@ self-resonance come from `em/helix.go` (Knight §5 corrected formula, §11
 SRF model), and the coupling between bifilar strands — a real capacitance
 between two conductors at different potentials — comes from the coupled-
 line model (Paul). The first run's Q and resonance results used the
-superseded model and must be re-run before they are relied on. Each front design is re-simulated with an ordinary
+superseded model; run 3 (`doc/experiments/bial_bifilar_run3.md`, Knight's
+DAE capacitance plus the two-wire strand coupling (N − 1)·C_tt/4, now the
+default, `-coil-model turn` for the old one) re-checked them: the same designs
+move by less than 1 % in f0 and Q, since the bifilar self-capacitance is
+almost all strand coupling and the ordinary coil's sits beside the plate
+capacitance, so the earlier values stand. Each front design is re-simulated with an ordinary
 coil, and its resonance is reported as the nearest whole-number
 subharmonic of the strongest Cu, Al or Bi emission line (NIST; adjacent
 subharmonics are only ~1/n apart, n ~ 10⁹–10¹¹, so this is reported, not a
@@ -2020,7 +2025,7 @@ real constraint). A source can declare the channel it draws on
 (`circuit.Element.Channel`), so the ledger attributes the energy to heat or
 chemistry. Runs: `doc/experiments/bial_bifilar_run1.md` (dry, wet),
 `bial_bifilar_run2.md` (adds thermopile: 31 J/m³ at 5000 pairs, at a
-~48 W heat leak).
+~48 W heat leak), `bial_bifilar_run3.md` (Knight coil model).
 
 ---
 

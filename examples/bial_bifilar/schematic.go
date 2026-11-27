@@ -227,7 +227,7 @@ func schematicSVG(r Result, standalone bool) string {
 	s.f(`<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" class="box"/>`, cL, top-58, cR-cL, bottom-top+92)
 	s.f(`<text x="%.1f" y="%.1f" class="boxlabel">%s coil, %d turns</text>`, cL+12, top-36, strings.ToUpper(kind[:1])+kind[1:], d.Coil.Turns)
 	xs := 540.0
-	s.column(xs, top, bottom, []part{{"C", "Cself", f(r.Cself, "F"), "turn-to-turn"}}, 26)
+	s.column(xs, top, bottom, []part{{"C", "Cself", f(r.Cself, "F"), "self-capacitance"}}, 26)
 	s.dot(xs, top)
 	s.dot(xs, bottom)
 	xl := 690.0
