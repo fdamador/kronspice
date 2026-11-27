@@ -52,6 +52,12 @@ func TestYeeTwin(t *testing.T) {
 	below(t, "Gauss", tw.Gauss, 1e-12)
 	below(t, "ω vs Yee", math.Abs(tw.Omega/tw.OmegaYee-1), 1e-5)
 	below(t, "ω vs continuum", math.Abs(tw.Omega/tw.OmegaContinuum-1), 2e-3)
+	// TLM twin: an independent discretization, so it agrees with the
+	// lattice to the two schemes' discretization errors, not to round-off.
+	below(t, "TLM ω vs continuum", math.Abs(tw.OmegaTLM/tw.OmegaContinuum-1), 2e-3)
+	below(t, "TLM ω vs lattice", math.Abs(tw.OmegaTLM/tw.Omega-1), 2e-3)
+	below(t, "TLM ledger", math.Abs(tw.TLMLedgerResidue), 1e-12)
+	t.Logf("TLM twin: ω/ω_continuum − 1 = %.3g, ω_TLM/ω_lattice − 1 = %.3g", tw.OmegaTLM/tw.OmegaContinuum-1, tw.OmegaTLM/tw.Omega-1)
 }
 
 // Step 2: SU(3) loops do not commute, abelian ones do, and nothing in the
