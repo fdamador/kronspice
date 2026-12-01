@@ -244,4 +244,32 @@ func TestMaxwellNetworkCavity(t *testing.T) {
 	}
 	t.Logf("TM110 (%d×%d×%d cells): circuit ω/ω_lattice − 1 = %.2g; continuum error %.4g (lattice %.4g); FDTD vs circuit through the leapfrog %.2g (uncorrected %.2g)",
 		n[0]-1, n[1]-1, n[2]-1, w/wl-1, w/wc-1, wl/wc-1, wf/wcf-1, wf/w-1)
+
+	// TLM twin (H20 stage B): the same box as symmetrical condensed nodes in
+	// em.TLM, an independent discretization, agrees with the circuit's pole
+	// to the two schemes' discretization errors.
+	tl, err := em.NewTLM(em.TLMConfig{N: [3]int{n[0] - 1, n[1] - 1, n[2] - 1}, D: dx})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tl.SetE(func(x, y, z float64) [3]float64 {
+		return [3]float64{0, 0, math.Sin(math.Pi*x/a) * math.Sin(math.Pi*y/b)}
+	})
+	prev, cross = 0, cross[:0]
+	for tl.Steps < 12000 {
+		tl.Step()
+		e, _ := tl.NodeField(2, 2, 1)
+		if tl.Steps > 1 && (prev > 0) != (e[2] > 0) {
+			cross = append(cross, tl.Time()-tl.Dt*e[2]/(e[2]-prev))
+		}
+		prev = e[2]
+	}
+	wt := math.Pi * float64(len(cross)-1) / (cross[len(cross)-1] - cross[0])
+	if e := math.Abs(wt-w) / w; e > math.Abs(wl/wc-1)+math.Abs(wt/wc-1)+1e-4 {
+		t.Errorf("TLM ω %.9g vs circuit %.9g (%.2g) beyond the discretization errors", wt, w, e)
+	}
+	if r := math.Abs(tl.Ledger().Residual()) / tl.Ledger().W0; r > 1e-12 {
+		t.Errorf("TLM ledger residual %.2g", r)
+	}
+	t.Logf("TLM twin: ω_TLM/ω_circuit − 1 = %.3g, ω_TLM/ω_continuum − 1 = %.3g", wt/w-1, wt/wc-1)
 }

@@ -204,6 +204,16 @@ R_min ≈ 0.79 µm, is 1.75 λ₀, and the probes sit at 6 λ₀.
   of order 1, as for the hopfion. A polarimeter on single flashes
   separates the two by three orders of magnitude.
 
+## Bench setups
+
+`examples/stanley_meyer/expansion` (E3a) drives this chain, with the
+bubble at the centre, as the ultrasonic rig for sonoluminescence, and
+draws two bench setups with Meyer's concentric tubes at their 472.9 kHz
+gap mode: one tube pair on a Langevin stack
+([tube_setup.png](../stanley_meyer/viz/tube_setup.png)) and seven pairs
+in one bath on three stacks
+([tube_array.png](../stanley_meyer/viz/tube_array.png)).
+
 ## Files
 
 | File | Holds |
