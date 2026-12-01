@@ -1,0 +1,36 @@
+US 5,149,407 — fuel gas with enhanced release of thermal energy (kronspice)
+
+Part 1. Step charging: the cell's peak voltage pulse by pulse from rest (26 V, 10 kHz)
+  epoxy, ultrapure    143.1  102.5   89.1   82.8   80.0   78.7   78.2   78.1   78.2   78.5   78.9   79.0   77.8 V
+                     stored ½CV² 2.594 µJ after 30 pulses; generator energy 2608 µJ
+  bare, ultrapure     142.2   70.7   60.2   34.3   16.8    8.7    8.3   23.2   44.5   66.7   82.6   90.7   24.1 V
+                     stored ½CV² 0.5786 µJ after 30 pulses; generator energy 2656 µJ
+  Standard prediction: the chokes and the cell are a resonant charging circuit, so the first pulse rings the cell
+  up to about twice the secondary's step; the diode's recovery charge and junction capacitance then let it settle to
+  the level each pulse restores. Charge is held only as long as the cell's own leakage allows (ε/σ for the water).
+
+Part 2. Gated pulse train, bare cell, distilled water
+  gate on/off      duty   I gas [A]    gas L/h   Pin [W]       L/kJ      V/e⁻
+  continuous      0.500    0.005714   0.003584    0.2291   0.004346     40.09
+  10/10           0.250    0.003549   0.002226    0.2607   0.002372     73.46
+  5/15            0.125    0.004576    0.00287    0.6138   0.001299     134.1
+  2/18            0.050     0.00243   0.001524    0.2579   0.001642     106.1
+  1/19            0.025     0.00119  0.0007463   0.09532   0.002175     80.11
+
+Part 3. Thermal release: the loop's books per mole of H2 (cell at its best Part 2 yield, 0.004346 L/kJ: 7736 kJ/mol)
+  Combustion to liquid water returns ΔH = 285.83 kJ/mol (LHV 241.83); ionizing and splitting the gas first adds
+  energy that the flame returns, and no more.
+     ionized    laser η    in [kJ/mol]  heat [kJ/mol]      COP
+        0.00       1.00           7736          285.8   0.0369
+        0.01       0.01      1.236e+04          332.1   0.0269
+        0.01       0.30           7890          332.1   0.0421
+        0.01       1.00           7782          332.1   0.0427
+        0.10       0.01      5.396e+04          748.1   0.0139
+        0.10       0.30           9277          748.1   0.0806
+        0.10       1.00           8198          748.1   0.0913
+        1.00       0.01        4.7e+05           4909   0.0104
+        1.00       0.30      2.315e+04           4909   0.2121
+        1.00       1.00      1.236e+04           4909   0.3972
+  ideal cell (1.481 V per electron), lossless laser, ionized 0: in 285.8 kJ/mol, heat 285.8 kJ/mol, COP 1.000000
+  ideal cell (1.481 V per electron), lossless laser, ionized 1: in 4909 kJ/mol, heat 4909 kJ/mol, COP 1.000000
+  The heat out is the energy put in, at best: the flame returns the ionization and dissociation energy, never more.

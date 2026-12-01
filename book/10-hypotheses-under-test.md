@@ -609,9 +609,9 @@ fixed vocabulary. "Derivation holds" means the algebra checks.
 follow from the ones before it. "Assumption added" marks a step that
 needs something the paper does not state.
 
-## 10.15 Two more ledgers: the MEG and the Casimir battery (H10, H25)
+## 10.15 More ledgers: the MEG, the Casimir battery and Meyer's cell (H10, H25, H53)
 
-Two more entries are claims of energy from a source that is never
+Three more entries are claims of energy from a source that is never
 declared.
 
 [bearden_meg](../examples/bearden_meg) builds the Motionless
@@ -636,6 +636,33 @@ showed. Reopening the leaves costs more than closing them gave, so a
 close–reopen cycle is a net loss, and the battery is not a continuous
 source.
 
+[stanley_meyer](../examples/stanley_meyer) runs Stanley Meyer's water
+fuel cell, one folder per patent family, with the water as the
+dielectric of a capacitor, bare or painted. Every run is read against
+Faraday's law: 0.1176 litres of gas per kilojoule at 1.481 V per
+electron. The patent drive makes 3–5 % of that, painted cells make
+none, and "high voltage, low current" makes less gas per joule as the
+voltage rises. No drive circuit beats plain DC at equal gas. The cell's
+varactor, biased at its steepest and pumped at 2f0 through Meyer's
+chokes, amplifies by 1/(1 ∓ mQ/2) = 1.018 / 0.983 for 137 W of pump.
+Only chokes under 0.041 Ω reach the oscillation threshold, and then
+every joule comes from the pump. These runs use the smooth (monotone
+cubic) charge law the work added to the nonlinear capacitor. The bench
+test: gas volume against true input power over whole cycles.
+
+The same folder adds an ultrasonic rig for sonoluminescence. A piezo
+ring, tuned by a series inductor, drives a 3 cm water flask at 25 kHz
+with the argon bubble of [bubble_collapse](../examples/bubble_collapse)
+at its centre, all in one kronspice netlist across the electrical,
+mechanical and acoustic domains. 1.3 atm at the centre takes 1.92 V and
+26.5 mW from the generator, 0.36 mW of it into the bubble. Switched on
+from rest, the flask rings up in about 5 ms and the books close to
+10⁻⁵. Meyer's own tubes ring at 472.9 kHz across their 1/16 in gap, so
+the report draws two bench setups at that frequency: one tube pair on a
+Langevin stack, and seven pairs in one water bath on three stacks, each
+with a hydrophone in an annulus and a photomultiplier at a quartz
+window.
+
 ## 10.16 The bounds recorded so far
 
 | Entry | What was computed | Standard reading | Status |
@@ -655,6 +682,7 @@ source.
 | H43, [rodin_resonance](../examples/rodin_resonance) | sin/cos drive turns the field vector, the pattern stands still; 0.44–0.45 W passed between the sources through M; Q-limited build-up; output coils charge a bank with 18–32 % of the input | coupled inductors / transformer; near 2 MHz a line on a (5, 12) knot | bounded |
 | H10, [bearden_meg](../examples/bearden_meg) | MEG COP 0.002–0.16, knife edge 0.06–0.990; magnets supply ≤ 10⁻³ of the drive over whole cycles | transformer with permanent-magnet bias | untested, bench needed |
 | H25, [forward_casimir](../examples/forward_casimir) | 12 µJ/m² per Al stroke (Lifshitz 0.23 of ideal); close–reopen is a net loss | one-shot surface energy (Cole & Puthoff 1993) | one-shot, not continuous |
+| H53, [stanley_meyer](../examples/stanley_meyer) | gas 3–5 % of Faraday at the patent drive, painted cells none; no drive beats DC; pumped varactor 1.018 / 0.983, threshold only below 0.041 Ω, then paid by the pump | Faraday's law; parametric amplification | bounded |
 | H47, [scalar_disc](../examples/scalar_disc) | S 1.1×10⁻¹² T, odd in Ω; S² force 10⁻³⁷–10⁻³³ m/s²; a 10⁻⁹ null bounds C_φ < 5×10³³ | S = 0 under charge conservation; GR weight | untested |
 | H48, `.ece` and [AIAS](../examples/AIAS) | torsion s·cω₀L and k0, kl0 equal ordinary resistors to 10⁻⁹; their power model-supplied; fronts at c | ω a frame quantity; a gain needs a declared source | untested |
 | H26, [Force-Free_Harmonic_Plasmoids](../examples/Force-Free_Harmonic_Plasmoids) | comb f_n = x_n·c/2πR; electrons at 1.4–12 c by his recipe; free lifetime τ_TE = R(kR)²/2c·x1²; seconds need 7–74 × sea-level density at 12 cm | cold-plasma standing wave; leaky sphere modes | untested; example and lifetime bounded |
@@ -695,6 +723,7 @@ go run ./examples/magnetostrictive_transformer
 go run ./examples/al_cell_pump -study pipes
 go run ./examples/bearden_meg
 go run ./examples/forward_casimir
+go run ./examples/stanley_meyer/expansion
 go run ./examples/scalar_disc
 go run ./examples/ece_rlc
 go run ./cmd/kronspice examples/ece_rlc/export/ece_rlc_ece2_torsion.cir
