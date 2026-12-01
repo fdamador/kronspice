@@ -25,6 +25,8 @@ LN b 0 FLUX=pwl(-1 -1m 0 0 1 1m 2 1.2m) SCALE=PWL(0 1 1m 2)
 LV b c 10u SCALE=pulse(1 2 0 1u 1u 5u 10u) IC=0.1
 L1 c 0 1m
 C1 c 0 1n IC=0.25
+CS c 0 Q=PCHIP(-1 -2u 0 0 1 1u 2 1.2u)
+LS a c FLUX=pchip(-1 -1m 0 0 1 1m)
 .end
 `
 	d, err := netlist.ParseString(src)
@@ -45,6 +47,9 @@ C1 c 0 1n IC=0.25
 	cn := c.Elements[c.Index("CN")]
 	if !reflect.DeepEqual(cn.Curve, []float64{-1, -1e-6, 0, 0, 1, 1e-6, 2, 1.5e-6}) || !cn.HasIC || cn.IC != 0.5 {
 		t.Errorf("CN = %+v", cn)
+	}
+	if cs, cn := c.Elements[c.Index("CS")], c.Elements[c.Index("CN")]; !cs.Smooth || cn.Smooth || !c.Elements[c.Index("LS")].Smooth {
+		t.Errorf("Smooth: CS %v, CN %v, LS %v", cs.Smooth, cn.Smooth, c.Elements[c.Index("LS")].Smooth)
 	}
 	cv := c.Elements[c.Index("CV")]
 	if cv.Value != 1e-6 || cv.Scale.Kind != WaveSin || cv.Channel != exchange.Thermal {
@@ -77,11 +82,15 @@ func TestNonlinearReactiveValidation(t *testing.T) {
 		"curve misses the origin": base().NonlinearCapacitor("C1", "b", "0", []float64{-1, -1, 1, 2}, Waveform{}),
 		"falling charge":          base().NonlinearCapacitor("C1", "b", "0", []float64{-1, 1, 0, 0, 1, -1}, Waveform{}),
 		"flat flux":               base().NonlinearInductor("L1", "b", "0", []float64{-1, -1, 0, 0, 1, 1, 2, 1}, Waveform{}),
-		"one point":               base().NonlinearCapacitor("C1", "b", "0", []float64{0, 0}, Waveform{}),
-		"zero varying C":          base().VaryingCapacitor("C1", "b", "0", 0, sin(1, 0.5, 1e3)),
-		"scale reaches 0":         base().VaryingCapacitor("C1", "b", "0", 1e-6, sin(1, 1, 1e3)),
-		"growing scale":           base().VaryingInductor("L1", "b", "0", 1e-3, sin(2, 0.5, 1e3, 0, -10)),
-		"scale jump":              base().VaryingInductor("L1", "b", "0", 1e-3, Waveform{Kind: WavePWL, Args: []float64{0, 1, 1e-3, 1, 1e-3, 2}}),
+		"smooth with no curve":    base().Add(Element{Name: "C1", Kind: NonlinearCapacitor, Value: 1e-6, Smooth: true}, "b", "0"),
+		// Straight segments pass through the origin; the cubic between the
+		// knots -1 and 2 does not (0 is not a knot and the curve bends).
+		"smooth law misses the origin": base().SmoothCapacitor("C1", "b", "0", []float64{-1, -1, 2, 2, 3, 6}, Waveform{}),
+		"one point":                    base().NonlinearCapacitor("C1", "b", "0", []float64{0, 0}, Waveform{}),
+		"zero varying C":               base().VaryingCapacitor("C1", "b", "0", 0, sin(1, 0.5, 1e3)),
+		"scale reaches 0":              base().VaryingCapacitor("C1", "b", "0", 1e-6, sin(1, 1, 1e3)),
+		"growing scale":                base().VaryingInductor("L1", "b", "0", 1e-3, sin(2, 0.5, 1e3, 0, -10)),
+		"scale jump":                   base().VaryingInductor("L1", "b", "0", 1e-3, Waveform{Kind: WavePWL, Args: []float64{0, 1, 1e-3, 1, 1e-3, 2}}),
 		"value and curve": base().Add(Element{Name: "C1", Kind: NonlinearCapacitor, Value: 1e-6,
 			Curve: []float64{-1, -1, 1, 1}}, "b", "0"),
 		"neutrino port": base().Add(Element{Name: "C1", Kind: NonlinearCapacitor, Value: 1e-6,

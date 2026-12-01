@@ -79,7 +79,9 @@ type ElementLine struct {
 	CtrlSource string   // controlling voltage source for I(Vname), lower-cased
 	Curve      []float64
 	// A capacitor written with Q=pwl(v1 q1 ...) or an inductor with
-	// FLUX=pwl(i1 λ1 ...) keeps its charge or flux curve in Curve.
+	// FLUX=pwl(i1 λ1 ...) keeps its charge or flux curve in Curve; with
+	// pchip(...) in place of pwl(...) Smooth is set (monotone cubic law).
+	Smooth bool
 
 	Line int // first physical line number (1-based)
 }
@@ -700,7 +702,7 @@ func parseElement(text string, line int) (ElementLine, error) {
 // parsePassiveSpec reads what follows the nodes of an R, C or L line:
 //
 //	R: value [EXT=channel] [W0= KAPPA= KAPPA_A= KAPPA_B=]  (spin connection, .ece)
-//	C: value | Q=pwl(v1 q1 v2 q2 ...)     [SCALE=wave(...)] [EXT=channel] [IC=v]
+//	C: value | Q=pwl(v1 q1 v2 q2 ...) | Q=pchip(...)  [SCALE=wave(...)] [EXT=channel] [IC=v]
 //	L: value | FLUX=pwl(i1 λ1 i2 λ2 ...)  [SCALE=wave(...)] [EXT=channel] [IC=i]
 //
 // EXT= on a resistor names where its dissipated power goes; Q=, FLUX=,
@@ -732,9 +734,10 @@ func parsePassiveSpec(el *ElementLine, f []string, line int) error {
 	curveKey := map[byte]string{'C': "q", 'L': "flux"}[kind]
 	i := 0
 	if k := keyAt(0); k != "" && k == curveKey {
-		if len(f) < 3 || !strings.EqualFold(f[2], "pwl") {
-			return fmt.Errorf("%w: line %d: %s= needs pwl(x1 y1 x2 y2 ...)", ErrSyntax, line, strings.ToUpper(k))
+		if len(f) < 3 || !(strings.EqualFold(f[2], "pwl") || strings.EqualFold(f[2], "pchip")) {
+			return fmt.Errorf("%w: line %d: %s= needs pwl(x1 y1 x2 y2 ...) or pchip(...)", ErrSyntax, line, strings.ToUpper(k))
 		}
+		el.Smooth = strings.EqualFold(f[2], "pchip")
 		pts, next, err := numbers(3, "pwl")
 		if err != nil {
 			return err
