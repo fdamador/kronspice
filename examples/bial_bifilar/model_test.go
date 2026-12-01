@@ -176,3 +176,42 @@ func TestThermopileScaling(t *testing.T) {
 		t.Fatalf("short legs: %v", err)
 	}
 }
+
+// Knight's model: an ordinary coil's self-capacitance is the solenoid's
+// DAE value, set by length and diameter, not by the turn count; a bifilar
+// coil adds the strand coupling (N − 1)·C_tt/4; the superseded model is
+// still selectable.
+func TestCoilModels(t *testing.T) {
+	a := DefaultAssumptions()
+	o := designFrom(Dry, a, false, baseX())
+	h := em.Helix{Length: o.Coil.Length(), Diameter: o.Coil.Diameter, Turns: float64(o.Coil.Turns)}
+	want, err := h.SelfCapacitance()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := o.CoilCself()
+	if err != nil || got != want {
+		t.Fatalf("ordinary Cself %g, want Knight %g (err %v)", got, want, err)
+	}
+	// Same length and diameter, twice the turns at half the pitch: same C.
+	x := baseX()
+	x[0], x[2] = 2*x[0], x[2]/2
+	o2 := designFrom(Dry, a, false, x)
+	if c2, _ := o2.CoilCself(); math.Abs(c2/got-1) > 1e-12 {
+		t.Fatalf("Knight C changed with N: %g vs %g", c2, got)
+	}
+	b := designFrom(Dry, a, true, baseX())
+	gb, _ := b.CoilCself()
+	if wb := want + float64(b.Coil.Turns-1)*b.Coil.TurnCapacitance()/4; math.Abs(gb/wb-1) > 1e-12 {
+		t.Fatalf("bifilar Cself %g, want %g", gb, wb)
+	}
+	a.CoilModel = CoilTurnToTurn
+	ot := designFrom(Dry, a, false, baseX())
+	if c, _ := ot.CoilCself(); c != ot.Coil.SelfCapacitance() {
+		t.Fatalf("turn model Cself %g, want %g", c, ot.Coil.SelfCapacitance())
+	}
+	a.CoilModel = "bogus"
+	if _, err := designFrom(Dry, a, false, baseX()).CoilCself(); err == nil {
+		t.Fatal("unknown coil model accepted")
+	}
+}

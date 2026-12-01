@@ -91,6 +91,16 @@ non-goals); it enters as a cited equivalent circuit in
 modes, about 25 kHz, sit ten orders of magnitude below molecular
 vibration frequencies.
 
+## Bench setups
+
+`examples/stanley_meyer/expansion` (E3a) drives this chain, with the
+bubble at the centre, as the ultrasonic rig for sonoluminescence, and
+draws two bench setups with Meyer's concentric tubes at their 472.9 kHz
+gap mode: one tube pair on a Langevin stack
+([tube_setup.png](../stanley_meyer/viz/tube_setup.png)) and seven pairs
+in one bath on three stacks
+([tube_array.png](../stanley_meyer/viz/tube_array.png)).
+
 ## Files
 
 | File | What it holds |

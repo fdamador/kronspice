@@ -474,7 +474,7 @@ M^q_{q+1}.
 | Stage | Build | Check | Status |
 |---|---|---|---|
 | A | `kron/polyhedron.go`: `FieldCell` (K62 Fig. 1 in SI), the TE lattice (B68 Fig. 13), `Kron1945Cavity`, `Waveguide` | K45a Figs. 14–15; TE box against the dispersion FDTD uses; B68 Figs. 15–16 | **Done.** Cavity worst 5.9 % of the largest potential; Fig. 15 recomputed at 23 of 25 junctions within 0.33 A; TE₁₁ to 2e-14 of the lattice value and 0.36 % of the continuum; waveguide +0.69, +1.50, +3.47, +6.43 % against about 1.0, 1.6, 3.4, 6.2 % |
-| B | `kron/maxwell3d.go`: full 3-D cell with ideal transformers (K62 Fig. 1, B68 Figs. 10–11) | straight-wire B, coaxial TEM pulse, cavity modes against FDTD and TLM | **Partly done** (2026-11-05). Spheres of quarter inductors, R∥C branches, Kron's two diagonal transformers per large mesh as k = 1 coils of L_w = Ideal·L/4. MNA solution = space-discrete Yee to 8e-8 (E·Δ) and 1.5e-7 (every arc's H·Δ) at Ideal = 10⁷, falling as 1/Ideal; three ties per mesh give the same, so Kron's two suffice. TM110 pole = lattice to 2.5e-8; em/fdtd.go rings at the same ω through its leapfrog to 3.8e-7; AC ledger closed. Straight wire: Ampère round every loop to 5e-8, H against the line current in its tube with error ≈ 0.32·(Δ/r)² (discrete Laplacian), under 1 % from 5.5 cells. Coaxial TEM pulse (square line, kronspice transient, Ideal 1e3): V/I = lattice Z₀ 55.13 Ω to 0.2–0.7 %, inverted V at both shorts, group delay = lattice dispersion 1/(8σ²), ledger closed, em/fdtd.go (Conductor) V(t) within 1.5 %. Transients need Ideal ≲ 1e3: the attachment points are tied together only through the windings' magnetizing path h/(2L_w). Open: TLM twin |
+| B | `kron/maxwell3d.go`: full 3-D cell with ideal transformers (K62 Fig. 1, B68 Figs. 10–11) | straight-wire B, coaxial TEM pulse, cavity modes against FDTD and TLM | **Partly done** (2026-11-05). Spheres of quarter inductors, R∥C branches, Kron's two diagonal transformers per large mesh as k = 1 coils of L_w = Ideal·L/4. MNA solution = space-discrete Yee to 8e-8 (E·Δ) and 1.5e-7 (every arc's H·Δ) at Ideal = 10⁷, falling as 1/Ideal; three ties per mesh give the same, so Kron's two suffice. TM110 pole = lattice to 2.5e-8; em/fdtd.go rings at the same ω through its leapfrog to 3.8e-7; AC ledger closed. Straight wire: Ampère round every loop to 5e-8, H against the line current in its tube with error ≈ 0.32·(Δ/r)² (discrete Laplacian), under 1 % from 5.5 cells. Coaxial TEM pulse (square line, kronspice transient, Ideal 1e3): V/I = lattice Z₀ 55.13 Ω to 0.2–0.7 %, inverted V at both shorts, group delay = lattice dispersion 1/(8σ²), ledger closed, em/fdtd.go (Conductor) V(t) within 1.5 %. Transients need Ideal ≲ 1e3: the attachment points are tied together only through the windings' magnetizing path h/(2L_w). TLM twin (2026-11-27): em/tlm.go on the same box within the two schemes' discretization errors of the pole, ledger closed |
 | C | `kron/curvefit.go`: the K62 Fig. 3 polyhedron, frames as residual directions, the one-mesh circuit | Tables I–VI | **Partly done.** Given columns 1.9e-6; frame 1 8.9e-6; mesh circuit dissipates the error-square. Second planar frame and LS + linear not reproduced (§11). The general orthogonal network per q (N74 eq. 3) is not built |
 | D | GA (`evo/`) over the frame | oscillatory columns | **Superseded in part.** The GA recovers frame 1 from the printed column exactly, but does not reach zero power on Kron's objective; the closed form does (§11) |
 | E | Time networks (K45a Figs. 3–7) | K45a Figs. 9–10 numbers | Not started |
@@ -504,6 +504,13 @@ Electric report 60GL164, not held, may bear on them.
   excluded, and the printed column cannot identify the member of the family.
 - **Second planar frame: unresolved.** Function rows are frame 1's residual
   times 0.3032; divided differences are not linear in z.
+  Checked again (2026-11-27): per function the error's function rows are
+  exactly (−3, 1, 1, 1) times a scale, but its branch and plane parts
+  (scaled by L and 2A) change direction from table to table and the error
+  is not orthogonal to the estimate (cosine 0.003–0.04), so the column is
+  not a rank-one orthogonal fit per function either. Kron 1959 (*AIEE
+  Trans.* 78, 554–561) and GE report 60GL164, which may define the frame,
+  are still not in `reference/`.
 - **LS + linear: linear with two corrections, otherwise unresolved.** Rank-3
   error map on the inner branches; two outer branches reversed in sign.
 - **Second differences.** S = −(Δz/L)(A/L) on the plane's branch opposite the

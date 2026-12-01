@@ -1,0 +1,198 @@
+US 4,936,961 Fig. 1 — water fuel cell circuit (kronspice)
+Faraday ceilings: 0.1176 L/kJ at 1.481 V (no heat in), 0.1418 L/kJ at 1.229 V (absolute)
+
+Part 1. The cell as a capacitor (Example I: 0.5 in rod in 0.625 in tube, 4 in)
+  toroid Lp 0.00352 H, Ls 0.0317 H, k 0.99; chokes L1 = L2 = 9.43e-05 H (0.672 Ω)
+  cell      water         C_water    R_water     C_coat   C_series     RC water
+  bare      ultrapure   1.986e-09  6.355e+04        NaN  1.986e-09    0.0001262
+  epoxy     ultrapure    2.12e-09  5.952e+04  1.437e-09  8.565e-10    0.0001262
+  Al oxide  ultrapure   1.986e-09  6.355e+04   1.74e-06  1.984e-09    0.0001262
+  bare      distilled   1.986e-09       3496        NaN  1.986e-09    6.942e-06
+  epoxy     distilled    2.12e-09       3274  1.437e-09  8.565e-10    6.942e-06
+  Al oxide  distilled   1.986e-09       3495   1.74e-06  1.984e-09    6.942e-06
+  bare      tap (500 µ  1.986e-09      6.991        NaN  1.986e-09    1.388e-08
+  epoxy     tap (500 µ   2.12e-09      6.547  1.437e-09  8.565e-10    1.388e-08
+  Al oxide  tap (500 µ  1.986e-09       6.99   1.74e-06  1.984e-09    1.388e-08
+
+Part 2. Patent drive (26 V, 10 kHz, 50 %), each cell, linear and varactor
+  (Pin: generator power less the window's change of stored energy, i.e. the steady-state draw; drift = that change / generator energy)
+  cell      water      var    Vcell pk Vcell avg  I cell [A]   I gas [A]   Pin [W]       L/kJ      V/e⁻    ledger    drift
+  bare      ultrapure  no        50.56     35.64   0.0005347   0.0005407   0.02527   0.003728     46.74   1.8e-04   0.0027
+  epoxy     ultrapure  no        78.18     77.31     2.1e-09           0  0.004608          0      +Inf   3.9e-07      1.4
+  Al oxide  ultrapure  no        50.43     35.81   0.0004797           0   0.02074          0      +Inf   8.1e-05      1.9
+  bare      ultrapure  yes       50.52     35.64   0.0005348   0.0005406   0.02534   0.003716     46.88   2.7e-04   0.0032
+  epoxy     ultrapure  yes       77.24     76.38  -2.136e-08           0  0.004603          0      +Inf   8.4e-06      1.4
+  Al oxide  ultrapure  yes        50.2     35.79     0.00048           0   0.02075          0      +Inf   1.3e-04      1.9
+  bare      distilled  no        62.57     21.77    0.005712    0.005714    0.2291   0.004346     40.09   3.7e-04  0.00036
+  epoxy     distilled  no        87.58     86.67    6.17e-09           0  0.004604          0      +Inf   2.8e-06      1.4
+  Al oxide  distilled  no        45.62     34.46    0.001236           0   0.01952          0      +Inf   1.7e-04      0.6
+  bare      distilled (1 µS/cm) true  error: analysis: timestep too small: 7.27e-15 s at t = 0.0001000011923661232 s
+  epoxy     distilled  yes          88     87.08   3.139e-09           0  0.004601          0      +Inf   2.9e-06      1.4
+  Al oxide  distilled  yes        45.3     34.46    0.001237           0   0.01943          0      +Inf   3.7e-04      0.6
+  bare      tap (500 µ no         7.66     4.475      0.3473      0.3473     10.81   0.005599     31.12   1.4e-03  8.2e-06
+  epoxy     tap (500 µ no          127     126.7   1.649e-09           0  0.004584          0      +Inf   3.3e-06      1.3
+  Al oxide  tap (500 µ no        42.59     42.42   2.201e-06           0  0.009688          0      +Inf   1.1e-04      7.2
+  bare      tap (500 µ yes        7.65      4.47      0.3465      0.3465     10.84   0.005571     31.27   2.2e-03  3.5e-05
+  epoxy     tap (500 µ yes       127.1     126.7   -3.88e-09           0  0.004583          0      +Inf   7.7e-06      1.3
+  Al oxide  tap (500 µ yes       42.47     42.31   1.215e-06           0   0.01389          0      +Inf   1.4e-02      1.5
+
+Part 3. High voltage, low current: bare cell, drive V × series limiter Rlim (US 4,798,661)
+  water           V     Rlim  Vcell pk   I gas [A]   Pin [W]       L/kJ      V/e⁻ of ceiling    gas L/h
+  distilled      13        0     30.14    0.002692   0.05392   0.008698     20.03     0.0739   0.001688
+  distilled      13      100      26.9    0.002576   0.05297   0.008473     20.56     0.0720   0.001616
+  distilled      13     1000     15.34    0.001988    0.0425   0.008152     21.37     0.0693   0.001247
+  distilled      13    10000     6.137   0.0006321   0.01435   0.007674      22.7     0.0652  0.0003965
+  distilled      13   100000     2.133   7.694e-05  0.002969   0.004514      38.6     0.0384  4.826e-05
+  distilled      26        0     62.57    0.005714    0.2291   0.004346     40.09     0.0369   0.003584
+  distilled      26      100     55.68    0.005478    0.2252   0.004239      41.1     0.0360   0.003436
+  distilled      26     1000     30.77    0.004218    0.1806   0.004071      42.8     0.0346   0.002646
+  distilled      26    10000     11.19    0.001332   0.06038   0.003843     45.33     0.0327  0.0008354
+  distilled      26   100000     2.831   0.0001639   0.01202   0.002374     73.38     0.0202  0.0001028
+  distilled      52        0     127.5     0.01176    0.9489   0.002159     80.69     0.0184   0.007377
+  distilled      52      100     113.3     0.01128    0.9316    0.00211     82.57     0.0179   0.007076
+  distilled      52     1000     61.63    0.008703    0.7444   0.002037     85.53     0.0173   0.005459
+  distilled      52    10000     21.28    0.002734    0.2477   0.001924     90.58     0.0164   0.001715
+  distilled      52   100000     4.183   0.0003407   0.04825    0.00123     141.6     0.0105  0.0002137
+  distilled     104        0     256.9     0.02356     3.909    0.00105     165.9     0.0089    0.01478
+  distilled     104      100     228.7     0.02274     3.815   0.001038     167.8     0.0088    0.01426
+  distilled     104     1000     123.4     0.01766     3.028   0.001016     171.4     0.0086    0.01108
+  distilled     104    10000     41.42    0.005551     1.003   0.000964     180.7     0.0082   0.003482
+  distilled     104   100000     6.844   0.0006955    0.1929  0.0006283     277.3     0.0053  0.0004363
+  tap (500 µ     13        0     4.591      0.1591     2.531    0.01095     15.91     0.0931    0.09977
+  tap (500 µ     13      100     2.781     0.05401     1.022   0.009209     18.92     0.0783    0.03387
+  tap (500 µ     13     1000     1.936    0.007742    0.1608   0.008391     20.76     0.0713   0.004856
+  tap (500 µ     13    10000     1.698   0.0008252   0.01831   0.007851     22.19     0.0667  0.0005176
+  tap (500 µ     13   100000     1.548   7.948e-05  0.003024    0.00458     38.04     0.0389  4.985e-05
+  tap (500 µ     26        0      7.66      0.3473     10.81   0.005599     31.12     0.0476     0.2178
+  tap (500 µ     26      100       3.8      0.1169     4.376   0.004655     37.43     0.0396    0.07332
+  tap (500 µ     26     1000     2.113     0.01658    0.6864    0.00421     41.38     0.0358     0.0104
+  tap (500 µ     26    10000     1.756    0.001737   0.07714   0.003923     44.41     0.0334   0.001089
+  tap (500 µ     26   100000     1.595   0.0001695   0.01225   0.002412     72.23     0.0205  0.0001063
+  tap (500 µ     52        0     13.75      0.7231     44.74   0.002816     61.86     0.0239     0.4536
+  tap (500 µ     52      100     5.793      0.2424     18.13   0.002329     74.81     0.0198      0.152
+  tap (500 µ     52     1000      2.42     0.03431     2.834   0.002109     82.61     0.0179    0.02152
+  tap (500 µ     52    10000     1.827    0.003572    0.3167   0.001965     88.68     0.0167    0.00224
+  tap (500 µ     52   100000     1.642   0.0003517   0.04915   0.001247     139.8     0.0106  0.0002206
+  tap (500 µ    104        0     25.89       1.476       182   0.001413     123.3     0.0120     0.9258
+  tap (500 µ    104      100      9.74      0.4925     73.93   0.001161     150.1     0.0099     0.3089
+  tap (500 µ    104     1000     2.989     0.06976     11.52   0.001055     165.2     0.0090    0.04376
+  tap (500 µ    104    10000     1.924    0.007253     1.284  0.0009845       177     0.0084   0.004549
+  tap (500 µ    104   100000     1.691   0.0007169    0.1965  0.0006356     274.1     0.0054  0.0004497
+  best fraction of the 1.481 V ceiling in the sweep: 0.0931
+
+Part 4. Frequency sweep, distilled water (circuit resonances below)
+  bare   chokes L1 + L2 with the cell                    2.6e+05 Hz
+  bare   chokes + secondary leakage (1 − k²)Ls         1.248e+05 Hz
+  bare   chokes + whole secondary Ls                       2e+04 Hz
+  epoxy  chokes L1 + L2 with the cell                  3.959e+05 Hz
+  epoxy  chokes + secondary leakage (1 − k²)Ls           1.9e+05 Hz
+  epoxy  chokes + whole secondary Ls                   3.046e+04 Hz
+  cell      f [Hz]  Vcell pk   Pin [W]   I gas [A]       L/kJ      V/e⁻
+  bare        1000     155.3      6.81     0.01505  0.0003851     452.4
+  bare        2000     68.14    0.4425    0.006188   0.002436     71.51
+  bare        5000     63.49    0.2383    0.005534   0.004045     43.07
+  bare       10000     62.57    0.2291    0.005714   0.004346     40.09
+  bare       20000     62.01    0.2433    0.006154   0.004406     39.54
+  bare       50000     59.11    0.2959    0.007291   0.004293     40.59
+  bare      100000     61.18    0.4097    0.009087   0.003865     45.08
+  epoxy       1000     236.9     5.144           0          0      +Inf
+  epoxy       2000     84.76     0.161           0          0      +Inf
+  epoxy       5000     87.37   0.01846           0          0      +Inf
+  epoxy      10000     87.58  0.004604           0          0      +Inf
+  epoxy      20000     87.65  0.008442           0          0      +Inf
+  epoxy      50000     82.83    0.0894           0          0      +Inf
+  epoxy     100000     84.33    0.1027           0          0      +Inf
+
+Part 5. Hold after the pulses stop (diode blocking): self-discharge time constants
+  bare      ultrapure  water field τ = ε/σ = 0.0001262 s; coat's own charge 0 s
+  epoxy     ultrapure  water field τ = ε/σ = 0.0001262 s; coat's own charge 318.8 s
+  Al oxide  ultrapure  water field τ = ε/σ = 0.0001262 s; coat's own charge 0.6008 s
+  bare      distilled  water field τ = ε/σ = 6.942e-06 s; coat's own charge 0 s
+  epoxy     distilled  water field τ = ε/σ = 6.942e-06 s; coat's own charge 318.8 s
+  Al oxide  distilled  water field τ = ε/σ = 6.942e-06 s; coat's own charge 0.6008 s
+  bare      tap (500 µ water field τ = ε/σ = 1.388e-08 s; coat's own charge 0 s
+  epoxy     tap (500 µ water field τ = ε/σ = 1.388e-08 s; coat's own charge 318.8 s
+  Al oxide  tap (500 µ water field τ = ε/σ = 1.388e-08 s; coat's own charge 0.6008 s
+
+Part 6. Kron's H2O network (examples/water_vibration) driven by the cell field
+  lowest mode (bend) 1595.0 cm⁻¹ = 4.782e+13 Hz; Meyer's 10 kHz is 2.09e-10 of it
+  O–H stretch per V/m (field along the dipole, charge 0.41 e on H): 1.659e-12 Å (max/min over 0.1–100 cm⁻¹: 1.000638, quasi-static)
+  field                                     E [V/m]    stretch [Å]    energy [eV] of 5.1 eV bond
+  bulk water, 78 V across the gap         4.913e+04      8.153e-08      1.591e-13       3.12e-14
+  bulk water, 600 V across the gap         3.78e+05      6.272e-07      9.417e-12      1.846e-12
+  compact double layer, 1 V / 0.3 nm      3.333e+09       0.005531      0.0007325      0.0001436
+  water breakdown (~70 MV/m, µs pulses)        7e+07      0.0001162       3.23e-07      6.334e-08
+
+Part 7. Cavitation: electrostriction, the cell's acoustic modes, bubble resonance
+  acoustic axial, open tube, n = 1 (c/2L)                 7367 Hz
+  acoustic axial, n = 2                              1.473e+04 Hz
+  acoustic azimuthal ring, n = 1 (c/πd_mean)         3.335e+04 Hz
+  acoustic radial across the gap, n = 1 (c/2gap)     4.715e+05 Hz
+  common.Minnaert, bubble R0 = 2e-05    m   1.688e+05 Hz
+  common.Minnaert, bubble R0 = 5e-05    m   6.647e+04 Hz
+  common.Minnaert, bubble R0 = 0.0001   m   3.306e+04 Hz
+  common.Minnaert, bubble R0 = 0.001    m        3290 Hz
+  bubble that rings at Meyer's 10 kHz: R0 = 0.329 mm
+  field for −30 MPa electrostriction (Shneider & Pekker): 2.4e+08 V/m = 3.81e+05 V across the water
+  cell      water         E [V/m]  p_es [Pa]  p_CM [Pa]  of 30 MPa   Rmax/R0   Rmin/R0 bubble W [J]   E_el/cycle
+  bare      ultrapure    3.08e+04     0.4939      8.712   1.65e-08  1.000111  0.999889    1.248e-12    2.527e-06
+  epoxy     ultrapure       249.4  3.238e-05  0.0005712   1.08e-12  1.000000  1.000000    5.366e-21    4.608e-07
+  Al oxide  ultrapure   2.866e+04     0.4275      7.541   1.43e-08  1.000096  0.999904    9.352e-13    2.074e-06
+  bare      distilled   3.828e+04     0.7628      13.45   2.54e-08  1.000171  0.999828    2.977e-12    2.291e-05
+  epoxy     distilled       312.6  5.088e-05  0.0008974    1.7e-12  1.000000  1.000000    1.324e-20    4.604e-07
+  Al oxide  distilled   1.039e+04    0.05617     0.9908   1.87e-09  1.000013  0.999987    1.614e-14    1.952e-06
+  bare      tap (500 µ       3530   0.006489     0.1145   2.16e-10  1.000001  0.999999    2.154e-16     0.001081
+  epoxy     tap (500 µ      7.615  3.019e-08  5.326e-07   1.01e-15  1.000000  1.000000    4.665e-27    4.584e-07
+  Al oxide  tap (500 µ      19.83  2.047e-07  3.611e-06   6.82e-15  1.000000  1.000000    2.143e-25    9.688e-07
+  (bubble: R0 resonant at the drive frequency, driven by the electrostriction train for 50 periods; Flynn's inertial cavitation needs Rmax/R0 ≥ 2)
+  frequency sweep at the strongest water field 3.828e+04 V/m (p_es 0.7628 Pa), bubble resonant at f:
+      f [Hz]    R0 [mm]    Rmax/R0 collapse [J]
+        1000      3.289   1.000178    8.083e-06
+        3000      1.097   1.000177     2.97e-07
+        7370     0.4467   1.000173    1.969e-08
+       1e+04     0.3294   1.000171      7.8e-09
+       3e+04     0.1101   1.000157    2.675e-10
+       1e+05    0.03341   1.000119    5.654e-12
+    4.71e+05    0.00747   1.000044    2.324e-14
+
+Part 8. Genetic search (NSGA-II, 24 × 12): gas per joule, gas rate, cavitation
+  generation 0: front 6, failed 0, timed out 0
+  generation 1: front 15, failed 0, timed out 0
+  generation 2: front 24, failed 0, timed out 0
+  generation 3: front 24, failed 0, timed out 0
+  generation 4: front 23, failed 0, timed out 0
+  generation 5: front 24, failed 0, timed out 0
+  generation 6: front 24, failed 0, timed out 0
+  generation 7: front 24, failed 0, timed out 0
+  generation 8: front 23, failed 0, timed out 0
+  generation 9: front 23, failed 0, timed out 0
+  generation 10: front 24, failed 0, timed out 0
+  generation 11: front 24, failed 0, timed out 0
+  generation 11: front 24, failed 0, timed out 0
+        V    f [Hz]     D      Rlim   σ [S/m] cell      var  Vcell pk   Pin [W]      L/kJ of ceiling   gas L/h   Rmax/R0
+    5.902  6.08e+04  0.89    0.5568   0.00103 bare     true     1.954   0.00238   0.09848     0.8372 0.0008437         1  below Faraday
+    5.998 6.646e+04  0.90    0.2488    0.0134 bare     false     1.999   0.01193    0.0845     0.7184   0.00363         1  below Faraday
+    6.162 1.445e+04  0.90    0.6021  0.000713 bare     true     2.625 0.0004998   0.07924     0.6737 0.0001426         1  below Faraday
+    6.504 3.684e+04  0.88    0.5376   0.00103 bare     true     3.261  0.002666   0.07708     0.6553 0.0007397         1  below Faraday
+    3.689 1.202e+04  0.79     0.585  4.77e-05 bare     false     2.727 0.0002143   0.06842     0.5817 5.279e-05         1  below Faraday
+        2 1.489e+04  0.48    0.6441  0.000452 bare     true     2.824  0.002064   0.05942     0.5052 0.0004416         1  below Faraday
+        2 1.881e+04  0.37    0.5681   0.00391 bare     true     2.671   0.01153   0.04833     0.4109  0.002006         1  below Faraday
+        2  1.56e+04  0.25    0.5417  5.38e-05 bare     true     5.756  0.000854   0.03981     0.3384 0.0001224         1  below Faraday
+    3.525 1.553e+04  0.37    0.6418  4.98e-05 bare     true      9.25  0.002595   0.02673     0.2272 0.0002497         1  below Faraday
+    6.645 1.563e+04  0.42    0.7299         5 bare     true     1.956    0.4367   0.02355     0.2002   0.03702         1  below Faraday
+    4.267  1.48e+04  0.37    0.9144  9.27e-05 bare     true     11.47  0.005762   0.02177     0.1851 0.0004516         1  below Faraday
+    6.647      9041  0.52     1.631     2e-05 bare     true     13.88  0.003473   0.01682     0.1430 0.0002103         1  below Faraday
+    10.76 1.375e+04  0.56     5.182   5.5e-06 bare     false     16.69   0.00301   0.01076     0.0914 0.0001166         1  below Faraday
+     46.7 4.038e+04  0.32    0.6907  0.000729 bare     true     93.46     4.991  0.001732     0.0147   0.03112         1  below Faraday
+      190 3.135e+04  0.55    0.3952    0.0296 bare     false     47.03     254.7  0.001209     0.0103     1.109         1  below Faraday
+    177.4 2.344e+04  0.52    0.3343   0.00253 bare     false     198.2     152.9 0.0007041     0.0060    0.3875     1.001  below Faraday
+      190 1.682e+04  0.60     1.735  2.18e-05 bare     false     356.7     3.702 0.0005478     0.0047    0.0073     1.002  below Faraday
+    179.9 5.964e+04  0.50     3.403   0.00016 bare     true     425.5     23.43 0.0004781     0.0041   0.04032     1.003  below Faraday
+      190 1.724e+04  0.44    0.7175   9.8e-05 bare     true     529.2     15.93 0.0004643     0.0039   0.02663     1.005  below Faraday
+      190 1.701e+04  0.40     1.052  0.000114 bare     false     549.3     18.72 0.0004496     0.0038    0.0303     1.005  below Faraday
+      190 1.584e+04  0.37     1.086  0.000106 bare     true     582.7     17.98 0.0004315     0.0037   0.02793     1.006  below Faraday
+      190 7.487e+04  0.54    0.4477   0.00054 bare     true     322.6     73.66 0.0004149     0.0035      0.11     1.002  below Faraday
+      190 1.703e+04  0.21    0.4344  0.000344 bare     false     572.6     43.58 0.0003617     0.0031   0.05675     1.004  below Faraday
+      190 1.248e+05  0.45     1.901  0.000394 bare     true     376.7     83.15 0.0003129     0.0027   0.09366     1.002  below Faraday
+
+Standard prediction: gas follows Faraday's law, 0.1176 L/kJ at most without heat from outside; every run above is below it.

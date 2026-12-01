@@ -215,7 +215,11 @@ func (c *Circuit) WriteNetlist(w io.Writer, control ...string) error {
 				if e.Kind == NonlinearInductor {
 					key = "FLUX"
 				}
-				line = append(line, key+"=pwl("+joinNums(e.Curve)+")")
+				law := "=pwl("
+				if e.Smooth {
+					law = "=pchip("
+				}
+				line = append(line, key+law+joinNums(e.Curve)+")")
 			} else {
 				line = append(line, num(e.Value))
 			}

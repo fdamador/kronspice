@@ -181,3 +181,102 @@ func TestKnotStep(t *testing.T) {
 		t.Errorf("linear law cut a step: %g", got)
 	}
 }
+
+// The smooth (cubic Hermite) law: energy and co-energy exact on and beyond
+// the knots, the slope continuous at every knot and positive everywhere,
+// and no step cut at a knot.
+func TestSmoothStateLaw(t *testing.T) {
+	l := newStateLaw(circuit.Element{Smooth: true, Curve: []float64{-2, -3, -0.5, -1, 0, 0, 1, 2, 3, 2.5}})
+	fx := func(x float64) float64 { y, _ := l.f(x); return y }
+	dfx := func(x float64) float64 { _, d := l.f(x); return d }
+	for _, x := range []float64{-4, -2, -1.2, -0.25, 0, 0.3, 1, 2.2, 3, 5} {
+		if got, want := l.coenergy(x), quad(fx, 0, x); math.Abs(got-want) > 1e-9 {
+			t.Errorf("coenergy(%g) = %.12g, want %.12g", x, got, want)
+		}
+		h := 1e-6
+		if got, want := (l.energy(x+h)-l.energy(x-h))/(2*h), x*dfx(x); math.Abs(got-want) > 1e-5 {
+			t.Errorf("dE/dx(%g) = %.9g, want x·f′ = %.9g", x, got, want)
+		}
+		if got, want := (fx(x+h)-fx(x-h))/(2*h), dfx(x); math.Abs(got-want) > 1e-5*math.Max(1, want) {
+			t.Errorf("f′(%g) = %.9g, central difference %.9g", x, want, got)
+		}
+	}
+	for _, k := range []float64{-2, -0.5, 0, 1, 3} {
+		_, lo := l.f(k - 1e-9)
+		_, hi := l.f(k + 1e-9)
+		if math.Abs(hi-lo) > 1e-6*hi {
+			t.Errorf("slope jumps at knot %g: %g → %g", k, lo, hi)
+		}
+	}
+	for x := -5.0; x <= 5; x += 1e-3 {
+		if d := dfx(x); !(d > 0) {
+			t.Fatalf("f′(%g) = %g, want > 0", x, d)
+		}
+	}
+	if y, _ := l.f(1); y != 2 {
+		t.Errorf("f(1) = %g, want the knot value 2", y)
+	}
+	if p := l.knotStep(0.5, 2.5, 1e-6); p != inf {
+		t.Errorf("knotStep = %g, want no cut on the smooth law", p)
+	}
+}
+
+// Strongly nonlinear laws sampled coarsely: a double-layer-like
+// q = Q0·sinh(v/V0) over ±10 V0 (capacitance range e¹⁰ ≈ 22,000) and a
+// saturating core λ = Λ0·tanh(i/I0). The smooth law follows both values and
+// slopes far closer than straight segments on the same knots.
+func TestSmoothLawNonlinearAccuracy(t *testing.T) {
+	type law struct {
+		name   string
+		f, df  func(float64) float64
+		lo, hi float64
+	}
+	laws := []law{
+		{"sinh", func(x float64) float64 { return math.Sinh(x) }, func(x float64) float64 { return math.Cosh(x) }, -10, 10},
+		{"tanh", func(x float64) float64 { return math.Tanh(x) + 0.01*x }, func(x float64) float64 {
+			c := math.Cosh(x)
+			return 1/(c*c) + 0.01
+		}, -6, 6},
+	}
+	for _, lw := range laws {
+		const n = 201
+		curve := make([]float64, 0, 2*n)
+		for k := 0; k < n; k++ {
+			x := lw.lo + (lw.hi-lw.lo)*float64(k)/(n-1)
+			curve = append(curve, x, lw.f(x))
+		}
+		sm := newStateLaw(circuit.Element{Smooth: true, Curve: curve})
+		pw := newStateLaw(circuit.Element{Curve: curve})
+		var es, ep, ds, dp float64
+		for x := lw.lo; x <= lw.hi; x += (lw.hi - lw.lo) / 7919 {
+			ys, dys := sm.f(x)
+			yp, dyp := pw.f(x)
+			s := math.Abs(lw.f(x)) + lw.df(x)*(lw.hi-lw.lo)/(n-1)
+			es = math.Max(es, math.Abs(ys-lw.f(x))/s)
+			ep = math.Max(ep, math.Abs(yp-lw.f(x))/s)
+			ds = math.Max(ds, math.Abs(dys-lw.df(x))/lw.df(x))
+			dp = math.Max(dp, math.Abs(dyp-lw.df(x))/lw.df(x))
+		}
+		t.Logf("%s, %d knots: value error smooth %.2g / straight %.2g, slope error smooth %.2g / straight %.2g", lw.name, n, es, ep, ds, dp)
+		if es > 5e-4 || !(es < ep/4) || ds > 1e-2 || !(ds < dp/5) {
+			t.Errorf("%s: smooth law error %.3g (value), %.3g (slope; straight %.3g)", lw.name, es, ds, dp)
+		}
+	}
+}
+
+func BenchmarkSmoothLaw(b *testing.B) {
+	const n = 401
+	curve := make([]float64, 0, 2*n)
+	for k := 0; k < n; k++ {
+		x := -10 + 20*float64(k)/(n-1)
+		curve = append(curve, x, math.Sinh(x))
+	}
+	l := newStateLaw(circuit.Element{Smooth: true, Curve: curve})
+	b.ReportAllocs()
+	s := 0.0
+	for i := 0; i < b.N; i++ {
+		y, d := l.f(-9.9 + 19.8*float64(i%1000)/1000)
+		s += y + d
+	}
+	_ = s
+}
