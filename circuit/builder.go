@@ -188,6 +188,15 @@ func (b *Builder) NonlinearCapacitor(name, a, c string, charge []float64, scale 
 	return b.Add(Element{Name: name, Kind: NonlinearCapacitor, Curve: append([]float64(nil), charge...), Scale: scale}, a, c)
 }
 
+// SmoothCapacitor adds a nonlinear capacitor whose charge Q(v) is the
+// monotone cubic Hermite interpolant of the curve v1, q1, v2, q2, …
+// (Element.Smooth): Q′(v), the incremental capacitance, is continuous, so a
+// strongly nonlinear law sampled at a few hundred points runs without the
+// time points a piecewise-linear curve needs at every knot.
+func (b *Builder) SmoothCapacitor(name, a, c string, charge []float64, scale Waveform) *Builder {
+	return b.Add(Element{Name: name, Kind: NonlinearCapacitor, Curve: append([]float64(nil), charge...), Smooth: true, Scale: scale}, a, c)
+}
+
 // VaryingCapacitor adds a linear capacitor whose capacitance varies in time,
 // C(t) = farads·s(t): i = C·dv/dt + v·dC/dt.
 func (b *Builder) VaryingCapacitor(name, a, c string, farads float64, scale Waveform) *Builder {
@@ -199,6 +208,12 @@ func (b *Builder) VaryingCapacitor(name, a, c string, farads float64, scale Wave
 // through the origin): v = dλ/dt = s·Λ′(i)·di/dt + ṡ·Λ(i).
 func (b *Builder) NonlinearInductor(name, a, c string, flux []float64, scale Waveform) *Builder {
 	return b.Add(Element{Name: name, Kind: NonlinearInductor, Curve: append([]float64(nil), flux...), Scale: scale}, a, c)
+}
+
+// SmoothInductor adds a nonlinear inductor whose flux Λ(i) is the monotone
+// cubic Hermite interpolant of the curve i1, λ1, i2, λ2, … (Element.Smooth).
+func (b *Builder) SmoothInductor(name, a, c string, flux []float64, scale Waveform) *Builder {
+	return b.Add(Element{Name: name, Kind: NonlinearInductor, Curve: append([]float64(nil), flux...), Smooth: true, Scale: scale}, a, c)
 }
 
 // VaryingInductor adds a linear inductor whose inductance varies in time,
@@ -365,6 +380,7 @@ func FromDeck(d *netlist.Deck) (*Circuit, error) {
 			if len(e.Curve) > 0 || e.ScaleKind != "" || e.Ext != "" {
 				el.Kind = map[byte]Kind{'C': NonlinearCapacitor, 'L': NonlinearInductor}[e.Kind]
 				el.Curve = append([]float64(nil), e.Curve...)
+				el.Smooth = e.Smooth
 				if e.ScaleKind != "" {
 					wk, ok := waveKinds[e.ScaleKind]
 					if !ok {
