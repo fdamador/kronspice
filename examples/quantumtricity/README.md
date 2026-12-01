@@ -139,8 +139,10 @@ Still open:
   matter current along it, P = V·I the work term J·E between matter and
   field, and R has no counterpart: a gauge theory is lossless, resistance
   is coupling to a heat bath. To be written into the dictionary with a test.
-- **The TLM twin.** The register asks for agreement with `em/tlm.go` as well
-  as `em/fdtd.go`; TLM is not yet written.
+- **The TLM twin** is done (`RunTwin`): `em.TLM` on the same box rings at
+  ω_TLM/ω_lattice − 1 = −9.9e-5, 6.2e-4 below the continuum. It is an
+  independent discretization, so it agrees to discretization error, not to
+  round-off as the Yee twin does.
 
 ## Sources
 

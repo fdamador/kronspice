@@ -1,0 +1,8 @@
+"varactor","m","Q","threshold"
+"GCS double layer, bare cell, 0.6 ± 0.5 V, distilled (1 µS/cm)","0.896384","0.00018509","10805.6"
+"GCS double layer, bare cell, 0.6 ± 0.5 V, tap (500 µS/cm)","0.315043","0.0776512","25.7562"
+"GCS double layer, bare cell, 0.6 ± 0.5 V, KOH 30 % (62 S/m)","0.00131551","0.479527","4.17078"
+"Al oxide formed at 140 V (al_cell_pump κ = 2 %), tap (500 µS/cm)","0.02","1.07851","1.8544"
+"Al oxide formed at 140 V (al_cell_pump κ = 2 %), KOH 30 % (62 S/m)","0.02","4.28433","0.466818"
+"water, Booth saturation at 1e6 V/m (Meyer's field), tap tank","2.03624e-07","1.07851","1.8544"
+"water, Booth saturation at 2e9 V/m (ε halves), tap tank","0.340609","1.07851","1.8544"

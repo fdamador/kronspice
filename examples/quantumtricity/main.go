@@ -338,6 +338,11 @@ type Twin struct {
 	Omega, OmegaYee   float64
 	OmegaContinuum    float64
 	FDTDLedgerResidue float64
+	// The TLM twin: the same box (walls at the Yee box's walls) as a field
+	// of symmetrical condensed nodes in em.TLM, an independent
+	// discretization of the same Maxwell equations.
+	OmegaTLM         float64
+	TLMLedgerResidue float64
 }
 
 // RunTwin steps the TM110 mode of a 21×17×6 closed box in both solvers.
@@ -420,6 +425,31 @@ func RunTwin(steps int) (*Twin, error) {
 	tw.OmegaYee = 2 / f.Dt * math.Asin(s)
 	tw.OmegaContinuum = c0 * math.Pi * math.Hypot(1/a, 1/b)
 	tw.FDTDLedgerResidue = f.Ledger().Residual() / f.Ledger().W0
+
+	// TLM twin over the same simulated time.
+	tl, err := em.NewTLM(em.TLMConfig{N: [3]int{n[0] - 1, n[1] - 1, n[2] - 1}, D: dx})
+	if err != nil {
+		return nil, err
+	}
+	tl.SetE(mode)
+	var ts, ez []float64
+	for tl.Time() < float64(steps)*f.Dt {
+		tl.Step()
+		e, _ := tl.NodeField((n[0]-1)/2, (n[1]-1)/2, 2)
+		ts = append(ts, tl.Time())
+		ez = append(ez, e[2])
+	}
+	var tc []float64
+	for k := 1; k < len(ez); k++ {
+		if (ez[k-1] > 0) != (ez[k] > 0) {
+			tc = append(tc, ts[k-1]+(ts[k]-ts[k-1])*ez[k-1]/(ez[k-1]-ez[k]))
+		}
+	}
+	if len(tc) < 2 {
+		return nil, fmt.Errorf("quantumtricity: TLM twin did not ring")
+	}
+	tw.OmegaTLM = math.Pi * float64(len(tc)-1) / (tc[len(tc)-1] - tc[0])
+	tw.TLMLedgerResidue = tl.Ledger().Residual() / tl.Ledger().W0
 	return tw, nil
 }
 
@@ -605,6 +635,8 @@ func run(w io.Writer) error {
 	fmt.Fprintf(w, "    energy, lattice Hamiltonian vs FDTD ledger:        %.1e of W0 (drift %.1e, FDTD residual %.1e)\n", tw.EnergyDefect, tw.EnergyDrift, tw.FDTDLedgerResidue)
 	fmt.Fprintf(w, "    Gauss generator at interior nodes:                 %.1e of max Q\n", tw.Gauss)
 	fmt.Fprintf(w, "    ω/ω_Yee − 1 = %.1e, ω/ω_continuum − 1 = %.1e\n", tw.Omega/tw.OmegaYee-1, tw.Omega/tw.OmegaContinuum-1)
+	fmt.Fprintf(w, "    TLM twin (em.TLM, same box): ω/ω_continuum − 1 = %.1e, ω_TLM/ω − 1 = %.1e, ledger residual %.1e\n",
+		tw.OmegaTLM/tw.OmegaContinuum-1, tw.OmegaTLM/tw.Omega-1, tw.TLMLedgerResidue)
 	fmt.Fprintln(w)
 	na, err := RunNonAbelian(ab, 200)
 	if err != nil {

@@ -44,8 +44,13 @@ func spiceNetlist(r Result, label string) (string, error) {
 		coilKind(d.Coil.Bifilar), d.Coil.Turns, eng(d.Coil.Diameter, "m"), eng(d.Coil.WireDiameter, "m"),
 		eng(d.Coil.Pitch, "m"), d.Coil.InsulationEps)
 	p("  Lcoil  = %s   Wheeler (Proc. IRE 1928)", eng(r.L, "H"))
-	p("  Cself  = %s   turn-to-turn capacitance, %s", eng(r.Cself, "F"),
-		map[bool]string{true: "V/2 per gap (bifilar, Tesla US 512,340)", false: "V/N per gap (ordinary)"}[d.Coil.Bifilar])
+	if d.A.CoilModel == CoilTurnToTurn {
+		p("  Cself  = %s   turn-to-turn capacitance, %s (superseded model)", eng(r.Cself, "F"),
+			map[bool]string{true: "V/2 per gap (bifilar, Tesla US 512,340)", false: "V/N per gap (ordinary)"}[d.Coil.Bifilar])
+	} else {
+		p("  Cself  = %s   Knight 2016 DAE self-capacitance%s", eng(r.Cself, "F"),
+			map[bool]string{true: " + strand coupling (N-1)*Ctt/4 (bifilar, Tesla US 512,340)", false: " (ordinary)"}[d.Coil.Bifilar])
+	}
 	p("  Rcoil  = %s   copper, skin effect at f0", eng(r.Rcoil, "Ohm"))
 	p("Bi-Al element: plates %s square, gap %s", eng(d.PlateSide, "m"), eng(d.Gap, "m"))
 	switch d.Variant {

@@ -16,6 +16,7 @@ Seebeck EMF this example computes.
 go run ./examples/bial_bifilar                 # ≈ 1 min: report in runs/<time>-bial_bifilar/
 go run ./examples/bial_bifilar -quick          # a few seconds
 go run ./examples/bial_bifilar -deltaT 300 -emf-factor 0.6 -line Al
+go run ./examples/bial_bifilar -coil-model turn  # the superseded coil model of runs 1–2
 go run ./examples/bial_bifilar -netlists doc/experiments   # SPICE netlists + schematics of the best designs
 go test ./examples/bial_bifilar
 KRONSPICE_EXPORT=1 go test ./examples/bial_bifilar -run TestExport   # base design: netlists, KiCad, results sheets in export/
@@ -23,6 +24,7 @@ KRONSPICE_EXPORT=1 go test ./examples/bial_bifilar -run TestExport   # base desi
 
 Flags: `-quick` (small populations), `-out` (report directory, default
 `runs`), `-line` (Cu, Al or Bi spectral line for the subharmonic report),
+`-coil-model` (knight, the default, or turn),
 `-deltaT` (dry: plate temperature above the coil connections, K),
 `-emf-factor` (wet: fraction of the standard cell EMF reached),
 `-netlists <dir>` (read the `front_*.csv` files there and write, for the
@@ -89,7 +91,7 @@ value:
 | Wet: electrolyte | ρ = 0.21 Ω·m (sea water, S = 35, 20 °C), ε = 80 | UNESCO 1981 practical salinity scale |
 | Wet: double layer, charge transfer | 20 µF/cm², 10 Ω·cm² per electrode | Bard & Faulkner, ch. 13 (typical); the charge-transfer value must be measured |
 | Plates | 1 mm Bi + 1 mm Al | assumption |
-| Coil | copper; Wheeler inductance; two-wire turn-to-turn capacitance; skin effect at f0 | Wheeler 1928; Tesla US 512,340; Terman 1943 |
+| Coil | copper; Wheeler inductance; self-capacitance from Knight's DAE formula (`em/helix.go`), plus the two-wire strand coupling (N − 1)·C_tt/4 for bifilar; free-coil SRF from Knight's helical-line model; skin effect at f0 (`-coil-model turn` restores the superseded turn-to-turn model of runs 1–2) | Wheeler 1928; Knight 2016; Tesla US 512,340; Terman 1943 |
 | Spectral line | Cu I 324.754 nm (air), 922.9 THz | NIST Handbook of Basic Atomic Spectroscopic Data |
 
 ## Results (run 2, `doc/experiments/bial_bifilar_run2.md`)
@@ -150,8 +152,14 @@ model underestimates an ordinary coil's self-capacitance). The V/N model is
 kept to reproduce Tesla's idealized comparison; predictions of ordinary-coil
 self-capacitance and self-resonance belong to `em/helix.go`, and the
 coupling between bifilar strands to the coupled-line model. The Q and
-resonance values above used the superseded model and must be re-run
-before they are relied on (CLAUDE.md §3e).
+resonance values above used the superseded model. Run 3
+([doc/experiments/bial_bifilar_run3.md](../../doc/experiments/bial_bifilar_run3.md),
+Knight's model, now the default) re-checked them: the same designs move by
+less than 1 % in f0 and Q, because a bifilar coil's self-capacitance is
+almost all strand coupling, which both models share, and the ordinary coil's
+sits beside the much larger plate capacitance. The values above stand; the
+strand coupling (two-wire formula) is the term still to refine, with Paul's
+coupled-line model.
 
 **Temporal-field test (H4, hypothetical).** Under rapid heating with an
 imposed anisotropy, Jack's model predicts an EMF from the time variation

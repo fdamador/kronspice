@@ -71,20 +71,37 @@ refactored and the solve retried before any fallback.
 
 ## Speed
 
-`BenchmarkJacobianTran` (transient, 300 steps, two CPUs):
+`BenchmarkJacobianTran` (transient, 300 steps, four CPUs; measured
+2026-11-27, after the two changes below):
 
 | Circuit | MNA | torn | torn, ReuseTol 1 % |
 |---|---|---|---|
-| rectifier + 3-section RC ladder (8 unknowns) | 1.8 ms | 3.3 ms | 4.1 ms |
-| rectifier + 12×12 RC mesh (150 unknowns) | 104 ms | 114 ms | 292 ms |
+| rectifier + 3-section RC ladder (8 unknowns) | 1.4 ms | 2.3 ms | 3.0 ms |
+| rectifier + 12×12 RC mesh (150 unknowns) | 89 ms | **58 ms (1.5× faster)** | 96 ms |
 
-The torn solve gives the same answers but is not yet faster: on small
-systems the bookkeeping outweighs an 8×8 LU, and in a transient the fixed
-mesh's right-hand side changes every step, so its piece is solved (though
-not refactored) at every iteration with a dense O(n²) substitution against
-MNA's sparse one. Stale reuse trades factorizations for refinement steps
-and loses here. The ways forward are listed below; until then
-`Options.Solver` is opt-in.
+Before them the mesh ran in 112 ms torn against 128 ms MNA on the same
+machine (and 114 against 104 ms in the first measurement, two CPUs). Two
+changes made tearing pay where Kron says it should, a large fixed piece
+beside a small piece that moves:
+
+- **Sparse pieces.** A piece of `solver.DenseThreshold` (30) unknowns or
+  more is factored on the sparse Gilbert–Peierls backend (`sparsePiece`),
+  whose ordering is computed once for the piece's pattern. The fixed mesh
+  is then solved at every Newton iteration in time proportional to its
+  factors, as MNA solves its whole matrix, instead of a dense O(n²)
+  substitution, and refactored (when the step size changes) at sparse
+  cost instead of a dense O(n³) one. MNA refactors the whole matrix at
+  every iteration; the torn solve refactors only the rectifier's piece.
+- **Stamp-order cache.** Devices stamp in the same order at every
+  iteration, so `tornMat.Add` replays the last sequence of slots and does
+  a map lookup only on a miss, as `solver.sparseLU` already did.
+
+`TestJacobianSparsePieces` checks the sparse-piece path against MNA (1e−9
+V, no fallback) and `TestJacobianSolveAllocs` that it is allocation-free.
+Small circuits stay slower torn (the bookkeeping outweighs an 8×8 LU), and
+stale reuse still trades factorizations for refinement steps and loses, so
+`Options.Solver` stays opt-in; it pays for a large linear plant driven by a
+small nonlinear part, the GA's usual case.
 
 ## Reference added
 

@@ -337,38 +337,83 @@ func TestJacobianConcurrent(t *testing.T) {
 // A torn solve whose pieces are all reused does not allocate (CLAUDE.md
 // §8 rule 7).
 func TestJacobianSolveAllocs(t *testing.T) {
-	jt := &JacobianTearing{cuts: [][2]int{{3, 4}}}
-	m, err := jt.Matrix(8)
-	if err != nil {
-		t.Fatal(err)
-	}
-	stamp := func() {
-		m.Clear()
-		for i := 0; i < 8; i++ {
-			m.Add(i, i, 2)
-			if i > 0 && i != 4 {
-				m.Add(i, i-1, -1)
-				m.Add(i-1, i, -1)
-			}
+	// 8 unknowns: two dense pieces; 80: two pieces of 40 on the sparse
+	// backend.
+	for _, n := range []int{8, 80} {
+		cut := n / 2
+		jt := &JacobianTearing{cuts: [][2]int{{cut - 1, cut}}}
+		m, err := jt.Matrix(n)
+		if err != nil {
+			t.Fatal(err)
 		}
-		m.Add(4, 3, -0.5)
-		m.Add(3, 4, -0.5)
-	}
-	b, x := make([]float64, 8), make([]float64, 8)
-	b[0] = 1
-	stamp()
-	if err := m.Solve(b, x); err != nil {
-		t.Fatal(err)
-	}
-	if n := testing.AllocsPerRun(50, func() {
+		stamp := func() {
+			m.Clear()
+			for i := 0; i < n; i++ {
+				m.Add(i, i, 2)
+				if i > 0 && i != cut {
+					m.Add(i, i-1, -1)
+					m.Add(i-1, i, -1)
+				}
+			}
+			m.Add(cut, cut-1, -0.5)
+			m.Add(cut-1, cut, -0.5)
+		}
+		b, x := make([]float64, n), make([]float64, n)
+		b[0] = 1
 		stamp()
 		if err := m.Solve(b, x); err != nil {
 			t.Fatal(err)
 		}
-	}); n != 0 {
-		t.Errorf("%v allocations per torn solve", n)
+		if a := testing.AllocsPerRun(50, func() {
+			stamp()
+			if err := m.Solve(b, x); err != nil {
+				t.Fatal(err)
+			}
+		}); a != 0 {
+			t.Errorf("n = %d: %v allocations per torn solve", n, a)
+		}
 	}
-	if st := jt.Stats(); st.MaxPieces != 2 || st.Fallbacks != 0 {
+}
+
+// A piece of DenseThreshold unknowns or more is factored on the sparse
+// backend. The rectifier driving a 12×12 RC mesh (145-unknown piece) torn
+// at RT gives the MNA transient to 1e−9 V, with no untorn fallback and the
+// mesh's factors reused whenever its block is unchanged.
+func TestJacobianSparsePieces(t *testing.T) {
+	c := parse(t, rectifierGrid(12))
+	spec := analysis.TranSpec{Step: 10e-6, Stop: 1e-3}
+	ref, err := analysis.Tran(c, spec, analysis.TranOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	jt, err := NewJacobianTearing(c, Tearing{Torn: []string{"RT"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wf, err := analysis.Tran(c, spec, analysis.TranOptions{Options: analysis.Options{Solver: jt}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := jt.Stats()
+	if st.MaxPieces != 2 || st.Fallbacks != 0 {
 		t.Errorf("%+v", st)
 	}
+	if st.Reuses < st.Solves/2 {
+		t.Errorf("mesh piece reused %d times in %d solves", st.Reuses, st.Solves)
+	}
+	for _, node := range []string{"b", "g11_11"} {
+		v, _ := wf.NodeVoltage(node)
+		r, _ := ref.NodeVoltage(node)
+		if len(v) != len(r) {
+			t.Fatalf("%s: %d points torn, %d untorn", node, len(v), len(r))
+		}
+		w := 0.0
+		for i := range r {
+			w = math.Max(w, math.Abs(v[i]-r[i]))
+		}
+		if w > 1e-9 {
+			t.Errorf("v(%s) differs by %g V", node, w)
+		}
+	}
+	t.Logf("%+v", st)
 }

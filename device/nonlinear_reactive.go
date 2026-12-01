@@ -18,7 +18,8 @@ import (
 //
 // with x the voltage and y the charge (capacitor), or x the current and y
 // the flux linkage (inductor). f is a piecewise-linear curve through the
-// origin with positive slope, or lin·x; s is a dimensionless waveform > 0
+// origin with positive slope, its monotone cubic Hermite interpolant
+// (smooth: C¹, circuit.HermiteSlopes), or lin·x; s is a dimensionless waveform > 0
 // (1 when the element does not vary).
 //
 // Energy (Woodson & Melcher, Electromechanical Dynamics, Part I, ch. 3:
@@ -34,6 +35,7 @@ import (
 type stateLaw struct {
 	lin     float64   // f(x) = lin·x when there is no curve
 	xs, ys  []float64 // curve knots
+	ds      []float64 // knot slopes of the smooth (cubic Hermite) law; nil: straight segments
 	pre     []float64 // ∫ from xs[0] to xs[k] of f
 	g0      float64   // ∫ from xs[0] to 0 of f
 	maxStep float64   // Newton step limit inside the curve's knot range
@@ -54,11 +56,24 @@ func newStateLaw(e circuit.Element) stateLaw {
 	for i := 0; i < n; i++ {
 		l.xs[i], l.ys[i] = e.Curve[2*i], e.Curve[2*i+1]
 	}
+	if e.Smooth {
+		l.ds = circuit.HermiteSlopes(l.xs, l.ys)
+	}
 	for k := 1; k < n; k++ {
+		if l.ds != nil {
+			l.pre[k] = l.pre[k-1] + circuit.HermiteIntegral(l.xs[k-1], l.xs[k], l.ys[k-1], l.ys[k], l.ds[k-1], l.ds[k], l.xs[k])
+			continue
+		}
 		l.pre[k] = l.pre[k-1] + 0.5*(l.ys[k-1]+l.ys[k])*(l.xs[k]-l.xs[k-1])
 	}
 	l.g0 = l.cum(0)
 	l.maxStep = 4 * (l.xs[n-1] - l.xs[0]) / float64(n-1)
+	if l.ds != nil {
+		// The smooth law has no corners for Newton to overshoot, so the
+		// limit is set by the curve's span, not by its sampling: a denser
+		// sample of the same law must not slow (or change) the solve.
+		l.maxStep = (l.xs[n-1] - l.xs[0]) / 4
+	}
 	return l
 }
 
@@ -103,13 +118,30 @@ func (l *stateLaw) f(x float64) (y, dy float64) {
 	if l.xs == nil {
 		return l.lin * x, l.lin
 	}
+	if l.ds != nil {
+		return circuit.HermiteAt(l.xs, l.ys, l.ds, x)
+	}
 	k := l.segment(x)
 	g := (l.ys[k] - l.ys[k-1]) / (l.xs[k] - l.xs[k-1])
 	return l.ys[k-1] + g*(x-l.xs[k-1]), g
 }
 
-// cum is ∫ from xs[0] to x of f, exact for the piecewise-linear curve.
+// cum is ∫ from xs[0] to x of f, exact for the piecewise-linear curve and
+// for the cubic Hermite law (straight beyond its end knots).
 func (l *stateLaw) cum(x float64) float64 {
+	if l.ds != nil {
+		n := len(l.xs)
+		switch {
+		case x <= l.xs[0]:
+			d := x - l.xs[0]
+			return l.ys[0]*d + 0.5*l.ds[0]*d*d
+		case x >= l.xs[n-1]:
+			d := x - l.xs[n-1]
+			return l.pre[n-1] + l.ys[n-1]*d + 0.5*l.ds[n-1]*d*d
+		}
+		k := l.segment(x)
+		return l.pre[k-1] + circuit.HermiteIntegral(l.xs[k-1], l.xs[k], l.ys[k-1], l.ys[k], l.ds[k-1], l.ds[k], x)
+	}
 	k := l.segment(x)
 	g := (l.ys[k] - l.ys[k-1]) / (l.xs[k] - l.xs[k-1])
 	d := x - l.xs[k-1]
@@ -168,8 +200,12 @@ func (l *stateLaw) limit(x, prev float64) (float64, bool) {
 // undershoots when x moves faster beyond the knot, so a value within 10⁻³ of
 // the neighbouring segment's width counts as on the knot; otherwise the
 // steps would shrink geometrically towards it without ever crossing.
+//
+// The smooth law has no corner: its slope is continuous at every knot, so
+// the truncation error of the charge sees all of its curvature and no step
+// is cut.
 func (l *stateLaw) knotStep(x0, x1, h float64) float64 {
-	if l.xs == nil || x0 == x1 {
+	if l.xs == nil || l.ds != nil || x0 == x1 {
 		return inf
 	}
 	n := len(l.xs)
@@ -248,7 +284,8 @@ func scaleChannel(e circuit.Element) exchange.ChannelID {
 
 // NonlinearCapacitor is a capacitor defined by its charge,
 // q(v, t) = s(t)·Q(v) (circuit.NonlinearCapacitor). Q is a piecewise-linear
-// curve or C·v; s is the scale waveform.
+// curve, its smooth (monotone cubic Hermite) interpolant, or C·v; s is the
+// scale waveform.
 //
 // Maxwell derivation (CLAUDE.md §3c table, row "Capacitor"): the plate
 // charge is the flux of 𝔇, and charge continuity (the scalar part of
