@@ -1,0 +1,8 @@
+"check","gain_best","gain_worst","film_mean_W","film_VA","ledger_mismatch","steps_per_period"
+"as run (smooth law, 200 points, trapezoidal, 200 steps/period cap)","1.01754","0.983077","0.000419787","302.117","4.73741e-05","250"
+"smooth law, half the step (400 per period cap)","1.01755","0.983065","0.000102484","302.658","1.20581e-05","460"
+"smooth law, 2000 points","1.01754","0.983077","0.000419787","302.117","4.73741e-05","250"
+"smooth law, 40 points","1.01754","0.983077","0.000419782","302.117","4.73741e-05","250"
+"smooth law, backward Euler","1.11192","1.04639","9.46955","297.837","0.0983052","255"
+"straight segments, 2000 points (first E2c runs)","1.01928","0.984929","0.269532","302.715","0.00259146","8730"
+"straight segments, 200 points","1.00751","0.968646","0.0901741","302.628","0.00265949","1642"
