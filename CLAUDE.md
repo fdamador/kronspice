@@ -460,6 +460,7 @@ kronspice/
 │   ├── arc.go                  # A element: arc / spark gap, Mayr, Cassie, Habedank (series) laws, breakdown at VBD; exact constant-current step, thermal port (§3g)
 │   ├── core.go                 # U element: Jiles–Atherton saturable core with N windings; pinning loss μ0k(1−c)|dMirr| on the thermal port = loop area (§3j)
 │   ├── diode.go                # D (SPICE3 level-1 diode)
+│   ├── nonlinear_reactive.go   # charge- and flux-defined C and L: q = s(t)·Q(v), λ = s(t)·Λ(i); Q, Λ as straight segments (pwl) or the smooth monotone cubic Hermite law (pchip, continuous C and L), or linear; scale port ledger
 │   ├── behavioral.go           # B: PWL nonlinear elements — N-type i=f(v), S-type v=g(i), controlled sources
 │   ├── ece.go                  # ECE / ECE2 terms in the R, L, C, K stamps: body voltage α_a·φ_a − α_b·φ_b, torsion s·cω₀L, mutual s·cω₀M; power as model-supplied
 │   ├── bjt.go                  # Q (Gummel–Poon)

@@ -239,6 +239,12 @@ type Element struct {
 	CtrlNodes   [2]int
 	CtrlSource  string
 	Curve       []float64
+	// Smooth interpolates a NonlinearCapacitor's or NonlinearInductor's
+	// Curve by the monotone cubic Hermite law (HermiteSlopes) instead of
+	// straight segments: the incremental capacitance or inductance is then
+	// continuous, so the transient needs no time point at each knot. Written
+	// Q=pchip(…) or FLUX=pchip(…) in a netlist.
+	Smooth bool
 	// Scale is the time variation s(t) > 0 of a NonlinearCapacitor's charge
 	// or a NonlinearInductor's flux (Kind WaveNone: constant 1). The power
 	// that varying it exchanges, ṡ·∫₀ˣ Q(u) du, crosses the element's port
@@ -892,6 +898,9 @@ func validateStateLaw(e Element) error {
 		return fmt.Errorf("%w: %s is not a source", ErrBadWaveform, e.Name)
 	}
 	n := len(e.Curve)
+	if n == 0 && e.Smooth {
+		return fmt.Errorf("%w: %s is smooth but has no curve", ErrBadValue, e.Name)
+	}
 	if n == 0 {
 		if !(e.Value > 0) {
 			return fmt.Errorf("%w: %s %s must be > 0, got %g", ErrBadValue, e.Name, e.Kind, e.Value)
@@ -916,7 +925,11 @@ func validateStateLaw(e Element) error {
 				ymax = math.Max(ymax, math.Abs(v))
 			}
 		}
-		if y0 := curveAt(e.Curve, 0); math.Abs(y0) > 1e-12*ymax {
+		at := curveAt
+		if e.Smooth {
+			at = smoothAt
+		}
+		if y0 := at(e.Curve, 0); math.Abs(y0) > 1e-12*ymax {
 			return fmt.Errorf("%w: %s curve must pass through the origin, has %g at 0", ErrBadValue, e.Name, y0)
 		}
 	}

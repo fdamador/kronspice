@@ -271,3 +271,73 @@ func BenchmarkNonlinearReactiveTran(b *testing.B) {
 		}
 	}
 }
+
+// A constant current into a strongly nonlinear capacitor,
+// q = Q0·sinh(v/V0) over ±10 V0 (its incremental capacitance spans a factor
+// of 22,000): the voltage is v = V0·asinh(I·t/Q0) and the stored energy
+// ∫ v dq = Q0·V0·(x·sinh x − cosh x + 1), x = v/V0. Sampled at 201 points,
+// the smooth (cubic Hermite) law follows it with no time point forced at
+// the knots; the piecewise-linear law on the same knots needs one per knot.
+func TestSmoothCapacitorSinhLaw(t *testing.T) {
+	const Q0, V0, I = 1e-9, 0.1, 1e-6
+	const n = 201
+	curve := make([]float64, 0, 2*n)
+	for k := 0; k < n; k++ {
+		v := -1 + 2*float64(k)/(n-1)
+		curve = append(curve, v, Q0*math.Sinh(v/V0))
+	}
+	stop := 1000 * Q0 / I // x = asinh(1000) = 7.6
+	steps := map[bool]int{}
+	for _, smooth := range []bool{true, false} {
+		b := circuit.NewBuilder("sinh").CurrentSource("I1", "0", "a", I)
+		b.Add(circuit.Element{Name: "C1", Kind: circuit.NonlinearCapacitor, Curve: curve, Smooth: smooth, HasIC: true}, "a", "0")
+		c, err := b.BuildTransient()
+		if err != nil {
+			t.Fatal(err)
+		}
+		wf, err := Tran(c, TranSpec{Step: stop / 50, Stop: stop, UIC: true}, TranOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		steps[smooth] = len(wf.Time)
+		if !smooth {
+			continue
+		}
+		v, _ := wf.NodeVoltage("a")
+		checkSeries(t, "v(a)", wf, v, func(tt float64) float64 { return V0 * math.Asinh(I*tt/Q0) }, 1)
+		checkLedger(t, wf)
+		x := math.Asinh(I * stop / Q0)
+		nearRel(t, "stored energy", wf.Ledger.StoredEnd, Q0*V0*(x*math.Sinh(x)-math.Cosh(x)+1), 2e-4)
+		nearRel(t, "source energy", wf.Ledger.EnergyIn, wf.Ledger.StoredEnd, 2e-3)
+	}
+	t.Logf("time points: smooth %d, straight segments %d", steps[true], steps[false])
+	if !(steps[true] < steps[false]/2) {
+		t.Errorf("smooth law took %d time points, straight segments %d", steps[true], steps[false])
+	}
+}
+
+// A tank with a strongly nonlinear smooth capacitor (and a smooth
+// saturating inductor) driven by a sine: the books close at every point
+// and over the run.
+func TestSmoothTankLedger(t *testing.T) {
+	c := mustDeck(t, "smooth\nV1 in 0 SIN(0 1 5k)\nR1 in a 10\n"+
+		"CN a 0 Q=pchip(-2 -4u -1 -1.2u -0.5 -0.4u 0 0 0.5 0.4u 1 1.2u 2 4u)\n"+
+		"LN a 0 FLUX=pchip(-10 -2m -1 -1m 0 0 1 1m 10 2m)\n")
+	wf, err := Tran(c, TranSpec{Step: 1e-6, Stop: 2e-3}, TranOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkLedger(t, wf)
+}
+
+func BenchmarkSmoothReactiveTran(b *testing.B) {
+	c := mustDeck(b, "pump\nV1 in 0 SIN(0 1 5k)\nR1 in a 10\n"+
+		"CN a 0 Q=pchip(-2 -1.5u -1 -1u 0 0 1 1u 2 1.5u) SCALE=SIN(1 0.1 10k)\n"+
+		"LN a 0 FLUX=pchip(-10 -2m -1 -1m 0 0 1 1m 10 2m)\n")
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, err := Tran(c, TranSpec{Step: 1e-6, Stop: 2e-3}, TranOptions{}); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
