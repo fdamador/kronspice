@@ -48,6 +48,9 @@ _FONTS = [
      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
      "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"),
     ("/Library/Fonts/Arial.ttf", "/Library/Fonts/Arial Bold.ttf", "/Library/Fonts/Arial Italic.ttf"),
+    ("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+     "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf"),
 ]
 _MONO = ["C:/Windows/Fonts/consola.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"]
 
@@ -56,7 +59,7 @@ def _register():
     if "U" in pdfmetrics.getRegisteredFontNames():
         return
     for r, b, i in _FONTS:
-        if os.path.exists(r):
+        if all(os.path.exists(f) for f in (r, b, i)):
             pdfmetrics.registerFont(TTFont("U", r))
             pdfmetrics.registerFont(TTFont("U-B", b))
             pdfmetrics.registerFont(TTFont("U-I", i))
