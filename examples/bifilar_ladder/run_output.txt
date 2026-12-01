@@ -1,0 +1,27 @@
+tube    bifilar  wire 3.142 m, L(Σ) 19.008 µH, Z(100 kHz) 708201.830 Ω, per-turn model valid to 191 MHz
+        base driven, top open:  |Z| maxima (MHz): 4.47, 50.12, 97.72, 124.45, 142.89, 162.18, …
+                                |Z| minima (MHz): 4.42, 49.55, 95.50, 110.92, 141.25, 160.32, …
+        across terminals:       |Z| maxima (MHz): 4.42, 95.50, 112.20, 162.18, 179.89
+        Nagaoka current sheet L = 19.492 µH (ladder/Nagaoka 0.975)
+tube    ordinary wire 3.142 m, L(Σ) 19.008 µH, Z(100 kHz) 708201.551 Ω, per-turn model valid to 191 MHz
+        base driven, top open:  |Z| maxima (MHz): 37.15, 62.37, 83.18, 103.51, 121.62, 138.04, …
+                                |Z| minima (MHz): 29.17, 58.88, 82.22, 102.33, 120.23, 136.46, …
+        across terminals:       |Z| maxima (MHz): 29.17, 58.88, 83.18, 102.33, 120.23, 138.04, …
+        Nagaoka current sheet L = 19.492 µH (ladder/Nagaoka 0.975)
+        Medhurst C_self = 2.52 pF → 1/(2π√(L·C)) = 23.00 MHz
+cone45  bifilar  wire 4.323 m, L(Σ) 31.014 µH, Z(100 kHz) 2512031.223 Ω, per-turn model valid to 109 MHz
+        base driven, top open:  |Z| maxima (MHz): 2.99, 36.31, 70.79, 89.13, 103.51
+                                |Z| minima (MHz): 2.95, 35.89, 69.98, 87.10, 102.33
+        across terminals:       |Z| maxima (MHz): 2.95, 69.98, 88.10, 102.33
+cone45  ordinary wire 4.323 m, L(Σ) 31.014 µH, Z(100 kHz) 2512031.023 Ω, per-turn model valid to 109 MHz
+        base driven, top open:  |Z| maxima (MHz): 26.30, 46.24, 61.66, 75.86, 88.10, 100.00
+                                |Z| minima (MHz): 25.12, 44.16, 60.95, 74.13, 87.10, 98.86
+        across terminals:       |Z| maxima (MHz): 25.12, 44.67, 60.95, 74.99, 88.10, 100.00
+flat    bifilar  wire 4.813 m, L(Σ) 36.344 µH, Z(100 kHz) 1333836.995 Ω, per-turn model valid to 92 MHz
+        base driven, top open:  |Z| maxima (MHz): 2.60, 32.73, 63.10, 78.52
+                                |Z| minima (MHz): 2.57, 32.36, 62.37, 75.86
+        across terminals:       |Z| maxima (MHz): 2.60, 63.10, 76.74
+flat    ordinary wire 4.813 m, L(Σ) 36.344 µH, Z(100 kHz) 1333836.484 Ω, per-turn model valid to 92 MHz
+        base driven, top open:  |Z| maxima (MHz): 22.13, 41.21, 54.95, 67.61, 79.43, 90.16
+                                |Z| minima (MHz): 20.42, 38.46, 53.70, 66.83, 77.62, 89.13
+        across terminals:       |Z| maxima (MHz): 20.42, 38.46, 54.33, 66.83, 78.52, 90.16
