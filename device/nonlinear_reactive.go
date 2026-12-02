@@ -439,6 +439,11 @@ func (c *NonlinearCapacitor) Accept(x []float64, t float64, mode Mode) {
 	c.law.accepted(t)
 }
 
+// UICPin is the imposed UIC voltage (see UICPinner).
+func (c *NonlinearCapacitor) UICPin() (pos, neg int, v float64, ok bool) {
+	return c.u[0], c.u[1], c.vPrev, true
+}
+
 // SetInitialCondition loads the UIC state (IC value, or 0 if none was given).
 func (c *NonlinearCapacitor) SetInitialCondition() {
 	c.vPrev, c.iPrev = 0, 0

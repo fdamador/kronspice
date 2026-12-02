@@ -31,6 +31,16 @@ type Stamper interface {
 	Add(i, j int, v float64)
 }
 
+// UICPinner is a device whose UIC starting point imposes a voltage between
+// two unknowns: x[pos] − x[neg] = v, with −1 for ground. The analysis may
+// impose it exactly (by merging the two terminals into one supernode)
+// instead of loading the device's 1e9 S pin, which leaves a capacitor
+// cluster with a high-impedance return singular to working precision. ok is
+// false when the voltage cannot be imposed that way (an ECE body voltage).
+type UICPinner interface {
+	UICPin() (pos, neg int, v float64, ok bool)
+}
+
 // SetupContext maps circuit nodes to MNA unknowns and allocates branch
 // equations. Unknown layout: node k (k ≥ 1) → k−1; branch b → (numNodes−1)+b.
 type SetupContext struct {
