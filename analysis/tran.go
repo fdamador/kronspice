@@ -12,6 +12,7 @@ import (
 	"github.com/fdamador/kronspice/device"
 	"github.com/fdamador/kronspice/em"
 	"github.com/fdamador/kronspice/output"
+	"github.com/fdamador/kronspice/solver"
 )
 
 // Errors from transient analysis (sentinels for GA penalties).
@@ -110,7 +111,17 @@ func (s *Sim) tran(spec TranSpec, opt TranOptions) (*output.Waveforms, error) {
 		s.lc.Mode, s.lc.Time = device.ModeUICInit, 0
 		s.lc.InitJct = true
 		if err := s.newton(opt.ITL1, &opt.Options); err != nil {
-			return nil, fmt.Errorf("initial conditions: %w", err)
+			// A capacitor cluster with a weak return is singular to
+			// working precision under the 1e9 S pins; impose the pins
+			// exactly instead (uic.go).
+			if !errors.Is(err, solver.ErrSingularMatrix) {
+				return nil, fmt.Errorf("initial conditions: %w", err)
+			}
+			copy(s.x, s.xOld)
+			s.lc.InitJct = true
+			if err2 := s.uicMerged(&opt.Options); err2 != nil {
+				return nil, fmt.Errorf("initial conditions: %w (exact capacitor pins: %w)", err, err2)
+			}
 		}
 		s.accept(0, device.ModeUICInit)
 		rec.record(0, true) // imposed point: ledger not checked
