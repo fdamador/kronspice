@@ -155,6 +155,16 @@ func (b *Builder) Diode(name, anode, cathode, model string) *Builder {
 	return b.Add(Element{Name: name, Kind: Diode, Model: strings.ToLower(model)}, anode, cathode)
 }
 
+// Josephson adds a Josephson junction from a to c using the named JJ model.
+func (b *Builder) Josephson(name, a, c, model string) *Builder {
+	return b.Add(Element{Name: name, Kind: Josephson, Model: strings.ToLower(model)}, a, c)
+}
+
+// JosephsonIC adds a Josephson junction with initial phase phi [rad] (UIC).
+func (b *Builder) JosephsonIC(name, a, c, model string, phi float64) *Builder {
+	return b.Add(Element{Name: name, Kind: Josephson, Model: strings.ToLower(model), IC: phi, HasIC: true}, a, c)
+}
+
 // Resistor adds a resistor of r ohms between nodes a and c.
 func (b *Builder) Resistor(name, a, c string, ohms float64) *Builder {
 	return b.Add(Element{Name: name, Kind: Resistor, Value: ohms}, a, c)
@@ -402,6 +412,8 @@ func FromDeck(d *netlist.Deck) (*Circuit, error) {
 			el.Kind = CurrentSource
 		case 'D':
 			el.Kind = Diode
+		case 'J':
+			el.Kind = Josephson
 		case 'S', 'W':
 			el.Kind = map[byte]Kind{'S': Switch, 'W': CurrentSwitch}[e.Kind]
 			el.CtrlSource = e.CtrlSource
