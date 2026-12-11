@@ -6,6 +6,29 @@ written yet; each stage below is a separate piece of work, done in order,
 and each must pass its twin tests and close its ledger before the next
 starts (CLAUDE.md §8, §9).
 
+## Status (2026-12-11)
+
+- **Q1 done** (`quantum/modes.go`): `quantum.Quantize` takes any lossless
+  C, L, K netlist and returns its normal modes, levels ħω(n + ½), the
+  zero-point and thermal ⟨Φ²⟩, ⟨V²⟩, ⟨Q²⟩ of every node, and the per-element
+  energy. Nodes without capacitance are removed by Kron's reduction, and a
+  node with no inductive path gives a free mode. The modal expansion
+  equals the `.AC` phasors to 1e-13 away from poles and to 1e-9 within
+  1e-6 of one. A single tank gives ΔΦ·ΔQ = ħ/2 exactly, and the energy
+  ledger closes to 1e-16.
+- **Nonlinear LC, one node** (`quantum/nonlinear.go`, a first step of Q3):
+  `quantum.QuantizeNonlinear` takes kronspice's nonlinear capacitors
+  q = Q(v) and inductors λ = Λ(i) (PWL or smooth). It builds H = E(Q) + U(Φ)
+  from their co-energies and diagonalizes it in the oscillator basis, with
+  a convergence check. Twins: the linear limit equals Q1 to 1e-10. A
+  quartic inductor and its dual quartic capacitor agree with an independent
+  DVR solver and with Hioe & Montroll's E₀ to 5e-11. At n = 20 the level
+  spacing equals the frequency of kronspice's own transient of the same
+  circuit to 5e-5 (Bohr's correspondence).
+- Still to do in this line: several nonlinear nodes (a product basis of
+  Q1's modes), and the Josephson cosine law (Q2), which will reuse
+  `QuantizeNonlinear` once a junction element exists.
+
 ## 1. Where the project stands
 
 Quantum mechanics already appears in kronspice, but only inside examples:
