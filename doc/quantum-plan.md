@@ -1,0 +1,170 @@
+# Quantum mechanics in kronspice — plan
+
+User question, 2026-12-11: "How can we add quantum mechanics into
+kronspice?" This document is the answer as a staged plan. No code is
+written yet; each stage below is a separate piece of work, done in order,
+and each must pass its twin tests and close its ledger before the next
+starts (CLAUDE.md §8, §9).
+
+## 1. Where the project stands
+
+Quantum mechanics already appears in kronspice, but only inside examples:
+
+| Example | What it does |
+|---|---|
+| `kron_schrodinger`, `light_hydrogen`, `quantum_circuit_demo` | Kron 1945 time-independent Schrödinger networks: H atom, H₂⁺ bond, eigenvalues as resonances |
+| `hydrogen_poles` | Kron's radial network with spin–orbit; Lyα, fine structure, 21 cm |
+| `dirac_qed` | Dirac equation + QED as the standard electron (g = 2, anomaly) |
+| `zpf_hydrogen`, `fdamador_neutrino` (Part 4) | Zero-point (Callen–Welton) noise of a resistor driving an LC tank, ledger closed |
+| `photon_electron` (pumps) | Orthodox single-electron tunnelling master equation (Pothier 1992 pump) |
+| `quantumtricity`, `kron/gauge.go` | U(1) and SU(3) lattice gauge fields on Kron's network (H22) |
+
+None of the engine packages (`device`, `analysis`, `kron`, `evo`) knows
+about ħ. The plan makes quantum mechanics an engine capability while
+keeping the solver core real and complex (§3b rule 3).
+
+## 2. Status in the register
+
+Quantum mechanics is **standard physics**, not a hypothesis. It enters as
+standard models with cited sources, on by default where used, and becomes
+the computed standard prediction beside H13, H21, H23, H24, H28, H31, H32,
+H44 and H45, several of which today quote it rather than compute it.
+
+## 3. The central idea: Kron's node frame is circuit quantization
+
+In Kron's node-pair frame (§3a, `kron/node.go`) the unknowns are node
+potentials. Integrating them in time gives node fluxes Φ_n = ∫V_n dt. The
+circuit's Lagrangian is then
+
+```
+L = ½ Φ̇ᵀ C Φ̇ − U(Φ),      U = ½ Φᵀ L⁻¹ Φ  (+ −E_J cos(2πΦ/Φ₀) per junction)
+```
+
+with C the node capacitance matrix and L⁻¹ the inverse-inductance matrix —
+exactly Kron's Y' = Aᵀ Y A split into its ω² and ω⁰ parts. The conjugate
+charges are Q = C Φ̇, and canonical quantization [Φ_n, Q_m] = iħ δ_nm gives
+
+```
+H = ½ Qᵀ C⁻¹ Q + U(Φ)
+```
+
+(Devoret, "Quantum fluctuations in electrical circuits", Les Houches 1995;
+Burkard, Koch & DiVincenzo, *PRB* 69, 064503, 2004; Vool & Devoret,
+*Int. J. Circ. Theor. Appl.* 45, 897, 2017). So any netlist kronspice can
+read already defines its quantum Hamiltonian; no new input language is
+needed. Kron's tearing carries over: a torn piece is a subsystem, the
+interconnection is the coupling Hamiltonian.
+
+## 4. Package placement
+
+A new package `quantum/`:
+
+```
+cmd → evo → analysis → solver → device → circuit
+             ↘ quantum ↗            (reads circuit, uses kron's node frame and gonum)
+```
+
+`quantum` imports `circuit`, `kron` and gonum (`mat` with `CDense` for
+Hermitian work, `mat.EigenSym`), and returns results through
+`output.Result` like `kron`. `solver` and `device` never import it. Every
+quantum result keeps its classical twin (same circuit through MNA).
+
+## 5. Stages
+
+### Q1. Quantize linear LC networks
+
+- Build C and L⁻¹ from the circuit through Kron's node frame; eliminate
+  nodes without capacitance (Kron's reduction, 1939 Ch. X).
+- Normal modes: generalized eigenproblem L⁻¹ x = ω² C x; levels
+  Σ ħω_k (n_k + ½); zero-point fluctuations ΔΦ_n, ΔQ_n per node; thermal
+  occupation at the element's temperature (thermal port).
+- Report the zero-point energy per mode as stored energy, never as inflow.
+- **Twins:** mode frequencies equal the `.AC` resonances to 1e-9; ΔΦ²,
+  ΔQ² equal the integral of the Callen–Welton spectrum of a lightly damped
+  tank (`zpf_hydrogen`); one LC gives ħω/2 and √(ħZ/2) exactly.
+
+### Q2. Josephson junction element
+
+- New device with phase variable φ, current I_c sin φ, voltage
+  (Φ₀/2π) dφ/dt, Φ₀ = h/2e; RCSJ model (shunt R and C) for the classical
+  transient; `.model` card type `JJ` (the letter `J` is SPICE's JFET, so it
+  is not taken over); element syntax to follow WRspice / JoSIM where it
+  does not clash.
+- Full port set (§3.1); thermal port carries the shunt resistor's heat.
+- **Twins:** AC Josephson f = 2eV/h (K_J = 483 597.848 4 GHz/V, H22);
+  Shapiro steps at V = n f Φ₀ under RF drive; plasma frequency
+  √(2πI_c/Φ₀C); Stewart–McCumber hysteresis vs β_c. Golden twin against
+  JoSIM (MIT licence; check before use) since ngspice has no junction.
+
+### Q3. Spectra of nonlinear circuits
+
+- From Q1's Hamiltonian with junction terms: charge basis for transmon and
+  Cooper-pair box, flux grid or harmonic basis for fluxonium and rf-SQUID;
+  offset charge n_g as a declared input.
+- **Twins:** transmon E₀₁ and anharmonicity against Koch et al., *PRA* 76,
+  042319 (2007) (Mathieu closed form); spectra against scqubits (BSD-3,
+  numbers only); a weak junction reduces to Q1's linear mode.
+
+### Q4. Open systems and the quantum ledger
+
+- Lindblad master equation dρ/dt = −i[H, ρ]/ħ + Σ D[L_k]ρ, with rates from
+  the circuit itself: a resistor's Re Y(ω) at the transition frequency
+  (Caldeira–Leggett; Purcell through Kron's driving-point admittance),
+  temperature from the thermal port.
+- Drives from the circuit's own sources (SIN, PULSE) as time-dependent H.
+- Ledger: power into the system Tr(ρ ∂H/∂t), heat to each bath
+  Tr(D_k[ρ] H) (Alicki, *J. Phys. A* 12, L103, 1979), stored ⟨H⟩; residual
+  checked like every ledger. Deterministic integrator only (§1 goal 5).
+- **Twins:** T1 of a qubit coupled to a resistor equals the
+  Fermi-golden-rule value; a weakly driven oscillator's ⟨Φ⟩ equals the
+  classical `.TRAN` response; thermal steady state equals Gibbs.
+
+### Q5. Tunnelling devices
+
+- Esaki tunnel diode and resonant-tunnelling diode: I(V) from the
+  Tsu–Esaki formula with transmission by transfer matrix through a
+  declared band profile; the result becomes a smooth N-type element
+  (`device/behavioral.go` path) whose negative-slope power is
+  model-supplied, as now.
+- Quantum shot noise S_I = 2eI coth(eV/2kT) for transient noise runs.
+- **Twins:** transfer-matrix T(E) against the analytic rectangular and
+  double barrier; RTD peak voltage against a published device.
+
+### Q6. Time-dependent Schrödinger on Kron's network
+
+- Extend `kron_schrodinger`'s network to the time domain: ψ split into
+  real and imaginary parts gives a lossless network with gyrator coupling;
+  trapezoidal integration is Crank–Nicolson, so unitary.
+- Probability is the conserved quantity on the ledger (norm to round-off);
+  energy ⟨H⟩ conserved without drive.
+- **Twins:** free Gaussian packet spreading √(1 + (ħt/2mσ²)²); tunnelling
+  probability through a square barrier vs Q5's transfer matrix; harmonic
+  coherent state stays coherent; eigen-resonances equal the 1945 network.
+
+### Q7. Into the genetic algorithm
+
+- Objectives: qubit frequency, anharmonicity, T1 from the circuit's own
+  loss, charge-noise dispersion, coupling between two qubits.
+- Genome: the existing value and topology encodings with the JJ element
+  added to the part library.
+- **Done when:** a transmon-like circuit with a target E₀₁ and
+  anharmonicity grows from a fixture, and its spectrum matches scqubits.
+
+## 6. Rules carried over
+
+- Every stage ships with unit tests, a twin against the classical path or
+  a published value, a benchmark, and the SPDX header (§8).
+- No panics: a Hamiltonian that is unbounded below, a basis that has not
+  converged, or a singular C returns a typed error the GA can penalize.
+- Truncation (basis size, grid) is reported with every spectrum, and
+  results are checked for convergence by doubling it.
+- Zero-point energy is stored energy, not an energy source: a ledger that
+  shows net energy from it is a bug (§1, H24, H25).
+
+## 7. Open choices for later
+
+- Element syntax for the junction (WRspice `B` clashes with kronspice's
+  behavioral `B`).
+- Whether Q6 couples to `em/fdtd.go` (Maxwell–Schrödinger) — out of scope
+  until Q6 passes on its own.
+- Whether `quantum/` uses tearing from the start or only after Q4.
