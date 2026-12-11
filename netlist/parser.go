@@ -441,6 +441,31 @@ func parseElement(text string, line int) (ElementLine, error) {
 		if err := parsePassiveSpec(&el, f[3:], line); err != nil {
 			return el, err
 		}
+	case 'J':
+		// Jname n+ n- model [area] [IC=phase]: Josephson junction (model type JJ)
+		var ic []string
+		if n := len(f); n >= 7 && strings.EqualFold(f[n-3], "ic") && f[n-2] == "=" {
+			ic, f = []string{f[n-1]}, f[:n-3]
+		}
+		if len(f) < 4 || len(f) > 5 {
+			return el, fmt.Errorf("%w: line %d: Josephson junction needs: Jname n+ n- model [area] [IC=phase]", ErrSyntax, line)
+		}
+		el.Nodes = []string{strings.ToLower(f[1]), strings.ToLower(f[2])}
+		el.Model = strings.ToLower(f[3])
+		if len(f) == 5 {
+			a, err := ParseValue(f[4])
+			if err != nil {
+				return el, fmt.Errorf("line %d: junction area: %w", line, err)
+			}
+			el.Area = a
+		}
+		if len(ic) == 1 {
+			v, err := ParseValue(ic[0])
+			if err != nil {
+				return el, fmt.Errorf("line %d: junction IC: %w", line, err)
+			}
+			el.IC, el.HasIC = v, true
+		}
 	case 'D':
 		// Dname n+ n- model [area]
 		if len(f) < 4 || len(f) > 5 {
