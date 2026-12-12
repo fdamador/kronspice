@@ -69,8 +69,24 @@ starts (CLAUDE.md §8, §9).
   peaks 1.34, 1.52 and 2.07 × the measured room-temperature 140, 250 and
   200 kA/cm², with the thickest barrier lowest as measured, and misses the
   valley (model PVR 64–169 against 3.0–3.3), as expected of a model
-  without scattering, well charge or Γ–X transport. Still to do: those
-  three effects, and transient noise sources.
+  without scattering, well charge or Γ–X transport. Self-consistent
+  Schrödinger–Poisson (`quantum/rtdsp.go`, `Device.Solve`): scattering
+  states on a grid between doped contacts (Lent–Kirkner open boundaries,
+  pivoted tridiagonal solve), the well's charge from them, Thomas–Fermi
+  charge outside the barriers in equilibrium with each contact, Poisson by
+  predictor–corrector Newton (3–11 iterations a point). Twins: the grid's
+  T(E) equals the transfer matrix to 0.2 % at 0.02 nm; at zero bias no
+  current, neutral contacts, net charge 2e-5 of the donors, symmetric band.
+  Against Wolak (300 K, up-sweep): peaks 49, 82, 159 kA/cm² at 0.53,
+  0.41, 0.55 V, i.e. 0.35, 0.33, 0.79 of the measured. The bias now
+  divides over the accumulation and depletion layers, so the peak voltage
+  falls from ~1.0 V to ~0.5 V, and the thin-barrier wafer comes closest.
+  The thick-barrier and wide-well wafers fall 3× short, the size of the
+  single-band shortfall Bowen et al. (1997) report against measurement.
+  The emitter's 2-D notch states, which carry much of a real RTD's peak
+  current, need scattering to fill and empty them, so this is the case
+  for NEGF with scattering (next). Still to do: NEGF with phonon and
+  interface-roughness scattering, and transient noise sources.
 - **Q6 done** (`quantum/schrodinger.go`): the 1-D three-point lattice of
   Kron's network in time, solved natively by Crank–Nicolson and built as a
   kronspice circuit (`Lattice.Network`: capacitors for Re ψ and Im ψ,
