@@ -46,9 +46,15 @@ starts (CLAUDE.md §8, §9).
   follows kronspice's own `.TRAN` ring-down to 1.2e-3 of Φ₀ at Q = 400
   (the O(1/2Q) term the secular approximation drops); a quartic oscillator
   relaxes to the Gibbs state of its own levels; a tank between a hot and a
-  cold resistor carries ħω·κ_hκ_c/(κ_h + κ_c)·(n̄_h − n̄_c). Still to do:
-  drives from the circuit's sources as a time-dependent H, and baths on
-  multi-node nonlinear circuits.
+  cold resistor carries ħω·κ_hκ_c/(κ_h + κ_c)·(n̄_h − n̄_c). Drives
+  (2026-12-12): `OpenNode` turns the node's current sources (PULSE, SIN,
+  EXP, PWL, DC) into H_d = −I(t)Φ, and the drive's work I·⟨V⟩ is its own
+  ledger column. A parallel RLC (Q 50) driven at resonance from rest
+  follows kronspice's `.TRAN` of the same netlist to 0.5 % of the
+  amplitude, its steady drive power equals ½I₀²R to 0.03 %, and the
+  ledger closes to 1e-14; a transmon driven at f01 Rabi-flops as
+  sin²(Ωt/2) to 1.5e-3 (leakage 8e-4). Still to do: baths on multi-node
+  nonlinear circuits.
 - **Q5 done** (`quantum/tunnel.go`): layered barriers and wells with
   BenDaniel–Duke transfer matrices and a linear bias drop, Tsu–Esaki
   current, `Structure.Curve` as a kronspice N-type element, and
@@ -58,8 +64,13 @@ starts (CLAUDE.md §8, §9).
   Sharvin conductance to 2e-5; a 3/5/3 nm GaAs/AlGaAs RTD peaks at 0.15 V
   (where the level, pulled down by eV/2, meets the emitter) with NDR beyond,
   and the kronspice element carries the same current and only dissipates.
-  Still to do: a published RTD's measured I(V) as the reference, and
-  transient noise sources.
+  Measured reference (2026-12-12): Wolak et al., *J. Appl. Phys.* 69,
+  3345 (1991), three GaAs/AlAs RTDs. The coherent single-band model gives
+  peaks 1.34, 1.52 and 2.07 × the measured room-temperature 140, 250 and
+  200 kA/cm², with the thickest barrier lowest as measured, and misses the
+  valley (model PVR 64–169 against 3.0–3.3), as expected of a model
+  without scattering, well charge or Γ–X transport. Still to do: those
+  three effects, and transient noise sources.
 - **Q6 done** (`quantum/schrodinger.go`): the 1-D three-point lattice of
   Kron's network in time, solved natively by Crank–Nicolson and built as a
   kronspice circuit (`Lattice.Network`: capacitors for Re ψ and Im ψ,
@@ -94,8 +105,19 @@ starts (CLAUDE.md §8, §9).
   of the transmon formula ½(C⁻¹)_ab/√((C⁻¹)_aa(C⁻¹)_bb)·√(f_af_b);
   inductive coupling scales as 1/L_c (halving L_c gives 1.995×). Limited to
   two single-node qubits on a three-node circuit (other circuits return
-  `ErrCoupling`). Still to do: a charge-dispersion objective, and
-  coupling through a resonator bus (dispersive g_eff).
+  `ErrCoupling`). Through a resonator bus or any other nodes
+  (`quantum/bus.go`, `BusExchange`; objective `qubit_bus_coupling`):
+  every node is solved on its own and coupled in their product space;
+  g_eff is half the closest approach as qubit b's critical current is
+  tuned (as measured, Majer et al. 2007). On direct coupling it equals
+  black-box `Exchange`'s splitting at the same point to 1e-5; through a
+  bus with no direct capacitor it equals the second-order
+  (Schrieffer–Wolff) exchange, bus path plus the small direct term the
+  capacitance network leaves, to 0.06 % (bus at 8 GHz, g_eff 0.334 MHz)
+  and 0.26 % (6 GHz, 0.999 MHz). Charge dispersion
+  (`qubit_charge_dispersion`, single-node qubits): the f01 swing with
+  offset charge, approaching Koch's eq. 2.17 as E_J/E_C grows (0.78,
+  0.85, 0.89 of it at 31, 62, 123).
 
 ## 1. Where the project stands
 
