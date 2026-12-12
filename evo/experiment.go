@@ -69,7 +69,7 @@ type TopologyConfig struct {
 	Library []string `json:"library,omitempty"`
 }
 
-// PartKindConfig is one kind of part: "R", "C", "L", "V", "I", "D", "Q" or
+// PartKindConfig is one kind of part: "R", "C", "L", "V", "I", "D", "J", "Q" or
 // "M", its range and series (PartKind).
 type PartKindConfig struct {
 	Kind   string  `json:"kind"`
@@ -439,6 +439,21 @@ func NewExperiment(cfg Config, netlistText string) (*Experiment, error) {
 				}
 			}
 			ob = SupplyPower(oc.Sources...)
+		case "qubit_frequency":
+			if !(oc.TargetHz > 0) {
+				return nil, fmt.Errorf("%w: qubit_frequency needs target_hz > 0", ErrBadConfig)
+			}
+			ob = QubitFrequency(oc.TargetHz)
+		case "qubit_anharmonicity":
+			if oc.Target == 0 || math.IsNaN(oc.Target) {
+				return nil, fmt.Errorf("%w: qubit_anharmonicity needs a non-zero target [Hz]", ErrBadConfig)
+			}
+			ob = QubitAnharmonicity(oc.Target)
+		case "qubit_t1":
+			if !(oc.Target > 0) {
+				return nil, fmt.Errorf("%w: qubit_t1 needs target > 0 [s]", ErrBadConfig)
+			}
+			ob = QubitT1(oc.Target)
 		case "parts":
 			if cfg.Topology == nil {
 				return nil, fmt.Errorf("%w: parts objective needs a topology", ErrBadConfig)

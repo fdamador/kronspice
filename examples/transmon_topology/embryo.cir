@@ -1,0 +1,5 @@
+Transmon grown from an embryo: an island q and a 1 Gohm environment (the qubit's loss)
+* The GA adds capacitors and Josephson junctions between q and ground.
+RENV q 0 1g
+.model jjq jj(icrit=30n cap=2f)
+.end
