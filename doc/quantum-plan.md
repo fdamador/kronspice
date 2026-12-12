@@ -60,6 +60,16 @@ starts (CLAUDE.md §8, §9).
   and the kronspice element carries the same current and only dissipates.
   Still to do: a published RTD's measured I(V) as the reference, and
   transient noise sources.
+- **Q6 done** (`quantum/schrodinger.go`): the 1-D three-point lattice of
+  Kron's network in time, solved natively by Crank–Nicolson and built as a
+  kronspice circuit (`Lattice.Network`: capacitors for Re ψ and Im ψ,
+  gyrator VCCS for H/ħ), whose stored energy ½C|ψ|² is the probability.
+  Twins: free packet spreading to 1.3e-4; a harmonic coherent state over
+  one period (⟨x⟩ 9e-4 of x₀, width 3e-4); a packet through a square
+  barrier transmits Q5's transfer-matrix ∫|φ(k)|²T(k)dk to 4e-5; the
+  kronspice `.TRAN` of the network equals the native solver (moments to
+  1e-4) with probability kept to 4e-9 over 3000 steps. Still to do: two
+  and three dimensions on Kron's 1945 cell, and drives.
 
 ## 1. Where the project stands
 
