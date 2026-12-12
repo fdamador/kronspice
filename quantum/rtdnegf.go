@@ -36,7 +36,9 @@ package quantum
 //     Fröhlich emission rate at kinetic energy 2ħω (the Fröhlich matrix
 //     element falls as 1/q², which a local self-energy cannot carry);
 //   - interface roughness local in-plane (Gaussian correlation πΛ²δ²(ρ)),
-//     its potential a step ΔU·δh at the interface node.
+//     its potential a step ΔU·δh at the interface node; momentum-
+//     randomizing, which overstates it badly (see GaAsScattering), so it
+//     is off by default.
 //
 // Energies are put on cells of width ħω/K so phonon emission and
 // absorption move exactly K cells. Within a cell the scattering self-energy
@@ -70,8 +72,15 @@ type Scattering struct {
 }
 
 // GaAsScattering returns the GaAs polar optical and acoustic phonon
-// couplings at temperature T [K], and one-monolayer interface roughness
-// with a 6 nm correlation length.
+// couplings at temperature T [K]. Interface roughness is left at zero:
+// in this model's local, momentum-randomizing form it lets every emitter
+// electron with total energy above the well's subband reach it (transverse
+// energy turned into longitudinal at no cost), which removes the negative
+// resistance altogether (Wolak wafer (iii) at 300 K with Δ = 0.283 nm,
+// Λ = 6 nm: 35, 99, 150 kA/cm² at 0.3, 0.6, 0.9 V, against 27, 37, 20
+// with phonons alone). Real roughness, correlated over Λ, transfers
+// momentum q ≲ 2/Λ only; that needs transverse-resolved self-energies,
+// not modelled yet. Set RoughnessRMS and RoughnessLength to use it.
 //
 // Constants: ħω_LO 36.25 meV, ε∞ 10.89, εs 12.90, c11 1.188e11 Pa
 // (J. S. Blakemore, J. Appl. Phys. 53, R123, 1982); acoustic deformation
@@ -79,8 +88,6 @@ type Scattering struct {
 // Cambridge 2000, table 2.2 range). The polar coupling matches the
 // Fröhlich emission rate 2αω0·√(ħω/E)·cosh⁻¹√(E/ħω) (B. K. Ridley,
 // Quantum Processes in Semiconductors, 4th ed., §3.10) at E = 2ħω.
-// Roughness: Δ = 0.283 nm (one GaAs monolayer), Λ = 6 nm — declared
-// values of the range used for GaAs/AlAs RTDs, not fitted.
 func GaAsScattering(T float64) Scattering {
 	m := 0.067 * ElectronMass
 	hw := 36.25e-3 * Charge
@@ -91,7 +98,7 @@ func GaAsScattering(T float64) Scattering {
 	dpop := HBar * rate / (2 * math.Pi * dos3(m, hw))
 	xi := 7.0 * Charge
 	dac := xi * xi * Boltzmann * T / 1.188e11
-	return Scattering{PhononEnergy: hw, Polar: dpop, Acoustic: dac, RoughnessRMS: 0.283e-9, RoughnessLength: 6e-9}
+	return Scattering{PhononEnergy: hw, Polar: dpop, Acoustic: dac}
 }
 
 // dos3 is the one-spin parabolic density of states per volume [1/(J·m³)].
@@ -624,13 +631,17 @@ func (s *negf) density(g *spGrid, U []float64, muL, muR float64, n []float64, qa
 		}
 		wg.Wait()
 		// Change of the self-energies' sources.
-		var dmax, amax, nmax, dnmax float64
+		// Summed over cells and nodes: a near-bound state's sharp,
+		// quadrature-limited line can move from one iteration to the next
+		// without changing anything the self-energies carry.
+		var dmax, amax, nmax, dnmax, dsum, asum, dnsum, nsum float64
 		for k := 0; k < nk; k++ {
 			for i := 0; i < nw; i++ {
-				dmax = math.Max(dmax, math.Abs(newA[k][i]-s.aE[k][i]))
-				amax = math.Max(amax, newA[k][i])
-				dnmax = math.Max(dnmax, math.Abs(newN[k][i]-s.nE[k][i]))
-				nmax = math.Max(nmax, newN[k][i])
+				da, dn := math.Abs(newA[k][i]-s.aE[k][i]), math.Abs(newN[k][i]-s.nE[k][i])
+				dmax, dnmax = math.Max(dmax, da), math.Max(dnmax, dn)
+				amax, nmax = math.Max(amax, newA[k][i]), math.Max(nmax, newN[k][i])
+				dsum, asum = dsum+da, asum+newA[k][i]
+				dnsum, nsum = dnsum+dn, nsum+newN[k][i]
 			}
 		}
 		s.iter = it
@@ -644,7 +655,7 @@ func (s *negf) density(g *spGrid, U []float64, muL, muR float64, n []float64, qa
 			jabs += math.Abs(s.jl[k])
 		}
 		cons := math.Abs(jl+jr) <= 10*s.opt.SCBATol*jabs
-		if !scattering || (dmax <= s.opt.SCBATol*amax && dnmax <= s.opt.SCBATol*nmax && cons) {
+		if !scattering || (dsum <= s.opt.SCBATol*asum && dnsum <= s.opt.SCBATol*nsum && cons) {
 			for k := 0; k < nk; k++ {
 				copy(s.aE[k], newA[k])
 				copy(s.nE[k], newN[k])

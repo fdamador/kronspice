@@ -77,16 +77,50 @@ starts (CLAUDE.md §8, §9).
   predictor–corrector Newton (3–11 iterations a point). Twins: the grid's
   T(E) equals the transfer matrix to 0.2 % at 0.02 nm; at zero bias no
   current, neutral contacts, net charge 2e-5 of the donors, symmetric band.
-  Against Wolak (300 K, up-sweep): peaks 49, 82, 159 kA/cm² at 0.53,
-  0.41, 0.55 V, i.e. 0.35, 0.33, 0.79 of the measured. The bias now
-  divides over the accumulation and depletion layers, so the peak voltage
-  falls from ~1.0 V to ~0.5 V, and the thin-barrier wafer comes closest.
-  The thick-barrier and wide-well wafers fall 3× short, the size of the
-  single-band shortfall Bowen et al. (1997) report against measurement.
-  The emitter's 2-D notch states, which carry much of a real RTD's peak
-  current, need scattering to fill and empty them, so this is the case
-  for NEGF with scattering (next). Still to do: NEGF with phonon and
-  interface-roughness scattering, and transient noise sources.
+  Against Wolak (300 K, up-sweep): peaks 25, 41, 79 kA/cm² at 0.53,
+  0.41, 0.55 V, i.e. 0.18, 0.16, 0.40 of the measured. (These replace the
+  49, 82, 159 first recorded: the net current was counted once per
+  contact; the NEGF twin below caught it.) The bias divides over the
+  accumulation and depletion layers, so the peak voltage falls from
+  ~1.0 V to ~0.5 V; the thin-barrier wafer comes closest.
+  NEGF with scattering (`quantum/rtdnegf.go`, `Device.SolveNEGF`): Keldysh
+  Green's functions on the same grid by the recursive algorithm, local
+  k-summed self-energies on total-energy cells of ħω/18 in the
+  self-consistent Born approximation (Anderson-mixed), with Pauli
+  blocking; GaAs polar optical phonons (local coupling fitted to the
+  Fröhlich emission rate at 2ħω) and acoustic phonons; the window holds
+  12 nm of the emitter, whose notch states are filled by a 0.1 ps
+  relaxation toward the emitter's Fermi level (Klimeck et al. 1995), and
+  is self-consistent with Poisson. Twins: the recursive G^r, G^n equal
+  the dense inverse to 1e-12; without scattering the current and density
+  equal the scattering states' to 2e-5; at zero bias with scattering
+  G^n = f·A to 1e-4 (blocking makes the Born fixed point the equilibrium
+  one); with scattering the two sides' currents agree to 4e-4 and the
+  heat left in the window equals the phonons' emission minus absorption
+  (ħω each) to 0.5 %. Against Wolak (50 mV grid, up-sweep):
+
+  | wafer | 300 K peak | ratio to measured | 300 K PVR | 77 K PVR (measured) |
+  |---|---|---|---|---|
+  | (i) 4.5/1.7 nm | 25.8 kA/cm² at 0.50 V | 0.18 | 4.6 | ≥ 7.3 (3.3) |
+  | (ii) 5.1/1.4 nm | 45.4 kA/cm² at 0.40 V | 0.18 | 3.5 | 6.0 (3.1) |
+  | (iii) 4.5/1.4 nm | 78.0 kA/cm² at 0.50 V | 0.39 | 4.0 | 7.6 (3.0) |
+
+  Wafer (i) at 77 K: peak 37.7 kA/cm² at 0.55 V, current still falling
+  at 0.75 V (5.15 kA/cm²), where the Born loop stops converging (600
+  iterations), so its PVR is a lower bound. 77 K peaks: 37.7, 57.9,
+  113.3 kA/cm². The valley is now captured to its order: phonon-assisted tunnelling
+  brings the coherent PVR of 64–169 down to 3.5–4.6 at 300 K, and the
+  77 K values are 2–2.5× the measured. The peaks do not move
+  (scattering moves current from the peak into the valley); their 2.5–5×
+  shortfall is the single-band, parabolic model's (Bowen et al. 1997
+  need nonparabolicity in the AlAs barriers and the X valley to reach
+  measured GaAs/AlAs peaks). Interface roughness in this local,
+  momentum-randomizing form erases the negative resistance altogether
+  (wafer (iii), Δ = 1 ML, Λ = 6 nm: 35, 99, 150 kA/cm² at 0.3, 0.6,
+  0.9 V), because it turns transverse into longitudinal energy at no
+  cost; it is off by default. Still to do: nonparabolic (two-band) barrier
+  masses and the X valley for the peak, transverse-resolved roughness
+  (momentum transfer q ≲ 2/Λ), and transient noise sources.
 - **Q6 done** (`quantum/schrodinger.go`): the 1-D three-point lattice of
   Kron's network in time, solved natively by Crank–Nicolson and built as a
   kronspice circuit (`Lattice.Network`: capacitors for Re ψ and Im ψ,
