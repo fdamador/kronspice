@@ -54,6 +54,10 @@ type NonlinearOptions struct {
 	// Tol is the relative convergence required of every requested level
 	// between Basis and 3·Basis/2 states (default 1e-8).
 	Tol float64
+	// FluxBias is an external flux Φ_x [Wb] threading the loop that the
+	// node's inductor closes with its junctions: each junction stores
+	// E_J(1 − cos(2π(Φ − Φ_x)/Φ₀)) (rf SQUID, fluxonium).
+	FluxBias float64
 }
 
 // NonlinearResult is the spectrum of a nonlinear LC node.
@@ -79,6 +83,9 @@ type NonlinearResult struct {
 	// a requested level when the basis grew by half.
 	Basis       int
 	Convergence float64
+	// Flux[i][j] = ⟨i|Φ|j⟩ [Wb] between the first Levels eigenstates: the
+	// operator by which a resistor across the node couples to them (Q4).
+	Flux [][]complex128
 }
 
 // law is one element's monotone constitutive curve y(x) through the
@@ -261,9 +268,20 @@ func QuantizeNonlinear(c *circuit.Circuit, opt NonlinearOptions) (*NonlinearResu
 		return nil, fmt.Errorf("%w: ECE terms (H48) are not quantized", ErrNotLossless)
 	}
 	var caps, inds []law
+	var ejs []float64
 	for _, e := range c.Elements {
 		var dst *[]law
 		switch e.Kind {
+		case circuit.Josephson:
+			p, err := junctionParams(c, e)
+			if err != nil {
+				return nil, err
+			}
+			ejs = append(ejs, p.EJ())
+			if p.C > 0 {
+				caps = append(caps, law{lin: p.C})
+			}
+			continue
 		case circuit.Capacitor, circuit.NonlinearCapacitor:
 			dst = &caps
 		case circuit.Inductor, circuit.NonlinearInductor:
@@ -283,8 +301,13 @@ func QuantizeNonlinear(c *circuit.Circuit, opt NonlinearOptions) (*NonlinearResu
 		return nil, ErrNoModes
 	}
 	if len(inds) == 0 {
+		if len(ejs) > 0 {
+			return nil, ErrPeriodic
+		}
 		return nil, fmt.Errorf("%w: no inductor, free mode only", ErrSingular)
 	}
+	kap := 2 * math.Pi / fluxQuantum
+	phx := kap * opt.FluxBias
 	nLev := opt.Levels
 	if nLev <= 0 {
 		nLev = 6
@@ -313,6 +336,12 @@ func QuantizeNonlinear(c *circuit.Circuit, opt NonlinearOptions) (*NonlinearResu
 	if !(C0 > 0) || !(invL0 > 0) {
 		return nil, fmt.Errorf("%w: zero small-signal C or 1/L at the origin", ErrSingular)
 	}
+	// The basis is the small-signal oscillator with the junctions' local
+	// curvature E_Jκ²cos φ_x when that leaves it stable, else the linear
+	// inductors alone (any basis converges; this one converges fastest).
+	if inv := invL0 + sumEJ(ejs)*kap*kap*math.Cos(phx); inv > 0 {
+		invL0 = inv
+	}
 	L0 := 1 / invL0
 	Z0 := math.Sqrt(L0 / C0)
 	w0 := 1 / math.Sqrt(L0*C0)
@@ -338,6 +367,9 @@ func QuantizeNonlinear(c *circuit.Circuit, opt NonlinearOptions) (*NonlinearResu
 					return nil, err
 				}
 				Ug[j] += u
+			}
+			for _, ej := range ejs {
+				Ug[j] += ej * (1 - math.Cos(kap*math.Sqrt2*phiZ*x-phx))
 			}
 			e, err := energy(caps, math.Sqrt2*qZ*x)
 			if err != nil {
@@ -429,6 +461,25 @@ func QuantizeNonlinear(c *circuit.Circuit, opt NonlinearOptions) (*NonlinearResu
 		for i := 0; i < nLev && i < len(vals); i++ {
 			res.Energies = append(res.Energies, vals[i])
 		}
+		// ⟨m|Φ|n⟩ = φ_Z·√max(m, n) for |m − n| = 1 in the oscillator basis.
+		res.Flux = make([][]complex128, len(res.Energies))
+		for i := range res.Flux {
+			res.Flux[i] = make([]complex128, len(res.Energies))
+			for j := range res.Flux[i] {
+				var s complex128
+				for m := 0; m < N; m++ {
+					ci := complex(vecs[i][m], -vecs[i][m+N]) // conjugate
+					for _, n := range [2]int{m - 1, m + 1} {
+						if n < 0 || n >= N {
+							continue
+						}
+						cj := complex(vecs[j][n], vecs[j][n+N])
+						s += ci * cj * complex(phiZ*math.Sqrt(float64(max(m, n))), 0)
+					}
+				}
+				res.Flux[i][j] = s
+			}
+		}
 		// Ground-state expectations: ψ(ξ) = Σ c_n ψ_n(ξ), c = x + i y.
 		g := vecs[0]
 		quad := func(f func(j int) float64, mom bool) float64 {
@@ -495,4 +546,12 @@ func sortIdx(w []float64) []int {
 	}
 	sort.SliceStable(idx, func(a, b int) bool { return w[idx[a]] < w[idx[b]] })
 	return idx
+}
+
+func sumEJ(e []float64) float64 {
+	s := 0.0
+	for _, v := range e {
+		s += v
+	}
+	return s
 }
