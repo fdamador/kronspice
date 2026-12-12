@@ -31,6 +31,7 @@ import (
 	"math/cmplx"
 
 	"github.com/fdamador/kronspice/circuit"
+	"github.com/fdamador/kronspice/device"
 )
 
 // ErrLossTopology reports a resistor the loss model cannot place: one
@@ -64,6 +65,10 @@ type LossResult struct {
 type LossOptions struct {
 	Temperature float64
 	Resistor    map[string]float64
+	// DriveStep and DriveStop stand in for a transient's print step and
+	// stop time when a drive's waveform leaves SPICE3 defaults to them
+	// (OpenNode; defaults 1 ns and 1 µs).
+	DriveStep, DriveStop float64
 }
 
 func (o LossOptions) temp(name string) float64 {
@@ -154,11 +159,29 @@ func (b Bath) spectrum(w float64) float64 {
 	}
 }
 
-// Open is a system of levels damped by resistor baths.
+// Drive is a current source acting on the levels: H_d(t) = −I(t)·Φ, with
+// I(t) the current it injects into the node whose flux Φ is (⟨i|Φ|j⟩ in
+// the energy basis). Its power into the circuit is I·⟨V⟩ = I·d⟨Φ⟩/dt, the
+// source's own power, and it is booked as the drive's work on the ledger.
+type Drive struct {
+	Name string
+	I    func(t float64) float64 // injected current [A]
+	Flux [][]complex128          // ⟨i|Φ|j⟩ [Wb]
+}
+
+// Open is a system of levels damped by resistor baths and driven by
+// current sources. It keeps scratch space, so one Open must not run two
+// Evolve calls at once (build one per goroutine).
 type Open struct {
 	Energies []float64 // [J]
 	Baths    []Bath
-	jumps    []jump
+	// Drives add −I(t)Φ to H (coherent part, interaction picture). The
+	// dissipators stay those of the undriven levels, valid while the drive
+	// is weak against the level spacings (the usual driven Lindblad form;
+	// Breuer & Petruccione 2002 §3.3).
+	Drives []Drive
+	jumps  []jump
+	hd     [][]complex128 // scratch: the drive in the interaction picture
 }
 
 type entry struct {
@@ -263,7 +286,9 @@ func zerosC(n int) [][]complex128 {
 // derivative returns dρ/dt in the interaction picture (the secular
 // dissipator commutes with the free rotation) and each bath's heat flow,
 // −Tr(H·D_b[ρ]) with H diagonal.
-func (o *Open) derivative(rho [][]complex128, d [][]complex128, heat []float64) {
+//
+// work[d] receives drive d's power into the levels, Tr(H₀·ρ̇_d).
+func (o *Open) derivative(t float64, rho [][]complex128, d [][]complex128, heat, work []float64) {
 	for i := range d {
 		for j := range d[i] {
 			d[i][j] = 0
@@ -273,6 +298,40 @@ func (o *Open) derivative(rho [][]complex128, d [][]complex128, heat []float64) 
 		heat[k] = 0
 	}
 	E := o.Energies
+	n := len(rho)
+	for di, D := range o.Drives {
+		work[di] = 0
+		I := D.I(t)
+		if I == 0 {
+			continue
+		}
+		// H̃_ij = −I Φ_ij e^(i(E_i − E_j)t/ħ); ρ̇ = −(i/ħ)[H̃, ρ].
+		if o.hd == nil || len(o.hd) != n {
+			o.hd = zerosC(n)
+		}
+		H := o.hd
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				H[i][j] = 0
+				if D.Flux[i][j] != 0 {
+					H[i][j] = complex(-I, 0) * D.Flux[i][j] * cmplx.Exp(complex(0, (E[i]-E[j])*t/HBar))
+				}
+			}
+		}
+		for i := 0; i < n; i++ {
+			for j := 0; j < n; j++ {
+				var c complex128
+				for k := 0; k < n; k++ {
+					c += H[i][k]*rho[k][j] - rho[i][k]*H[k][j]
+				}
+				v := complex(0, -1/HBar) * c
+				d[i][j] += v
+				if i == j {
+					work[di] += E[i] * real(v)
+				}
+			}
+		}
+	}
 	for _, J := range o.jumps {
 		g := complex(J.rate, 0)
 		h := 0.0
@@ -304,11 +363,14 @@ type Trajectory struct {
 	// Rho[k] is the density matrix at Time[k] in the interaction picture
 	// (populations are the same in the lab frame; use Expect for others).
 	Rho [][][]complex128
-	// Energy is Tr(ρH) [J]; Heat[b] the heat delivered to bath b by then.
+	// Energy is Tr(ρH₀) [J]; Heat[b] the heat delivered to bath b by then;
+	// Work[d] the work drive d has done on the levels by then [J].
 	Energy []float64
 	Heat   [][]float64
-	// LedgerResidual is the largest |E(t) − E(0) + ΣQ_b(t)| over the run,
-	// relative to the largest |E| (zero but for round-off).
+	Work   [][]float64
+	// LedgerResidual is the largest |E(t) − E(0) + ΣQ_b(t) − ΣW_d(t)| over
+	// the run, relative to the largest |E| (zero but for round-off and,
+	// with drives, the Runge–Kutta error of the work integral).
 	LedgerResidual float64
 }
 
@@ -337,6 +399,8 @@ func (o *Open) Evolve(rho0 [][]complex128, t float64, steps, save int) (*Traject
 	}
 	tr := &Trajectory{}
 	Q := make([]float64, nb)
+	nd := len(o.Drives)
+	W := make([]float64, nd)
 	scale := math.Abs(o.Energies[n-1])
 	E0 := energy(rho)
 	record := func(time float64) {
@@ -349,9 +413,13 @@ func (o *Open) Evolve(rho0 [][]complex128, t float64, steps, save int) (*Traject
 		e := energy(rho)
 		tr.Energy = append(tr.Energy, e)
 		tr.Heat = append(tr.Heat, append([]float64(nil), Q...))
+		tr.Work = append(tr.Work, append([]float64(nil), W...))
 		s := e - E0
 		for _, q := range Q {
 			s += q
+		}
+		for _, w := range W {
+			s -= w
 		}
 		tr.LedgerResidual = math.Max(tr.LedgerResidual, math.Abs(s)/scale)
 	}
@@ -359,11 +427,13 @@ func (o *Open) Evolve(rho0 [][]complex128, t float64, steps, save int) (*Traject
 	h := t / float64(steps)
 	k := [4][][]complex128{zerosC(n), zerosC(n), zerosC(n), zerosC(n)}
 	hk := [4][]float64{make([]float64, nb), make([]float64, nb), make([]float64, nb), make([]float64, nb)}
+	wk := [4][]float64{make([]float64, nd), make([]float64, nd), make([]float64, nd), make([]float64, nd)}
 	stage := zerosC(n)
 	for s := 1; s <= steps; s++ {
+		t0 := float64(s-1) * h
 		for st := 0; st < 4; st++ {
 			if st == 0 {
-				o.derivative(rho, k[0], hk[0])
+				o.derivative(t0, rho, k[0], hk[0], wk[0])
 				continue
 			}
 			f := 0.5
@@ -375,7 +445,7 @@ func (o *Open) Evolve(rho0 [][]complex128, t float64, steps, save int) (*Traject
 					stage[i][j] = rho[i][j] + complex(f*h, 0)*k[st-1][i][j]
 				}
 			}
-			o.derivative(stage, k[st], hk[st])
+			o.derivative(t0+f*h, stage, k[st], hk[st], wk[st])
 		}
 		for i := 0; i < n; i++ {
 			for j := 0; j < n; j++ {
@@ -384,6 +454,9 @@ func (o *Open) Evolve(rho0 [][]complex128, t float64, steps, save int) (*Traject
 		}
 		for b := range Q {
 			Q[b] += h / 6 * (hk[0][b] + 2*hk[1][b] + 2*hk[2][b] + hk[3][b])
+		}
+		for b := range W {
+			W[b] += h / 6 * (wk[0][b] + 2*wk[1][b] + 2*wk[2][b] + wk[3][b])
 		}
 		if s%save == 0 || s == steps {
 			record(float64(s) * h)
@@ -475,7 +548,9 @@ func gauss(A [][]float64, b []float64) ([]float64, error) {
 
 // OpenNode builds the open system of a one-node circuit (any nonlinear
 // capacitors, inductors and junctions of QuantizeNonlinear) damped by the
-// resistors from its node to ground, each at its temperature in opt.
+// resistors from its node to ground, each at its temperature in opt, and
+// driven by its current sources (PULSE, SIN, EXP, PWL or DC; SPICE3
+// defaults resolved with opt.DriveStep and opt.DriveStop).
 func OpenNode(c *circuit.Circuit, nopt NonlinearOptions, opt LossOptions) (*Open, *NonlinearResult, error) {
 	if c == nil {
 		return nil, nil, ErrNoModes
@@ -483,8 +558,12 @@ func OpenNode(c *circuit.Circuit, nopt NonlinearOptions, opt LossOptions) (*Open
 	d := *c
 	d.Elements = nil
 	var baths []Bath
-	var rs []circuit.Element
+	var rs, is []circuit.Element
 	for _, e := range c.Elements {
+		if e.Kind == circuit.CurrentSource {
+			is = append(is, e)
+			continue
+		}
 		if e.Kind == circuit.Resistor {
 			if !(e.Value > 0) {
 				return nil, nil, fmt.Errorf("%w: %s = %g Ω", ErrNotLossless, e.Name, e.Value)
@@ -518,6 +597,15 @@ func OpenNode(c *circuit.Circuit, nopt NonlinearOptions, opt LossOptions) (*Open
 	o, err := NewOpen(nr.Energies, baths)
 	if err != nil {
 		return nil, nil, err
+	}
+	for _, e := range is {
+		// SPICE: the source's current leaves n+ and enters n−.
+		sign := 1.0
+		if e.Nodes[0] != 0 {
+			sign = -1
+		}
+		f := device.WaveFunc(e.Wave, e.Value, opt.DriveStep, opt.DriveStop)
+		o.Drives = append(o.Drives, Drive{Name: e.Name, I: func(t float64) float64 { return sign * f(t) }, Flux: nr.Flux})
 	}
 	return o, nr, nil
 }
