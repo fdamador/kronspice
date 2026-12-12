@@ -272,11 +272,13 @@ func (d Device) density(g *spGrid, U []float64, muL, muR float64, n []float64, q
 				out[j] = w * real(psi[j]*cmplx.Conj(psi[j]))
 			}
 			// Tsu–Esaki: e·m/(2π²ħ³)·T·[soft(μ−E) − soft(μ'−E)] per energy.
-			jt := Charge * m / (2 * math.Pi * math.Pi * HBar * HBar * HBar) * T * (soft(mu-E, kT) - soft(muO-E, kT))
+			// The net current T·(F_L − F_R) is counted once, on the left
+			// lead's energies (T = 0 below either lead's band edge); the
+			// right lead's states add only to the density.
 			if !left {
-				jt = -jt
+				return 0
 			}
-			return jt
+			return Charge * m / (2 * math.Pi * math.Pi * HBar * HBar * HBar) * T * (soft(mu-E, kT) - soft(muO-E, kT))
 		}
 		// Adaptive Simpson in energy on the vector n and the scalar J,
 		// split from an initial grid fine enough to see narrow resonances.
@@ -440,6 +442,19 @@ func (d Device) bulkFermi(g *spGrid, m, nd float64) float64 {
 // Solve finds the self-consistent band profile and current at bias V ≥ 0
 // (the collector at −eV), starting from guess (nil: a linear drop).
 func (d Device) Solve(V float64, guess *SPResult) (*SPResult, error) {
+	return d.solveWith(V, guess, func(g *spGrid, U []float64, muL, muR float64, n []float64, qa, qb int) (float64, int, int, error) {
+		return d.density(g, U, muL, muR, n, qa, qb), qa, qb, nil
+	})
+}
+
+// quantumDensity fills n on a quantum region lo..hi that contains the
+// barriers qa..qb, for the band U and the contact Fermi levels, and returns
+// the current [A/m²] and lo, hi; outside it the density is Thomas–Fermi.
+type quantumDensity func(g *spGrid, U []float64, muL, muR float64, n []float64, qa, qb int) (J float64, lo, hi int, err error)
+
+// solveWith is the Poisson loop of Solve with the quantum density supplied
+// by dens (scattering states or NEGF).
+func (d Device) solveWith(V float64, guess *SPResult, dens quantumDensity) (*SPResult, error) {
 	g, err := d.grid()
 	if err != nil {
 		return nil, err
@@ -521,11 +536,14 @@ func (d Device) Solve(V float64, guess *SPResult) (*SPResult, error) {
 	A, B, C, R, dphi := make([]float64, N), make([]float64, N), make([]float64, N), make([]float64, N), make([]float64, N)
 	a2 := g.a * g.a
 	damp := 0.0
+	lo, hi := qa, qb
 	for it := 1; it <= maxIter; it++ {
 		for j := range U {
 			U[j] = g.offset[j] - Charge*phi[j]
 		}
-		r.Current = d.density(g, U, mu, mu-Charge*V, n, qa, qb)
+		if r.Current, lo, hi, err = dens(g, U, mu, mu-Charge*V, n, qa, qb); err != nil {
+			return nil, err
+		}
 		nq := append([]float64(nil), n...)
 		phi0 := append([]float64(nil), phi...)
 		// Inner Newton on φ with n = nq·exp((φ − φ0)/V_T).
@@ -534,7 +552,7 @@ func (d Device) Solve(V float64, guess *SPResult) (*SPResult, error) {
 			worst := 0.0
 			for j := 0; j < N; j++ {
 				var nj, dndphi float64
-				if j >= qa && j <= qb {
+				if j >= lo && j <= hi {
 					ex := math.Exp(math.Max(-50, math.Min(50, (phi[j]-phi0[j])/VT)))
 					nj = nq[j] * ex
 					dndphi = nj / VT
@@ -608,11 +626,13 @@ func (d Device) Solve(V float64, guess *SPResult) (*SPResult, error) {
 			for j := range U {
 				U[j] = g.offset[j] - Charge*phi[j]
 			}
-			r.Current = d.density(g, U, mu, mu-Charge*V, n, qa, qb)
+			if r.Current, lo, hi, err = dens(g, U, mu, mu-Charge*V, n, qa, qb); err != nil {
+				return nil, err
+			}
 			r.Band = append([]float64(nil), U...)
 			r.Density = append([]float64(nil), n...)
 			for j := range r.Density {
-				if j < qa || j > qb {
+				if j < lo || j > hi {
 					muj := mu
 					if j > qb {
 						muj = mu - Charge*V
