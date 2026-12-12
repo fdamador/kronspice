@@ -138,3 +138,29 @@ func QubitT1(min float64) Objective {
 		return math.Max(0, math.Log10(min/q.T1)), nil
 	}}
 }
+
+// Coupling measures the exchange coupling g between the qubits on nodes a
+// and b once (memoized per pair), by quantum.Exchange on the lossless
+// circuit with a GA-sized basis.
+func Coupling(e *Eval, a, b string) (*quantum.CouplingResult, error) {
+	v, err := e.Memo("quantum coupling "+a+" "+b, func() (any, error) {
+		c, _ := lossless(e.Circuit)
+		return quantum.Exchange(c, a, b, quantum.CouplingOptions{Cutoff: 14, MaxDim: 400, Tol: 1e-4})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return v.(*quantum.CouplingResult), nil
+}
+
+// QubitCoupling: relative error of the exchange coupling g between the
+// qubits on nodes a and b from target [Hz].
+func QubitCoupling(a, b string, target float64) Objective {
+	return Objective{Name: fmt.Sprintf("qubit coupling %s–%s %g Hz", a, b, target), Weight: 1, Eval: func(e *Eval) (float64, error) {
+		r, err := Coupling(e, a, b)
+		if err != nil {
+			return 0, err
+		}
+		return math.Abs(r.G-target) / target, nil
+	}}
+}

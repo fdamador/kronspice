@@ -68,8 +68,14 @@ starts (CLAUDE.md §8, §9).
   one period (⟨x⟩ 9e-4 of x₀, width 3e-4); a packet through a square
   barrier transmits Q5's transfer-matrix ∫|φ(k)|²T(k)dk to 4e-5; the
   kronspice `.TRAN` of the network equals the native solver (moments to
-  1e-4) with probability kept to 4e-9 over 3000 steps. Still to do: two
-  and three dimensions on Kron's 1945 cell, and drives.
+  1e-4) with probability kept to 4e-9 over 3000 steps. Two and three
+  dimensions (`quantum/schrodinger3d.go`, `Grid`): Strang splitting, a
+  Crank–Nicolson line solve per axis, and the same circuit form. A
+  separable 2-D or 3-D run equals the product of 1-D runs to 3e-14; a
+  3-D coherent state orbits an anisotropic well (ω 2, 3, 4 × 10¹⁴ s⁻¹) to
+  the lattice's error; a non-separable r⁴ well's kronspice `.TRAN` equals
+  the split solver to 1.5e-3 of the peak; ⟨L_z⟩ holds in a round well to
+  4e-4 ħ. Still to do: drives.
 - **Q7 done** (`evo/quantum.go`, `examples/transmon_topology`): the J
   element is a part kind of the topology genome (gene = junction area),
   and three objectives read the candidate's own spectrum:
@@ -78,8 +84,18 @@ starts (CLAUDE.md §8, §9).
   island with a 1 GΩ environment, seed 1 grows two junctions on 86.8 fF:
   f01 5.0192 GHz, α −249.9 MHz, T1 86.8 µs. scqubits' `Transmon` with the
   same E_J, E_C, n_g gives the same f01 and α to 8e-15 and 2e-13
-  (`quantum.TestScqubitsTwin`). Still to do: charge-dispersion and
-  two-qubit coupling objectives.
+  (`quantum.TestScqubitsTwin`). Two-qubit coupling
+  (`quantum/coupling.go`, `Exchange`; objective `qubit_coupling` with
+  `node`, `node2`, `target_hz`): bare qubits keep the diagonal of C⁻¹ and
+  L⁻¹, the coupled circuit is solved by black-box, and g is read from the
+  avoided crossing f₂ − f₁ = √((f_a − f_b)² + 4g²). Two transmons on 4 fF
+  give g = 125.107 MHz on resonance and 127.661 MHz detuned by 210 MHz,
+  equal to an independent charge ⊗ charge solver to 1e-6 and within 4e-5
+  of the transmon formula ½(C⁻¹)_ab/√((C⁻¹)_aa(C⁻¹)_bb)·√(f_af_b);
+  inductive coupling scales as 1/L_c (halving L_c gives 1.995×). Limited to
+  two single-node qubits on a three-node circuit (other circuits return
+  `ErrCoupling`). Still to do: a charge-dispersion objective, and
+  coupling through a resonator bus (dispersive g_eff).
 
 ## 1. Where the project stands
 

@@ -117,3 +117,38 @@ func TestTransmonTopology(t *testing.T) {
 	}
 	t.Logf("grown transmon: f01 %.4f GHz, α %.1f MHz, T1 %.1f µs (%s)\n%s", q.F01/1e9, q.Alpha/1e6, q.T1*1e6, q.Solver, src)
 }
+
+// The GA's coupling objective reads quantum.Exchange on the lossless
+// circuit: resistors are dropped, the GA-sized basis agrees with the
+// converged one to 1 %, and the config builds the objective.
+func TestQubitCoupling(t *testing.T) {
+	Ic, C, Cg := 30e-9, 80e-15, 4e-15
+	c := qubitCircuit(t, func(b *circuit.Builder) {
+		b.Model("q", "jj", map[string]float64{"icrit": Ic}).
+			Josephson("JA", "a", "0", "q").Capacitor("CA", "a", "0", C).Resistor("RA", "a", "0", 1e9).
+			Josephson("JB", "b", "0", "q").Capacitor("CB", "b", "0", C).
+			Capacitor("CG", "a", "b", Cg)
+	})
+	e := &Eval{Ctx: context.Background(), Circuit: c}
+	r, err := Coupling(e, "a", "b")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ll, _ := lossless(c)
+	ref, err := quantum.Exchange(ll, "a", "b", quantum.CouplingOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(r.G-ref.G)/ref.G > 0.01 {
+		t.Errorf("GA basis g %g Hz, converged %g Hz", r.G, ref.G)
+	}
+	ob := QubitCoupling("a", "b", ref.G)
+	v, err := ob.Eval(e)
+	if err != nil || v > 0.01 {
+		t.Errorf("objective %g, %v", v, err)
+	}
+	if _, err := Coupling(e, "a", "x"); !errors.Is(err, quantum.ErrCoupling) {
+		t.Errorf("missing node: %v", err)
+	}
+	t.Logf("g %.4f MHz (converged %.4f), fa %.4f fb %.4f GHz", r.G/1e6, ref.G/1e6, r.Fa/1e9, r.Fb/1e9)
+}
