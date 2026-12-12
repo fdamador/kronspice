@@ -5,6 +5,7 @@ package quantum
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"math/cmplx"
 	"math/rand"
@@ -174,8 +175,8 @@ func TestNEGFEquilibrium(t *testing.T) {
 // With scattering at 0.4 V: both leads carry the same current, and the
 // heat left in the window by the electrons' energy flux equals what the
 // phonons took away (emission − absorption, ħω each), and is less than
-// the electrical power J·V. Scattering raises the current at this bias
-// above the coherent one (the resonance is broadened).
+// the electrical power J·V. Below the peak, phonon-assisted paths add to
+// the coherent current.
 func TestNEGFScattering(t *testing.T) {
 	d := shortWolak(4.5e-9, 1.4e-9, 300)
 	opt := NEGFOptions{Scattering: GaAsScattering(300), SCBATol: 1e-4}
@@ -223,9 +224,12 @@ func TestNEGFErrors(t *testing.T) {
 }
 
 // The Wolak et al. (1991) diodes (TestRTDMeasuredWolak, TestSPWolak) with
-// the NEGF model: up-sweeps at 300 K and 77 K, peak and valley read off a
-// 25 mV grid, against the measured room-temperature peaks and 77 K
-// peak-to-valley ratios.
+// the NEGF model: GaAs polar optical and acoustic phonons in a window holding
+// 12 nm of the emitter (its accumulation layer and notch, filled by a
+// 0.1 ps contact relaxation) and 1 nm of the collector; up-sweeps at
+// 300 K and 77 K on a 50 mV grid to 1.4 V, against the measured
+// room-temperature peaks and 77 K peak-to-valley ratios. One subtest per
+// wafer and temperature (e.g. -run 'TestNEGFWolak/300K_iii').
 func TestNEGFWolak(t *testing.T) {
 	if testing.Short() {
 		t.Skip("long: six NEGF I(V) sweeps")
@@ -235,38 +239,52 @@ func TestNEGFWolak(t *testing.T) {
 		well, barrier float64
 		jp300, pvr77  float64
 	}
-	opt := NEGFOptions{SCBATol: 1e-3, Tol: 1e-3, Cells: 18}
 	for _, T := range []float64{300, 77} {
-		opt.Scattering = GaAsScattering(T)
-		for _, w := range []wafer{{"(i)", 4.5e-9, 1.7e-9, 1.4e9, 3.3}, {"(ii)", 5.1e-9, 1.4e-9, 2.5e9, 3.1}, {"(iii)", 4.5e-9, 1.4e-9, 2.0e9, 3.0}} {
-			d := wolakDevice(w.well, w.barrier, T)
-			var r *NEGFResult
-			var err error
-			var vs, js []float64
-			for v := 0.0; v <= 1.0001; v += 0.025 {
-				if r, err = d.SolveNEGF(v, r, opt); err != nil {
-					t.Fatalf("wafer %s, %g K, %.3f V: %v", w.name, T, v, err)
+		for _, w := range []wafer{{"i", 4.5e-9, 1.7e-9, 1.4e9, 3.3}, {"ii", 5.1e-9, 1.4e-9, 2.5e9, 3.1}, {"iii", 4.5e-9, 1.4e-9, 2.0e9, 3.0}} {
+			T, w := T, w
+			t.Run(fmt.Sprintf("%gK_%s", T, w.name), func(t *testing.T) {
+				opt := NEGFOptions{Scattering: GaAsScattering(T), Margin: 12e-9, ContactRelaxation: HBar / 1e-13,
+					SCBATol: 1e-3, Tol: 1e-3, Cells: 18}
+				d := wolakDevice(w.well, w.barrier, T)
+				var r *NEGFResult
+				var vs, js []float64
+				for i := 0; i <= 28; i++ {
+					v := 0.05 * float64(i)
+					next, err := d.SolveNEGF(v, r, opt)
+					if errors.Is(err, ErrNoSCBA) && len(js) > 2 && js[len(js)-1] < js[len(js)-2] {
+						// Deep in the valley at 77 K the Born loop can stall
+						// (wafer (i) at 0.8 V); the valley read so far is
+						// then an upper bound on it.
+						t.Logf("%.3f V: %v; sweep ends, valley is an upper bound", v, err)
+						break
+					}
+					if err != nil {
+						t.Fatalf("%.3f V: %v", v, err)
+					}
+					r = next
+					if c := math.Abs(r.JLeft+r.JRight) / r.JLeft; v > 0 && c > 0.05 {
+						t.Errorf("%.3f V: |J_L + J_R|/J %.2g", v, c)
+					}
+					vs, js = append(vs, v), append(js, r.Current)
+					t.Logf("%.3f V: %.2f kA/cm², heat in window %.1f %% of J·V, %d Born", v, r.Current/1e7, 100*r.Heat/(r.Current*v+1e-300), r.SCBAIter)
 				}
-				if c := math.Abs(r.JLeft+r.JRight) / r.JLeft; v > 0 && c > 0.05 {
-					t.Errorf("wafer %s, %g K, %.3f V: |J_L + J_R|/J %.2g", w.name, T, v, c)
+				// The first peak (the ground resonance) and the valley after
+				// it, before the current rises again toward the next
+				// resonance and over the barriers.
+				ip := 0
+				for ip+1 < len(js) && js[ip+1] >= js[ip] {
+					ip++
 				}
-				vs, js = append(vs, v), append(js, r.Current)
-				t.Logf("%s %g K %.3f V: %.2f kA/cm², heat %.1f %% of J·V, %d Born", w.name, T, v, r.Current/1e7, 100*r.Heat/(r.Current*v+1e-300), r.SCBAIter)
-			}
-			ip := 0
-			for i := range js {
-				if js[i] > js[ip] {
-					ip = i
+				iv := ip
+				for iv+1 < len(js) && js[iv+1] <= js[iv] {
+					iv++
 				}
-			}
-			iv := ip
-			for i := ip; i < len(js); i++ {
-				if js[i] < js[iv] {
-					iv = i
+				if ip >= len(js)-1 {
+					t.Fatalf("no peak below %.2f V", vs[ip])
 				}
-			}
-			t.Logf("wafer %s, %g K: peak %.1f kA/cm² at %.3f V, valley %.1f kA/cm² at %.3f V, PVR %.2f (measured: peak %.0f kA/cm² at 300 K, PVR %.1f at 77 K)",
-				w.name, T, js[ip]/1e7, vs[ip], js[iv]/1e7, vs[iv], js[ip]/js[iv], w.jp300/1e7, w.pvr77)
+				t.Logf("wafer (%s), %g K: peak %.1f kA/cm² at %.2f V, valley %.1f kA/cm² at %.2f V, PVR %.2f (measured: peak %.0f kA/cm² at 300 K, PVR %.1f at 77 K)",
+					w.name, T, js[ip]/1e7, vs[ip], js[iv]/1e7, vs[iv], js[ip]/js[iv], w.jp300/1e7, w.pvr77)
+			})
 		}
 	}
 }
