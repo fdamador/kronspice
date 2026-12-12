@@ -243,7 +243,7 @@ func heat(o *Open, p []float64) []float64 {
 		rho[i][i] = complex(p[i], 0)
 	}
 	h := make([]float64, len(o.Baths))
-	o.derivative(rho, zerosC(n), h)
+	o.derivative(0, rho, zerosC(n), h, nil)
 	return h
 }
 
