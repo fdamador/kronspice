@@ -327,3 +327,26 @@ func TestJunctionErrors(t *testing.T) {
 		t.Errorf("free island: %v", err)
 	}
 }
+
+// The evolved transmon of examples/transmon_topology against scqubits
+// 4.x (Groszkowski & Koch, Quantum 5, 583, 2021), Transmon(EJ, EC,
+// ng = 0.25, ncut = 40), run 2026-12-12: f01 = 5.019160461274696 GHz,
+// α = −0.2498989950208994 GHz.
+func TestScqubitsTwin(t *testing.T) {
+	area := 0.5006735061011467 + 0.5367594736100573
+	C := 8.156445946321201e-14 + 3.1698503752037686e-15
+	c := build(t, func(b *circuit.Builder) {
+		b.Model("q", "jj", map[string]float64{"icrit": 30e-9 * area, "cap": 2e-15 * area}).
+			Josephson("J1", "a", "0", "q").Capacitor("C1", "a", "0", C)
+	})
+	r, err := QuantizeJunction(c, JunctionOptions{OffsetCharge: 0.25})
+	if err != nil {
+		t.Fatal(err)
+	}
+	f01 := (r.Energies[1] - r.Energies[0]) / Planck / 1e9
+	a := r.Anharmonicity / Planck / 1e9
+	if rel(f01, 5.019160461274696) > 1e-9 || rel(a, -0.2498989950208994) > 1e-8 {
+		t.Errorf("f01 %.12f GHz, α %.12f GHz; scqubits 5.019160461275, −0.249898995021", f01, a)
+	}
+	t.Logf("kronspice vs scqubits: f01 %.12f GHz (%.1e), α %.12f GHz (%.1e)", f01, rel(f01, 5.019160461274696), a, rel(a, -0.2498989950208994))
+}

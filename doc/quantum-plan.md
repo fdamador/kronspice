@@ -70,6 +70,16 @@ starts (CLAUDE.md §8, §9).
   kronspice `.TRAN` of the network equals the native solver (moments to
   1e-4) with probability kept to 4e-9 over 3000 steps. Still to do: two
   and three dimensions on Kron's 1945 cell, and drives.
+- **Q7 done** (`evo/quantum.go`, `examples/transmon_topology`): the J
+  element is a part kind of the topology genome (gene = junction area),
+  and three objectives read the candidate's own spectrum:
+  `qubit_frequency`, `qubit_anharmonicity` and `qubit_t1` (one node in the
+  charge basis, otherwise black-box; T1 from `quantum.Losses`). From an
+  island with a 1 GΩ environment, seed 1 grows two junctions on 86.8 fF:
+  f01 5.0192 GHz, α −249.9 MHz, T1 86.8 µs. scqubits' `Transmon` with the
+  same E_J, E_C, n_g gives the same f01 and α to 8e-15 and 2e-13
+  (`quantum.TestScqubitsTwin`). Still to do: charge-dispersion and
+  two-qubit coupling objectives.
 
 ## 1. Where the project stands
 
