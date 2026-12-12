@@ -6,7 +6,7 @@ written yet; each stage below is a separate piece of work, done in order,
 and each must pass its twin tests and close its ledger before the next
 starts (CLAUDE.md §8, §9).
 
-## Status (2026-12-11)
+## Status (2026-12-12)
 
 - **Q1 done** (`quantum/modes.go`): `quantum.Quantize` takes any lossless
   C, L, K netlist and returns its normal modes, levels ħω(n + ½), the
@@ -25,9 +25,30 @@ starts (CLAUDE.md §8, §9).
   DVR solver and with Hioe & Montroll's E₀ to 5e-11. At n = 20 the level
   spacing equals the frequency of kronspice's own transient of the same
   circuit to 5e-5 (Bohr's correspondence).
-- Still to do in this line: several nonlinear nodes (a product basis of
-  Q1's modes), and the Josephson cosine law (Q2), which will reuse
-  `QuantizeNonlinear` once a junction element exists.
+- **Q2 done** (`device/josephson.go`): the J element (`Jname n+ n- model
+  [area] [IC=phase]`, `.model q jj(icrit= rn= cap=)`), RCSJ in OP, AC and
+  transient. AC Josephson f = V/Φ₀ to 1e-6, RSJ ⟨V⟩ = R√(I² − I_c²) to
+  1e-5, the first Shapiro step at fΦ₀ to 4e-6.
+- **Q3 done** (`quantum/junction.go`): one junction in the charge basis
+  (transmon against Koch et al. 2007, Cooper-pair box at degeneracy), and
+  black-box quantization of many nodes on Q1's modes with exact
+  displacement matrix elements of the cosine (rf SQUID equal to the
+  oscillator-basis solver to 4e-15, transmon + resonator equal to an
+  independent charge ⊗ Fock solver to 1.4e-8, fluxonium at Φ₀/2 against a
+  DVR). Junctions on islands are detected and their basis kept in one well.
+- **Q4 done in part** (`quantum/lossy.go`): `Losses` gives every mode its
+  damping from each resistor (participation formula; equal to the exact
+  complex frequencies of two coupled tanks to 3e-6 at Q ≈ 1000).
+  `OpenNode` / `NewOpen` build the Davies–Lindblad master equation with
+  each resistor as a Callen–Welton bath at its own temperature, and
+  `Evolve` integrates it (RK4, deterministic) with Alicki's heat per
+  resistor on the ledger (residual 4e-16). Twins: a coherent state's ⟨Φ⟩
+  follows kronspice's own `.TRAN` ring-down to 1.2e-3 of Φ₀ at Q = 400
+  (the O(1/2Q) term the secular approximation drops); a quartic oscillator
+  relaxes to the Gibbs state of its own levels; a tank between a hot and a
+  cold resistor carries ħω·κ_hκ_c/(κ_h + κ_c)·(n̄_h − n̄_c). Still to do:
+  drives from the circuit's sources as a time-dependent H, and baths on
+  multi-node nonlinear circuits.
 
 ## 1. Where the project stands
 
