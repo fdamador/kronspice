@@ -91,7 +91,11 @@ func TestSPEquilibrium(t *testing.T) {
 // The Wolak et al. (1991) diodes (see TestRTDMeasuredWolak) with the self-
 // consistent model, swept up in bias (the up-sweep branch of a bistable
 // RTD) and the peak refined to 2 mV. Recorded against the measured room-
-// temperature peaks; bounds are loose: the model is still ballistic.
+// temperature peaks. The model is coherent (no scattering), and comes out
+// at 0.16–0.40 of the measured peaks (25, 41, 79 kA/cm²); the bound
+// [0.1, 1.5] only guards that order. (An earlier version counted the net
+// current once per contact, doubling it; TestNEGFBallisticTwin checks it
+// now against the Green's-function current.)
 func TestSPWolak(t *testing.T) {
 	if testing.Short() {
 		t.Skip("long: three self-consistent I(V) sweeps")
@@ -126,7 +130,7 @@ func TestSPWolak(t *testing.T) {
 			}
 		}
 		ratio := best / w.jp300
-		if ratio < 0.2 || ratio > 1.5 {
+		if ratio < 0.1 || ratio > 1.5 {
 			t.Errorf("wafer %s: peak %.0f kA/cm², measured %.0f", w.name, best/1e7, w.jp300/1e7)
 		}
 		t.Logf("wafer %s, 300 K: self-consistent peak %.0f kA/cm² at %.3f V (measured %.0f, ratio %.2f)", w.name, best/1e7, bv, w.jp300/1e7, ratio)
