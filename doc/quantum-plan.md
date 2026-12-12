@@ -49,6 +49,17 @@ starts (CLAUDE.md §8, §9).
   cold resistor carries ħω·κ_hκ_c/(κ_h + κ_c)·(n̄_h − n̄_c). Still to do:
   drives from the circuit's sources as a time-dependent H, and baths on
   multi-node nonlinear circuits.
+- **Q5 done** (`quantum/tunnel.go`): layered barriers and wells with
+  BenDaniel–Duke transfer matrices and a linear bias drop, Tsu–Esaki
+  current, `Structure.Curve` as a kronspice N-type element, and
+  `ShotNoise` (Blanter–Büttiker, Johnson to Schottky). Twins: rectangular
+  barrier against the closed form to 1e-11; potential step; symmetric
+  double barrier T = 1 at resonance, within 1.2 % of the finite-well level;
+  Sharvin conductance to 2e-5; a 3/5/3 nm GaAs/AlGaAs RTD peaks at 0.15 V
+  (where the level, pulled down by eV/2, meets the emitter) with NDR beyond,
+  and the kronspice element carries the same current and only dissipates.
+  Still to do: a published RTD's measured I(V) as the reference, and
+  transient noise sources.
 
 ## 1. Where the project stands
 
