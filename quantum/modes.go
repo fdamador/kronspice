@@ -197,6 +197,22 @@ func Quantize(c *circuit.Circuit, opt Options) (*Result, error) {
 			}
 			indIdx[lower(e.Name)] = len(inds)
 			inds = append(inds, e)
+		case circuit.Josephson:
+			// Linearized at φ = 0: the Josephson inductance Φ₀/(2πI_c) in
+			// parallel with the junction capacitance. QuantizeJunctions adds
+			// the rest of the cosine.
+			jp, err := junctionParams(c, e)
+			if err != nil {
+				return nil, err
+			}
+			l := e
+			l.Kind, l.Value = circuit.Inductor, jp.LJ()
+			inds = append(inds, l)
+			if jp.C > 0 {
+				cp := e
+				cp.Name, cp.Kind, cp.Value = e.Name+".cap", circuit.Capacitor, jp.C
+				caps = append(caps, cp)
+			}
 		case circuit.Mutual:
 			muts = append(muts, e)
 		case circuit.CurrentSource:
