@@ -362,6 +362,12 @@ func FromCircuit(c *circuit.Circuit) ([]Device, error) {
 				return nil, fmt.Errorf("%w: %s has no model", ErrUnsupported, e.Name)
 			}
 			d = NewDiode(e, m)
+		case circuit.Josephson:
+			m, ok := c.ModelFor(e)
+			if !ok {
+				return nil, fmt.Errorf("%w: %s has no model", ErrUnsupported, e.Name)
+			}
+			d = NewJosephson(e, m)
 		case circuit.Switch, circuit.CurrentSwitch:
 			m, ok := c.ModelFor(e)
 			if !ok {

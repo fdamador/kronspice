@@ -69,7 +69,7 @@ type TopologyConfig struct {
 	Library []string `json:"library,omitempty"`
 }
 
-// PartKindConfig is one kind of part: "R", "C", "L", "V", "I", "D", "Q" or
+// PartKindConfig is one kind of part: "R", "C", "L", "V", "I", "D", "J", "Q" or
 // "M", its range and series (PartKind).
 type PartKindConfig struct {
 	Kind   string  `json:"kind"`
@@ -112,10 +112,22 @@ type BandConfig struct {
 //	gain_max    node, ref, freq_hz, target_db (ceiling)   more gain is better   needs .ac
 //	bandwidth_max node, ref, target_hz (ceiling)          more bandwidth is better needs .ac
 //	supply_power sources [names]   (power they deliver at the operating point [W])
+//	qubit_frequency target_hz  (f01 of the circuit's qubit)            needs nothing
+//	qubit_anharmonicity target (α = f12 − f01 [Hz], signed)          needs nothing
+//	qubit_charge_dispersion target (maximum peak-to-peak f01 swing with
+//	            offset charge [Hz]; single-node qubits)              needs nothing
+//	qubit_t1    target (minimum T1 [s] from the circuit's resistors)  needs nothing
+//	qubit_coupling node, node2, target_hz (exchange g between two
+//	            single-node qubits, quantum.Exchange)                 needs nothing
+//	qubit_bus_coupling node, node2, target_hz (effective exchange through
+//	            a resonator bus or other nodes, quantum.BusExchange)  needs nothing
 type ObjectiveConfig struct {
-	Kind     string       `json:"kind"`
-	Weight   float64      `json:"weight,omitempty"` // default 1
-	Node     string       `json:"node,omitempty"`
+	Kind   string  `json:"kind"`
+	Weight float64 `json:"weight,omitempty"` // default 1
+	Node   string  `json:"node,omitempty"`
+	// Node2 is the second qubit's node for qubit_coupling and
+	// qubit_bus_coupling.
+	Node2    string       `json:"node2,omitempty"`
 	Ref      string       `json:"ref,omitempty"`
 	Plus     string       `json:"plus,omitempty"`
 	Minus    string       `json:"minus,omitempty"`
@@ -439,6 +451,36 @@ func NewExperiment(cfg Config, netlistText string) (*Experiment, error) {
 				}
 			}
 			ob = SupplyPower(oc.Sources...)
+		case "qubit_frequency":
+			if !(oc.TargetHz > 0) {
+				return nil, fmt.Errorf("%w: qubit_frequency needs target_hz > 0", ErrBadConfig)
+			}
+			ob = QubitFrequency(oc.TargetHz)
+		case "qubit_anharmonicity":
+			if oc.Target == 0 || math.IsNaN(oc.Target) {
+				return nil, fmt.Errorf("%w: qubit_anharmonicity needs a non-zero target [Hz]", ErrBadConfig)
+			}
+			ob = QubitAnharmonicity(oc.Target)
+		case "qubit_coupling":
+			if !(oc.TargetHz > 0) || oc.Node == "" || oc.Node2 == "" {
+				return nil, fmt.Errorf("%w: qubit_coupling needs node, node2 and target_hz > 0", ErrBadConfig)
+			}
+			ob = QubitCoupling(oc.Node, oc.Node2, oc.TargetHz)
+		case "qubit_bus_coupling":
+			if !(oc.TargetHz > 0) || oc.Node == "" || oc.Node2 == "" {
+				return nil, fmt.Errorf("%w: qubit_bus_coupling needs node, node2 and target_hz > 0", ErrBadConfig)
+			}
+			ob = QubitBusCoupling(oc.Node, oc.Node2, oc.TargetHz)
+		case "qubit_charge_dispersion":
+			if !(oc.Target > 0) {
+				return nil, fmt.Errorf("%w: qubit_charge_dispersion needs target > 0 [Hz]", ErrBadConfig)
+			}
+			ob = QubitChargeDispersion(oc.Target)
+		case "qubit_t1":
+			if !(oc.Target > 0) {
+				return nil, fmt.Errorf("%w: qubit_t1 needs target > 0 [s]", ErrBadConfig)
+			}
+			ob = QubitT1(oc.Target)
 		case "parts":
 			if cfg.Topology == nil {
 				return nil, fmt.Errorf("%w: parts objective needs a topology", ErrBadConfig)

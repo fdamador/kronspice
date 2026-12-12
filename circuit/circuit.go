@@ -47,6 +47,12 @@ const (
 	VoltageSource Kind = 'V'
 	CurrentSource Kind = 'I'
 	Diode         Kind = 'D'
+	// Josephson is a Josephson junction (kronspice J, model type JJ):
+	// supercurrent ICRIT·sin φ with dφ/dt = (2π/Φ₀)·v, in parallel with
+	// the model's shunt resistance RN and capacitance CAP (the RCSJ model;
+	// Stewart 1968, McCumber 1968). Area scales ICRIT and CAP and divides
+	// RN. IC, when HasIC, is the initial phase φ(0) [rad] for UIC.
+	Josephson Kind = 'J'
 	// Behavioral is a nonlinear element whose output (current or voltage)
 	// is a piecewise-linear function of one controlling quantity (a node
 	// voltage or a voltage source's current), as an ngspice B source.
@@ -120,6 +126,8 @@ func (k Kind) String() string {
 		return "current source"
 	case Diode:
 		return "diode"
+	case Josephson:
+		return "Josephson junction"
 	case Behavioral:
 		return "nonlinear element"
 	case VCVS:
@@ -535,7 +543,7 @@ func (c *Circuit) validateElements() error {
 			if err := c.validateSwitch(e); err != nil {
 				return err
 			}
-		case Diode:
+		case Diode, Josephson:
 			m, ok := c.ModelFor(e)
 			if !ok {
 				return fmt.Errorf("%w: %s uses undefined model %q", ErrBadModel, e.Name, e.Model)
@@ -620,7 +628,7 @@ func (c *Circuit) validateDomains() error {
 				}
 			}
 			continue
-		case Diode, BJT, MOSFET, Behavioral, Arc, Core, Switch, CurrentSwitch:
+		case Diode, Josephson, BJT, MOSFET, Behavioral, Arc, Core, Switch, CurrentSwitch:
 			for _, n := range append(append(e.Nodes[:], e.Extra...), c.switchCtrl(e)...) {
 				if c.NodeDomain(n) != exchange.Electrical {
 					return fmt.Errorf("%w: %s is electrical, node %s is %v", ErrBadValue, e.Name, c.NodeNames[n], c.NodeDomain(n))
