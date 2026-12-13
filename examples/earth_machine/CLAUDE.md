@@ -18,17 +18,19 @@ kronspice, and write a paper. Three layers, then the links between them:
    cosmic-ray shielding; one ledger. <- DONE (first pass)
 5. **Stacked design** — the two disks on one axis, each in the other's coil
    (`stacked.go`). <- DONE
+6. **Dynamo networks** — N disks, ring and all-to-all (`network.go`,
+   layer 8), toward superchrons and pre-reversal weakening. <- DONE (first pass)
 
 Paper (Claude Docs): "The Earth as an Electromagnetic Machine: A Kron-Network
 Approach" — https://claude.ai/artifact/KVPScKu6m7MaRCTeu7VEk3. A PDF export,
 the figures and a README are kept in `reference/earth_machine/` (local:
 `reference/` is git-ignored); re-export there whenever the draft changes.
-Sections 1–9,
-Figures 0–10 placed (§9 = stacked design) and a coupling diagram, references. Figure numbers in the
+Sections 1–11,
+Figures 0–11 placed (§9 = stacked design, §10 = dynamo networks) and a coupling diagram, references. Figure numbers in the
 paper follow reading order; the repo files keep their build order:
 paper Fig. 4 = `fig6_reversal_statistics.png`, Fig. 5 = `fig7_paper107_studies.png`,
 Fig. 6 = `fig4_global_circuit.png`, Fig. 7 = `fig5_schumann.png`,
-Fig. 8 = `fig8_layers_linked.png` (Figs. 0–3 match).
+Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 9, 10 match).
 
 ## Files
 - `main.go` — layer 1: two machine elements N1, N2 (shafts as mechanical nodes,
@@ -36,7 +38,7 @@ Fig. 8 = `fig8_layers_linked.png` (Figs. 0–3 match).
   (co-rotating; disk 2 reversed; disk 2 reversed + coil 2 rewound; co-rotating
   + coil 2 rewound = Tesla's opposed fields). Params also carry K (feedback
   coil), GMod/Wd (torque modulation) and Speed (prescribed shaft speeds).
-  Flags: `-layer 0|1|2|3|4|5`, `-t`, `-dt`, `-csv`, `-data DIR`.
+  Flags: `-layer 0–8`, `-t`, `-dt`, `-csv`, `-data DIR`, `-netdata DIR`.
 - `studies.go` — task 2 (convergence, two-sample KS), task 3 ((μ, A), bootstrap
   KS vs exponential, precursor ratio, polarity record), task 4a–e.
 - `atmosphere.go` — layer 2: 60 leaky shells (R ∥ C), storm source on the
@@ -57,6 +59,17 @@ Fig. 8 = `fig8_layers_linked.png` (Figs. 0–3 match).
   inductors + Mutual, 1 nH sense windings along the loops, G01 = −M,
   G02 = −(K+KS)·M; loop current = +I(R), unlike side by side), gap and
   unequal-torque studies (`-layer 6`). `stacked_test.go`.
+- `network.go` — layer 8: `Net` (N, ring/all-to-all, per-disk R, G, slow drive
+  SlowA/SlowP), `Circuit()` (machine elements as in stacked.go: 1 nH windings,
+  G[0][j] = −M·Fkj, coil L as an inductor per loop, loop current = +I(Rk)),
+  RK4 twin, `Modes()` (symmetrical components of the steady state, closed
+  form 2×2 per mode), `Stat` / `dipoleStats` (D = mean loop current:
+  reversals, CV, longest/mean, bootstrap KS-exp, precursor, late-chron
+  intensity, transition/mean, mid-chron |D| vs length, stationarity flag,
+  longest chron's |D|). `network_test.go`. Output `run_output_network.txt`.
+- `netfig.go` — `-netdata DIR`: CSVs for Fig. 11 (net_modes, net_traces,
+  net_slow, net_chrons; same integrations as runNetwork, about 20 s);
+  `viz/plot_network.py` draws `viz/fig11_networks.png`.
 - `viz/plot_fluid.py` (Fig. 9, the machine as two eddies), `viz/plot_stacked.py`
   (Fig. 10, reads `viz/data/stacked_traces.csv`).
 - `figdata.go` — CSVs for the figures (`-data viz/data`, about 7 minutes).
@@ -113,6 +126,23 @@ Stacked
   back only clock-like reversals (gap 0.53, δ 0.5: interval 3.87, CV 0.13).
   Same mechanism explains task 4c (aiding feedback coil locks).
 
+Dynamo networks (layer 8)
+- N = 2 = Rikitake bit for bit (both topologies). kronspice vs RK4 3–8e-3 to
+  t = 10, ledger 2e-6–2e-5 J.
+- Symmetrical components: mode 0 = one Bullard disk, centre ±1.414i. Modes
+  m ≠ 0 decay all-to-all (−0.50 … −0.67) → synchronize, locked for N ≥ 3;
+  grow on the ring (+0.085 … +0.155) → reversals (N = 3 ring locks anyway,
+  non-reversing attractor).
+- Ring statistics: never exponential (p 0.003), longest/mean ≤ 12, no
+  weakening (last swing ≥ 1, late 0.88–1.00), mid-chron |D| falls with
+  chron length (ρ −0.4 … −0.8). Unequal drive (N = 4, δ 0.5): mean chron 39,
+  transition 0.043 of a chron (Glatzmaier–Roberts/record shape).
+- Slow drive Gk(1 + a sin 2πt/P) (declared): heterogeneous ring, a 0.5–0.7,
+  P 10 000–30 000 → longest/mean 65–337, always at the drive minimum,
+  lasting ~ the low half-cycle (set by the forcing): six superchrons per
+  run, one per minimum, polarity 4 : 2 (not set by the forcing); superchron field
+  0.60–0.74 of mean |D| (Tarduno 2001: strong). Rikitake 23, N = 5 ring 43.
+
 ## Engine issue (fixed)
 At a UIC start with inconsistent winding ICs, the imposed point's powers
 (currents routed through reference resistors) were integrated: −3.75e4 J
@@ -134,8 +164,11 @@ measured Schumann frequencies 7.8, 14.3, 20.8, 27.3, 33.8 Hz (Sentman 1995).
    network (does the emergent h_e reach 52 km?); latitude columns with their
    own cosmic-ray cutoff, so the shielding link acts band by band; a measured
    ion-production-vs-cutoff relation to replace the declared ×2.
-3. Layer 1: larger Kron networks (more coupled loops) toward superchrons and
-   pre-reversal weakening; Glatzmaier & Roberts (1995) as the benchmark.
+3. Layer 1 (after layer 8): what makes the field weaken before a reversal
+   and stay strong in a superchron — candidates: a dipole read through the
+   coils' geometry (not the mean current), mutual inductance between coils,
+   noise in the drive (seeded, declared), disks of unequal inertia (paper §10
+   and Fig. 11 for layer 8 are done).
 4. Paper: review pass by the author; the circuit diagram of the unified
    network (one band's column + series path) as a figure.
 
