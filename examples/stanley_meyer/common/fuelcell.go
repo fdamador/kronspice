@@ -229,7 +229,7 @@ type Result struct {
 	ElementPower         map[string]float64 // mean absorbed power per element over the window [W]
 	IgenRMS              float64            // rms generator current over the window [A]
 	PeakPerPeriod        []float64          // cell peak voltage in each period of the run [V]
-	Retried              bool               // the first run failed; this one used another step (and maybe method)
+	Retried              bool               // the first run failed; this one allowed 50 Newton iterations per step (and maybe another step)
 	BackwardEuler        bool               // ... and backward Euler
 	Wave                 Wave               // the window's waveforms, for figures
 }
@@ -253,19 +253,20 @@ func (r Run) Measure(opt analysis.Options) (Result, error) {
 	spec := analysis.TranSpec{Step: dt, Stop: stop, MaxStep: dt, UIC: r.Cell.DLInit != 0}
 	wf, err := analysis.Tran(c, spec, analysis.TranOptions{Options: opt, MaxSteps: 20_000_000})
 	if err != nil {
-		// Stiff corners (diode turn-off into the toroid, a varactor's
-		// steep branch) and one engine issue: with MaxStep exactly equal
-		// to the pulse's rise time a varactor run can stall at a pulse
-		// corner with "timestep too small" while 0.99 and 1.01 of it run
-		// (recorded in the README). Retry with steps that are not a
-		// multiple of Tr, then with backward Euler and more Newton
-		// iterations per step, and say so.
+		// The diode's hard turn-off with current in the toroid and chokes
+		// (L1, L2, the bifilar capacitance) is stiff: Newton can need more
+		// than SPICE's 10 iterations per step (itl4), and the trapezoidal
+		// rule rings on the inductors there, so their error estimates shrink
+		// the step geometrically until it falls below MinStep. Whether a run
+		// gets through depends on its step sequence. Retry with itl4 = 50 at
+		// the same step, then with steps that give another sequence, then
+		// with backward Euler, and say so (Retried, BackwardEuler).
 		o := opt
 		o.ITL4 = 50
 		for _, try := range []struct {
 			scale float64
 			m     device.Method
-		}{{0.97, device.Trapezoidal}, {1.03, device.Trapezoidal}, {0.97, device.BackwardEuler}, {0.61, device.BackwardEuler}} {
+		}{{1, device.Trapezoidal}, {0.97, device.Trapezoidal}, {1.03, device.Trapezoidal}, {0.97, device.BackwardEuler}, {0.61, device.BackwardEuler}} {
 			s2 := spec
 			s2.Step, s2.MaxStep = try.scale*dt, try.scale*dt
 			wf, err = analysis.Tran(c, s2, analysis.TranOptions{Options: o, Method: try.m, MaxSteps: 40_000_000})
