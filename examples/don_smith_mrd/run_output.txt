@@ -1,0 +1,905 @@
+Donald L. Smith, Magnetic Resonance Power System — magnetostrictive rod, evolved
+Earth's field along the rod: 39.8 A/m (50 µT), an MMF source ℓ·H_E in every run unless stated
+Earth electric link: fair-weather field 130 V/m and air–earth current 2 pA/m² (Rycroft et al. 2000) on an elevated collector (height, area and node evolved)
+
+Materials (declared; README):
+  Terfenol-D         λm  +1500 ppm  μr(bias 0.66a)   7.1  d  13.27 nm/A  k 0.77  E  30 GPa  c 1801 m/s  Q  10  Hc  1800 A/m  ρe 6.0e-07 Ω·m
+  Samfenol (SmFe2)   λm  -1560 ppm  μr(bias 0.66a)   2.6  d  -4.80 nm/A  k 0.59  E  50 GPa  c 2425 m/s  Q  10  Hc  1800 A/m  ρe 6.0e-07 Ω·m
+  nickel             λm    -33 ppm  μr(bias 0.66a) 216.2  d -16.94 nm/A  k 0.46  E 200 GPa  c 4740 m/s  Q 100  Hc    90 A/m  ρe 6.9e-08 Ω·m
+  cobalt ferrite     λm   -200 ppm  μr(bias 0.66a)   2.8  d  -1.03 nm/A  k 0.21  E 150 GPa  c 5320 m/s  Q 200  Hc  9000 A/m  ρe 1.0e+05 Ω·m
+
+1. Electrical twin (core linear, rod clamped) — this program vs kronspice, 2 ms from rest:
+   A (as drawn)     max |Δv_c| 0.0594 V of a 28.69 V swing (0.21 %); source energy 0.000704457 J vs 0.000704456 J; residuals 3.9e-07, 1.2e-09
+   B (RE = 100 Ω)   max |Δv_c| 0.1868 V of a 41.02 V swing (0.46 %); source energy 0.00204669 J vs 0.00204664 J; residuals 3.9e-07, 7.8e-08
+
+2. Variant A — the circuit as drawn, every component evolved
+
+Evolving Terfenol-D, variant A (population 16, 6 generations, seed 1)…
+   best fitness 31.4999 (10 × (oscillation 2.000 + saturation 1.000) + resonance 0.500 + output 1.000; constraints all met)
+   design: VCC 3.00 V, R4 24 kΩ, R6 220 Ω, C5 220 nF, C10 100 nF, RL 1.5 Ω, N2 326 (Ø0.24 mm), N9 13 (Ø0.10 mm), coil 9 aiding, power NPN (TIP41C class, declared)
+           Earth electric collector: height 7.8 m, area 3.28 m² → node collector (open circuit 1009 V, short circuit 6.55e-12 A, at most 1.65e-09 W)
+   rod: 81.9 mm × Ø14.3 mm, laminations 14.35 mm, Nd 0.0464, f_rod 10997 Hz (constant H); coils R2 6.06 Ω, R9 1.29 Ω, build 0.7 / 0.1 mm
+   window (last third of 40 ms): collector AC 3.92e-06 V rms, f 0 Hz (f/f_rod 0.000), steady true, Ic rms 8.97e-12 A, peak |M|/Ms 0.000, swing 0.000 Ms, peak |Hm|/a 0.00
+           strain ±1.29e-18 ppm, magnetostriction ±5.17e-20 ppm, mechanical gain 25.00; Vce max 3.0 V, Ic max 8.97e-12 A, P_Q 2.67e-11 W, item 5 min -0.00 V, item 10 min 3.00 V
+           ΔE: k² = 0.000 at the mean field (Hm 27 A/m) → rod 10997 Hz at constant H, 10997 Hz at constant B
+           ∮H dB per cycle 0 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.558006e-05  (+0.0003895 W)
+      in: Earth's field (static 50 µT)   -2.321814e-11  (-5.805e-10 W)
+      in: Earth electric link (collector) +7.839112e-13  (+1.96e-11 W)
+      out: load RL                       -1.581329e-08  (-3.953e-07 W)
+      loss: R4                           -1.472633e-05  (-0.0003682 W)
+      loss: R6                           -1.350157e-07  (-3.375e-06 W)
+      loss: coil 2 copper                -6.410193e-08  (-1.603e-06 W)
+      loss: coil 9 copper                -1.165927e-16  (-2.915e-15 W)
+      loss: transistor (incl. VEBO breakdown) -1.066911e-12  (-2.667e-11 W)
+      loss: electrolytic leakage         -3.599620e-10  (-8.999e-09 W)
+      loss: core hysteresis ∫(H−Hm)dB    -2.019295e-12  (-5.048e-11 W)
+      loss: core eddy currents           -1.876026e-07  (-4.69e-06 W)
+      loss: rod mechanical (Q)           -2.221847e-15  (-5.555e-14 W)
+      stored: end − start                -4.506628e-07  (-1.127e-05 W)
+      residual (in − out − losses − Δstored) +1.532149e-10  (+3.83e-09 W)
+      residual / inflow 9.83e-06
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +4.954782e-06  (+0.0003716 W)
+      in: Earth's field (static 50 µT)   -2.731362e-20  (-2.049e-18 W)
+      in: Earth electric link (collector) +2.613433e-13  (+1.96e-11 W)
+      out: load RL                       -1.800029e-19  (-1.35e-17 W)
+      loss: R4                           -4.909656e-06  (-0.0003682 W)
+      loss: R6                           -4.500519e-08  (-3.375e-06 W)
+      loss: coil 2 copper                -7.286833e-19  (-5.465e-17 W)
+      loss: coil 9 copper                -4.283772e-25  (-3.213e-23 W)
+      loss: transistor (incl. VEBO breakdown) -3.556497e-13  (-2.667e-11 W)
+      loss: electrolytic leakage         -1.200019e-10  (-9e-09 W)
+      loss: core hysteresis ∫(H−Hm)dB    +4.140118e-27  (+3.105e-25 W)
+      loss: core eddy currents           -3.816295e-32  (-2.862e-30 W)
+      loss: rod mechanical (Q)           -3.744973e-41  (-2.809e-39 W)
+      stored: end − start                -5.124549e-20  (-3.843e-18 W)
+      residual (in − out − losses − Δstored) +6.393828e-18  (+4.795e-16 W)
+      residual / inflow 1.29e-12
+   P_in 0.0003716 W, P_out 1.35e-17 W, η 0.0000
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                      0.000371609            0            0  1.35002e-17           +0
+      Earth magnetic only           0.000371609   -3.141e-17            0  1.35002e-17   -1.158e-25
+      Earth magnetic + electric     0.000371609   -2.049e-18     1.96e-11  1.35002e-17   +3.082e-25
+      ΔP_out / Earth inflow = 1.572e-14 (ΔP_out from the DC side: -1.96e-11 W); whole run, Earth magnetic -2.322e-11 J (A·ℓ·H_E·ΔB), electric +7.839e-13 J
+   at dt/2: collector AC 0 V (-100.00 %), f 0 Hz, P_out 1.35e-17 W (+0.00 %), residual 1.3e-06
+   (search and runs took 0s)
+
+Evolving Samfenol (SmFe2), variant A (population 16, 6 generations, seed 1)…
+   best fitness 31.4999 (10 × (oscillation 2.000 + saturation 1.000) + resonance 0.500 + output 1.000; constraints all met)
+   design: VCC 37.49 V, R4 430 Ω, R6 24 Ω, C5 560 nF, C10 470 nF, RL 510 Ω, N2 70 (Ø0.88 mm), N9 47 (Ø0.17 mm), coil 9 aiding, high-current NPN (MJ15003 class, declared)
+           Earth electric collector: height 1.7 m, area 0.13 m² → node output (open circuit 222 V, short circuit 2.64e-13 A, at most 1.47e-11 W)
+   rod: 127.3 mm × Ø10.8 mm, laminations 10.83 mm, Nd 0.0158, f_rod 9526 Hz (constant H); coils R2 0.0784 Ω, R9 1.25 Ω, build 1.8 / 0.2 mm
+   window (last third of 40 ms): collector AC 3.63e-05 V rms, f 0 Hz (f/f_rod 0.000), steady true, Ic rms 4.88e-11 A, peak |M|/Ms 0.000, swing 0.000 Ms, peak |Hm|/a 0.00
+           strain ±3.85e-19 ppm, magnetostriction ±3.88e-20 ppm, mechanical gain 9.92; Vce max 35.5 V, Ic max 4.88e-11 A, P_Q 1.73e-09 W, item 5 min -0.00 V, item 10 min 37.49 V
+           ΔE: k² = 0.000 at the mean field (Hm 38 A/m) → rod 9526 Hz at constant H, 9526 Hz at constant B
+           ∮H dB per cycle 0 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.244411e-01  (+3.111 W)
+      in: Earth's field (static 50 µT)   -5.257770e-11  (-1.314e-09 W)
+      in: Earth electric link (collector) +2.178368e-15  (+5.446e-14 W)
+      out: load RL                       -3.256098e-04  (-0.00814 W)
+      loss: R4                           -1.172409e-01  (-2.931 W)
+      loss: R6                           -6.543717e-03  (-0.1636 W)
+      loss: coil 2 copper                -5.017226e-08  (-1.254e-06 W)
+      loss: coil 9 copper                -1.796349e-16  (-4.491e-15 W)
+      loss: transistor (incl. VEBO breakdown) -6.934765e-11  (-1.734e-09 W)
+      loss: electrolytic leakage         -2.617665e-07  (-6.544e-06 W)
+      loss: core hysteresis ∫(H−Hm)dB    -2.601702e-13  (-6.504e-12 W)
+      loss: core eddy currents           -1.123349e-08  (-2.808e-07 W)
+      loss: rod mechanical (Q)           -2.620844e-16  (-6.552e-15 W)
+      stored: end − start                -3.305332e-04  (-0.008263 W)
+      residual (in − out − losses − Δstored) -1.653127e-11  (-4.133e-10 W)
+      residual / inflow -1.33e-10
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +4.126903e-02  (+3.095 W)
+      in: Earth's field (static 50 µT)   -8.859272e-23  (-6.644e-21 W)
+      in: Earth electric link (collector) +3.166863e-19  (+2.375e-17 W)
+      out: load RL                       -2.110787e-13  (-1.583e-11 W)
+      loss: R4                           -3.908732e-02  (-2.932 W)
+      loss: R6                           -2.181618e-03  (-0.1636 W)
+      loss: coil 2 copper                -3.247522e-17  (-2.436e-15 W)
+      loss: coil 9 copper                -1.661418e-24  (-1.246e-22 W)
+      loss: transistor (incl. VEBO breakdown) -2.311938e-11  (-1.734e-09 W)
+      loss: electrolytic leakage         -8.805925e-08  (-6.604e-06 W)
+      loss: core hysteresis ∫(H−Hm)dB    +1.267430e-28  (+9.506e-27 W)
+      loss: core eddy currents           -3.425905e-36  (-2.569e-34 W)
+      loss: rod mechanical (Q)           -3.523293e-42  (-2.642e-40 W)
+      stored: end − start                -5.963112e-19  (-4.472e-17 W)
+      residual (in − out − losses − Δstored) -1.895765e-14  (-1.422e-12 W)
+      residual / inflow -4.59e-13
+   P_in 3.095 W, P_out 1.583e-11 W, η 0.0000
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          3.09518            0            0  1.58309e-11           +0
+      Earth magnetic only               3.09518   -6.644e-21            0  1.58309e-11   +2.231e-20
+      Earth magnetic + electric         3.09518   -6.644e-21    2.375e-17  1.58309e-11   +4.752e-17
+      ΔP_out / Earth inflow = 2.001 (ΔP_out from the DC side: +0 W); whole run, Earth magnetic -5.258e-11 J (A·ℓ·H_E·ΔB), electric +2.178e-15 J
+   at dt/2: collector AC 0 V (-100.00 %), f 0 Hz, P_out 1.583e-11 W (+0.00 %), residual -3.6e-11
+   (search and runs took 0s)
+
+3. Variant B — the same with an emitter return RE (coil 9 / item 5 to ground)
+
+Evolving Terfenol-D, variant B (population 32, 20 generations, seed 1)…
+   best fitness 4.7727 (10 × (oscillation 0.000 + saturation 0.435) + resonance 0.296 + output 0.129; constraints all met)
+   design: VCC 99.96 V, R4 330 Ω, R6 62 kΩ, C5 6.8 µF, C10 10 µF, RL 20 Ω, N2 862 (Ø0.18 mm), N9 10 (Ø0.32 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 6.8 Ω
+           Earth electric collector: height 7.4 m, area 0.99 m² → node collector (open circuit 961 V, short circuit 1.99e-12 A, at most 4.77e-10 W)
+   rod: 61.0 mm × Ø5.0 mm, laminations 5.00 mm, Nd 0.0149, f_rod 14768 Hz (constant H); coils R2 11 Ω, R9 0.036 Ω, build 1.3 / 0.3 mm
+   window (last third of 40 ms): collector AC 36.7 V rms, f 23825 Hz (f/f_rod 1.613), steady true, Ic rms 3.6 A, peak |M|/Ms 0.457, swing 0.125 Ms, peak |Hm|/a 0.49
+           strain ±151 ppm, magnetostriction ±73.7 ppm, mechanical gain 2.04; Vce max 122.7 V, Ic max 5.15 A, P_Q 27.1 W, item 5 min 0.29 V, item 10 min 64.05 V
+           ΔE: k² = 0.346 at the mean field (Hm 35363 A/m) → rod 14768 Hz at constant H, 18266 Hz at constant B
+           ∮H dB per cycle 139.1 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.261068e+01  (+315.3 W)
+      in: Earth's field (static 50 µT)   +2.241587e-05  (+0.0005604 W)
+      in: Earth electric link (collector) +4.877343e-12  (+1.219e-10 W)
+      out: load RL                       -2.680786e+00  (-67.02 W)
+      loss: R4                           -7.594458e-01  (-18.99 W)
+      loss: R6                           -4.441719e-04  (-0.0111 W)
+      loss: RE                           -3.867159e+00  (-96.68 W)
+      loss: coil 2 copper                -3.854715e+00  (-96.37 W)
+      loss: coil 9 copper                -2.202763e-02  (-0.5507 W)
+      loss: transistor (incl. VEBO breakdown) -1.062217e+00  (-26.56 W)
+      loss: electrolytic leakage         -1.826457e-05  (-0.0004566 W)
+      loss: core hysteresis ∫(H−Hm)dB    -6.297083e-03  (-0.1574 W)
+      loss: core eddy currents           -1.706702e-01  (-4.267 W)
+      loss: rod mechanical (Q)           -1.451720e-01  (-3.629 W)
+      stored: end − start                -3.611776e-02  (-0.9029 W)
+      residual (in − out − losses − Δstored) +5.632699e-03  (+0.1408 W)
+      residual / inflow 4.47e-04
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +4.167768e+00  (+312.6 W)
+      in: Earth's field (static 50 µT)   +1.711369e-06  (+0.0001284 W)
+      in: Earth electric link (collector) +1.638005e-12  (+1.229e-10 W)
+      out: load RL                       -9.023251e-01  (-67.67 W)
+      loss: R4                           -2.537110e-01  (-19.03 W)
+      loss: R6                           -1.477202e-04  (-0.01108 W)
+      loss: RE                           -1.286286e+00  (-96.47 W)
+      loss: coil 2 copper                -1.253104e+00  (-93.98 W)
+      loss: coil 9 copper                -7.334162e-03  (-0.5501 W)
+      loss: transistor (incl. VEBO breakdown) -3.550330e-01  (-26.63 W)
+      loss: electrolytic leakage         -6.188561e-06  (-0.0004641 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.660619e-03  (-0.1245 W)
+      loss: core eddy currents           -5.656137e-02  (-4.242 W)
+      loss: rod mechanical (Q)           -4.929376e-02  (-3.697 W)
+      stored: end − start                -4.143990e-04  (-0.03108 W)
+      residual (in − out − losses − Δstored) +1.892641e-03  (+0.1419 W)
+      residual / inflow 4.54e-04
+   P_in 312.6 W, P_out 67.67 W, η 0.2165
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          312.793            0            0      67.4177           +0
+      Earth magnetic only               312.681    0.0001764            0      67.7134      +0.2958
+      Earth magnetic + electric         312.583    0.0001284    1.229e-10      67.6744      +0.2567
+      ΔP_out / Earth inflow = 2000 (ΔP_out from the DC side: -0.2109 W); whole run, Earth magnetic +2.242e-05 J (A·ℓ·H_E·ΔB), electric +4.877e-12 J
+   at dt/2: collector AC 37.04 V (+0.85 %), f 25816 Hz, P_out 68.68 W (+1.49 %), residual 9.8e-05
+   (search and runs took 0s)
+
+Evolving Samfenol (SmFe2), variant B (population 32, 20 generations, seed 1)…
+    generation  13: best 6.8734, mean 10.9142, failed 0, timed out 0
+    generation  14: best 6.8626, mean 10.6194, failed 0, timed out 0
+    generation  15: best 6.8626, mean 12.4176, failed 0, timed out 0
+    generation  16: best 6.6839, mean 9.6424, failed 0, timed out 0
+    generation  17: best 6.6602, mean 13.6284, failed 0, timed out 0
+    generation  18: best 6.5745, mean 12.8294, failed 0, timed out 0
+    generation  19: best 6.4854, mean 13.5061, failed 0, timed out 0
+    generation  19: best 6.4854, mean 13.5061, failed 0, timed out 0
+   best fitness 6.4854 (10 × (oscillation 0.000 + saturation 0.503) + resonance 0.757 + output 0.582; constraints Vce over VCEO 0.0118)
+   design: VCC 99.30 V, R4 470 Ω, R6 36 kΩ, C5 6.8 µF, C10 10 µF, RL 75 Ω, N2 281 (Ø0.17 mm), N9 31 (Ø2.71 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 2.4 Ω
+           Earth electric collector: height 9.5 m, area 1.05 m² → node collector (open circuit 1229 V, short circuit 2.09e-12 A, at most 6.44e-10 W)
+   rod: 53.4 mm × Ø5.0 mm, laminations 5.00 mm, Nd 0.0183, f_rod 22698 Hz (constant H); coils R2 3.65 Ω, R9 0.00538 Ω, build 0.5 / 13.6 mm
+   window (last third of 40 ms): collector AC 23.3 V rms, f 4794 Hz (f/f_rod 0.211), steady true, Ic rms 5.54 A, peak |M|/Ms 0.171, swing 0.161 Ms, peak |Hm|/a 0.17
+           strain ±31.9 ppm, magnetostriction ±22.8 ppm, mechanical gain 1.40; Vce max 141.7 V, Ic max 10.8 A, P_Q 177 W, item 5 min -1.50 V, item 10 min 83.93 V
+           ΔE: k² = 0.008 at the mean field (Hm 16814 A/m) → rod 22698 Hz at constant H, 22791 Hz at constant B
+           ∮H dB per cycle 624.1 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.585883e+01  (+396.5 W)
+      in: Earth's field (static 50 µT)   +1.033831e-06  (+2.585e-05 W)
+      in: Earth electric link (collector) +6.618960e-12  (+1.655e-10 W)
+      out: load RL                       -3.215879e-01  (-8.04 W)
+      loss: R4                           -6.894565e-01  (-17.24 W)
+      loss: R6                           -2.124146e-04  (-0.00531 W)
+      loss: RE                           -3.067656e+00  (-76.69 W)
+      loss: coil 2 copper                -4.238396e+00  (-106 W)
+      loss: coil 9 copper                -7.312477e-03  (-0.1828 W)
+      loss: transistor (incl. VEBO breakdown) -7.072090e+00  (-176.8 W)
+      loss: electrolytic leakage         -2.838692e-05  (-0.0007097 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.180746e-01  (-2.952 W)
+      loss: core eddy currents           -3.062025e-01  (-7.655 W)
+      loss: rod mechanical (Q)           -1.404549e-03  (-0.03511 W)
+      stored: end − start                -3.642018e-02  (-0.9105 W)
+      residual (in − out − losses − Δstored) -6.465494e-06  (-0.0001616 W)
+      residual / inflow -4.08e-07
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +5.258683e+00  (+394.4 W)
+      in: Earth's field (static 50 µT)   +6.311614e-07  (+4.734e-05 W)
+      in: Earth electric link (collector) +2.208442e-12  (+1.656e-10 W)
+      out: load RL                       -9.595370e-02  (-7.197 W)
+      loss: R4                           -2.298671e-01  (-17.24 W)
+      loss: R6                           -7.086022e-05  (-0.005315 W)
+      loss: RE                           -1.023453e+00  (-76.76 W)
+      loss: coil 2 copper                -1.405530e+00  (-105.4 W)
+      loss: coil 9 copper                -2.439810e-03  (-0.183 W)
+      loss: transistor (incl. VEBO breakdown) -2.359591e+00  (-177 W)
+      loss: electrolytic leakage         -9.753114e-06  (-0.0007315 W)
+      loss: core hysteresis ∫(H−Hm)dB    -3.934686e-02  (-2.951 W)
+      loss: core eddy currents           -1.022137e-01  (-7.666 W)
+      loss: rod mechanical (Q)           -4.665459e-04  (-0.03499 W)
+      stored: end − start                +2.571841e-04  (+0.01929 W)
+      residual (in − out − losses − Δstored) -2.106141e-06  (-0.000158 W)
+      residual / inflow -4.01e-07
+   P_in 394.4 W, P_out 7.197 W, η 0.0182
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          394.401            0            0       7.1967           +0
+      Earth magnetic only               394.401    4.734e-05            0      7.19653   -0.0001757
+      Earth magnetic + electric         394.401    4.734e-05    1.656e-10      7.19653   -0.0001757
+      ΔP_out / Earth inflow = -3.713 (ΔP_out from the DC side: +0.0004867 W); whole run, Earth magnetic +1.034e-06 J (A·ℓ·H_E·ΔB), electric +6.619e-12 J
+   at dt/2: collector AC 23.25 V (-0.00 %), f 4794 Hz, P_out 7.197 W (+0.01 %), residual -2.9e-08
+   (search and runs took 5m56s)
+
+4. Secondary materials, variant B (smaller searches)
+
+Evolving nickel, variant B (population 21, 13 generations, seed 1)…
+    generation   0: best 11.1903, mean 28.5324, failed 0, timed out 0
+    generation   1: best 11.1903, mean 31.8699, failed 0, timed out 0
+    generation   2: best 11.1903, mean 14.1515, failed 0, timed out 0
+    generation   3: best 10.9649, mean 12.3587, failed 0, timed out 0
+    generation   4: best 10.9649, mean 12.0140, failed 0, timed out 0
+    generation   5: best 10.9649, mean 11.3121, failed 0, timed out 0
+    generation   6: best 10.9649, mean 11.7319, failed 0, timed out 0
+    generation   7: best 10.9649, mean 11.3976, failed 0, timed out 0
+    generation   8: best 10.4607, mean 12.1627, failed 0, timed out 0
+    generation   9: best 9.3466, mean 12.5472, failed 0, timed out 0
+    generation  10: best 9.3466, mean 14.0827, failed 0, timed out 0
+    generation  11: best 8.9752, mean 10.3150, failed 0, timed out 0
+    generation  12: best 7.8895, mean 10.2676, failed 0, timed out 0
+    generation  12: best 7.8895, mean 10.2676, failed 0, timed out 0
+   best fitness 7.8895 (10 × (oscillation 0.000 + saturation 0.280) + resonance 0.485 + output 0.925; constraints Vce over VCEO 0.368)
+   design: VCC 50.51 V, R4 360 Ω, R6 56 kΩ, C5 1.5 µF, C10 1.5 µF, RL 510 Ω, N2 1248 (Ø0.59 mm), N9 23 (Ø0.94 mm), coil 9 opposing, power NPN (TIP41C class, declared)
+           RE 200 Ω
+           Earth electric collector: height 13.7 m, area 1.00 m² → node collector (open circuit 1783 V, short circuit 2e-12 A, at most 8.91e-10 W)
+   rod: 150.0 mm × Ø5.7 mm, laminations 0.35 mm, Nd 0.0043, f_rod 15802 Hz (constant H); coils R2 3.33 Ω, R9 0.012 Ω, build 7.6 / 0.9 mm
+   window (last third of 40 ms): collector AC 20.4 V rms, f 4278 Hz (f/f_rod 0.271), steady true, Ic rms 0.197 A, peak |M|/Ms 0.492, swing 0.179 Ms, peak |Hm|/a 0.54
+           strain ±3.5 ppm, magnetostriction ±2.37 ppm, mechanical gain 1.48; Vce max 136.8 V, Ic max 0.232 A, P_Q 0.0703 W, item 5 min 0.41 V, item 10 min 48.10 V
+           ΔE: k² = 0.136 at the mean field (Hm 665 A/m) → rod 15802 Hz at constant H, 17000 Hz at constant B
+           ∮H dB per cycle 3.037 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +4.278652e-01  (+10.7 W)
+      in: Earth's field (static 50 µT)   +3.209142e-05  (+0.0008023 W)
+      in: Earth electric link (collector) +3.845895e-12  (+9.615e-11 W)
+      out: load RL                       -3.331120e-02  (-0.8328 W)
+      loss: R4                           -1.331203e-02  (-0.3328 W)
+      loss: R6                           -1.324198e-03  (-0.0331 W)
+      loss: RE                           -3.610239e-01  (-9.026 W)
+      loss: coil 2 copper                -4.909199e-03  (-0.1227 W)
+      loss: coil 9 copper                -2.402046e-05  (-0.0006005 W)
+      loss: transistor (incl. VEBO breakdown) -2.672151e-03  (-0.0668 W)
+      loss: electrolytic leakage         -1.444325e-06  (-3.611e-05 W)
+      loss: core hysteresis ∫(H−Hm)dB    -2.420878e-03  (-0.06052 W)
+      loss: core eddy currents           -6.236552e-03  (-0.1559 W)
+      loss: rod mechanical (Q)           -2.651071e-05  (-0.0006628 W)
+      stored: end − start                -2.594442e-03  (-0.06486 W)
+      residual (in − out − losses − Δstored) +4.077731e-05  (+0.001019 W)
+      residual / inflow 9.53e-05
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +1.421039e-01  (+10.66 W)
+      in: Earth's field (static 50 µT)   -8.748474e-06  (-0.0006561 W)
+      in: Earth electric link (collector) +1.290981e-12  (+9.682e-11 W)
+      out: load RL                       -1.088440e-02  (-0.8163 W)
+      loss: R4                           -4.305340e-03  (-0.3229 W)
+      loss: R6                           -4.444310e-04  (-0.03333 W)
+      loss: RE                           -1.211614e-01  (-9.087 W)
+      loss: coil 2 copper                -1.626049e-03  (-0.122 W)
+      loss: coil 9 copper                -8.072768e-06  (-0.0006055 W)
+      loss: transistor (incl. VEBO breakdown) -9.051115e-04  (-0.06788 W)
+      loss: electrolytic leakage         -4.976409e-07  (-3.732e-05 W)
+      loss: core hysteresis ∫(H−Hm)dB    -7.861493e-04  (-0.05896 W)
+      loss: core eddy currents           -2.092899e-03  (-0.157 W)
+      loss: rod mechanical (Q)           -9.302935e-06  (-0.0006977 W)
+      stored: end − start                +1.430573e-04  (+0.01073 W)
+      residual (in − out − losses − Δstored) +1.447296e-05  (+0.001085 W)
+      residual / inflow 1.02e-04
+   P_in 10.66 W, P_out 0.8163 W, η 0.0766
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          10.6564            0            0     0.785047           +0
+      Earth magnetic only               10.6578   -0.0006561            0     0.816313     +0.03127
+      Earth magnetic + electric         10.6578   -0.0006561    9.682e-11      0.81633     +0.03128
+      ΔP_out / Earth inflow = -47.68 (ΔP_out from the DC side: +0.001362 W); whole run, Earth magnetic +3.209e-05 J (A·ℓ·H_E·ΔB), electric +3.846e-12 J
+   at dt/2: collector AC 19.33 V (-5.17 %), f 3408 Hz, P_out 0.7324 W (-10.28 %), residual 6.3e-05
+   (search and runs took 12m38s)
+
+Evolving cobalt ferrite, variant B (population 21, 13 generations, seed 1)…
+    generation   0: best 8.5173, mean 25.3502, failed 0, timed out 0
+    generation   1: best 8.5173, mean 20.3026, failed 0, timed out 0
+    generation   2: best 8.5173, mean 26.3549, failed 0, timed out 0
+    generation   3: best 8.5173, mean 11.3209, failed 0, timed out 0
+    generation   4: best 8.5173, mean 10.4871, failed 0, timed out 0
+    generation   5: best 8.5173, mean 9.6080, failed 0, timed out 0
+    generation   6: best 8.1374, mean 8.5598, failed 0, timed out 0
+    generation   7: best 8.1374, mean 93.0572, failed 0, timed out 0
+    generation   8: best 8.1195, mean 12.4512, failed 0, timed out 0
+    generation   9: best 8.0801, mean 12.1106, failed 0, timed out 0
+    generation  10: best 7.9608, mean 14.3916, failed 0, timed out 0
+    generation  11: best 7.9608, mean 10.7942, failed 0, timed out 0
+    generation  12: best 7.8782, mean 9.5257, failed 0, timed out 0
+    generation  12: best 7.8782, mean 9.5257, failed 0, timed out 0
+   best fitness 7.8782 (10 × (oscillation 0.000 + saturation 0.774) + resonance 0.016 + output 0.124; constraints all met)
+   design: VCC 100.00 V, R4 330 Ω, R6 22 kΩ, C5 6.8 µF, C10 12 µF, RL 20 Ω, N2 1055 (Ø0.30 mm), N9 10 (Ø0.34 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 7.5 Ω
+           Earth electric collector: height 10.0 m, area 0.96 m² → node collector (open circuit 1301 V, short circuit 1.91e-12 A, at most 6.22e-10 W)
+   rod: 61.0 mm × Ø5.0 mm, laminations 5.00 mm, Nd 0.0149, f_rod 43635 Hz (constant H); coils R2 7.29 Ω, R9 0.0324 Ω, build 4.2 / 0.3 mm
+   window (last third of 40 ms): collector AC 37.5 V rms, f 43455 Hz (f/f_rod 0.996), steady true, Ic rms 3.8 A, peak |M|/Ms 0.392, swing 0.003 Ms, peak |Hm|/a 0.41
+           strain ±26.2 ppm, magnetostriction ±0.271 ppm, mechanical gain 96.73; Vce max 131.2 V, Ic max 5.12 A, P_Q 66.4 W, item 5 min 0.66 V, item 10 min 75.15 V
+           ΔE: k² = 0.028 at the mean field (Hm 61791 A/m) → rod 43635 Hz at constant H, 44270 Hz at constant B
+           ∮H dB per cycle 3.512 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.443647e+01  (+360.9 W)
+      in: Earth's field (static 50 µT)   +1.288530e-05  (+0.0003221 W)
+      in: Earth electric link (collector) +5.320996e-12  (+1.33e-10 W)
+      out: load RL                       -2.663960e+00  (-66.6 W)
+      loss: R4                           -6.559737e-01  (-16.4 W)
+      loss: R6                           -1.729643e-03  (-0.04324 W)
+      loss: RE                           -4.844771e+00  (-121.1 W)
+      loss: coil 2 copper                -3.393639e+00  (-84.84 W)
+      loss: coil 9 copper                -2.198760e-02  (-0.5497 W)
+      loss: transistor (incl. VEBO breakdown) -2.781919e+00  (-69.55 W)
+      loss: electrolytic leakage         -2.690621e-05  (-0.0006727 W)
+      loss: core hysteresis ∫(H−Hm)dB    -9.150549e-03  (-0.2288 W)
+      loss: core eddy currents           -2.600252e-13  (-6.501e-12 W)
+      loss: rod mechanical (Q)           -3.086895e-03  (-0.07717 W)
+      stored: end − start                -6.021943e-02  (-1.505 W)
+      residual (in − out − losses − Δstored) +1.446692e-05  (+0.0003617 W)
+      residual / inflow 1.00e-06
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +4.692972e+00  (+352 W)
+      in: Earth's field (static 50 µT)   -3.426605e-07  (-2.57e-05 W)
+      in: Earth electric link (collector) +1.796905e-12  (+1.348e-10 W)
+      out: load RL                       -9.383673e-01  (-70.38 W)
+      loss: R4                           -2.219666e-01  (-16.65 W)
+      loss: R6                           -5.632266e-04  (-0.04224 W)
+      loss: RE                           -1.577797e+00  (-118.3 W)
+      loss: coil 2 copper                -1.058256e+00  (-79.37 W)
+      loss: coil 9 copper                -7.191363e-03  (-0.5394 W)
+      loss: transistor (incl. VEBO breakdown) -8.858113e-01  (-66.44 W)
+      loss: electrolytic leakage         -9.229152e-06  (-0.0006922 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.752626e-03  (-0.1314 W)
+      loss: core eddy currents           -9.190418e-14  (-6.893e-12 W)
+      loss: rod mechanical (Q)           -1.116481e-03  (-0.08374 W)
+      stored: end − start                -1.350886e-04  (-0.01013 W)
+      residual (in − out − losses − Δstored) +5.110796e-06  (+0.0003833 W)
+      residual / inflow 1.09e-06
+   P_in 352 W, P_out 70.38 W, η 0.2000
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          352.038            0            0      70.3537           +0
+      Earth magnetic only               351.973    -2.57e-05            0      70.3775     +0.02381
+      Earth magnetic + electric         351.973    -2.57e-05    1.348e-10      70.3775     +0.02381
+      ΔP_out / Earth inflow = -926.5 (ΔP_out from the DC side: -0.06472 W); whole run, Earth magnetic +1.289e-05 J (A·ℓ·H_E·ΔB), electric +5.321e-12 J
+   at dt/2: collector AC 37.56 V (+0.10 %), f 43464 Hz, P_out 70.51 W (+0.19 %), residual 1.0e-07
+   (search and runs took 32m44s)
+
+5. Variant B with NdFeB end magnets (thickness evolved), each also run with the magnets removed
+
+Evolving Terfenol-D, variant M (population 32, 20 generations, seed 1)…
+    generation   0: best 8.3274, mean 305.3646, failed 0, timed out 0
+    generation   1: best 7.6017, mean 115.8790, failed 0, timed out 0
+    generation   2: best 7.6017, mean 30.1125, failed 0, timed out 0
+    generation   3: best 7.4130, mean 312513.2632, failed 1, timed out 0
+    generation   4: best 6.8361, mean 16.0261, failed 0, timed out 0
+    generation   5: best 6.8361, mean 58.2707, failed 0, timed out 0
+    generation   6: best 6.8361, mean 19.3897, failed 0, timed out 0
+    generation   7: best 6.8361, mean 28.6576, failed 0, timed out 0
+    generation   8: best 6.8245, mean 31.1464, failed 0, timed out 0
+    generation   9: best 6.2357, mean 465.6701, failed 0, timed out 0
+    generation  10: best 6.2357, mean 46.2185, failed 0, timed out 0
+    generation  11: best 6.2357, mean 51.0745, failed 0, timed out 0
+    generation  12: best 6.2275, mean 14.3643, failed 0, timed out 0
+    generation  13: best 6.0997, mean 37.8609, failed 0, timed out 0
+    generation  14: best 6.0647, mean 12.0229, failed 0, timed out 0
+    generation  15: best 5.9789, mean 22.9833, failed 0, timed out 0
+    generation  16: best 5.9789, mean 17.3006, failed 0, timed out 0
+    generation  17: best 5.9750, mean 13.2344, failed 0, timed out 0
+    generation  18: best 5.8499, mean 44.0237, failed 0, timed out 0
+    generation  19: best 5.7880, mean 29.0728, failed 0, timed out 0
+    generation  19: best 5.7880, mean 29.0728, failed 0, timed out 0
+   best fitness 5.7880 (10 × (oscillation 0.000 + saturation 0.491) + resonance 0.413 + output 0.463; constraints all met)
+   design: VCC 71.64 V, R4 680 Ω, R6 36 kΩ, C5 12 µF, C10 18 µF, RL 39 Ω, N2 751 (Ø0.21 mm), N9 10 (Ø2.43 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 18 Ω
+           end magnets: two NdFeB N42 discs Ø5.8 mm × 19.68 mm, aiding, MMF 38785 A (Earth's ℓ·H_E: 1.93 A)
+           Earth electric collector: height 14.0 m, area 2.10 m² → node collector (open circuit 1819 V, short circuit 4.2e-12 A, at most 1.91e-09 W)
+   rod: 48.6 mm × Ø5.8 mm, laminations 5.84 mm, Nd 0.0268, f_rod 18545 Hz (constant H); coils R2 9.18 Ω, R9 0.00124 Ω, build 1.9 / 4.9 mm
+   window (last third of 40 ms): collector AC 21.3 V rms, f 19510 Hz (f/f_rod 1.052), steady true, Ic rms 0.74 A, peak |M|/Ms 0.902, swing 0.003 Ms, peak |Hm|/a 1.48
+           strain ±26.2 ppm, magnetostriction ±4.71 ppm, mechanical gain 5.56; Vce max 90.1 V, Ic max 1.62 A, P_Q 6.17 W, item 5 min 0.40 V, item 10 min 67.34 V
+           ΔE: k² = 0.302 at the mean field (Hm 128162 A/m) → rod 18545 Hz at constant H, 22190 Hz at constant B
+           ∮H dB per cycle 18.87 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.584528e+00  (+39.61 W)
+      in: Earth's field (static 50 µT)   +4.692647e-07  (+1.173e-05 W)
+      in: Earth electric link (collector) +1.086597e-11  (+2.716e-10 W)
+      in: end magnets (static MMF)       +9.420641e-03  (+0.2355 W)
+      out: load RL                       -4.936330e-01  (-12.34 W)
+      loss: R4                           -2.302687e-01  (-5.757 W)
+      loss: R6                           -2.347956e-04  (-0.00587 W)
+      loss: RE                           -4.453559e-01  (-11.13 W)
+      loss: coil 2 copper                -9.653586e-02  (-2.413 W)
+      loss: coil 9 copper                -4.370292e-05  (-0.001093 W)
+      loss: transistor (incl. VEBO breakdown) -2.498196e-01  (-6.245 W)
+      loss: electrolytic leakage         -3.192098e-05  (-0.000798 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.039509e-02  (-0.2599 W)
+      loss: core eddy currents           -1.021251e-02  (-0.2553 W)
+      loss: rod mechanical (Q)           -6.866452e-03  (-0.1717 W)
+      stored: end − start                -5.054281e-02  (-1.264 W)
+      residual (in − out − losses − Δstored) +8.565715e-06  (+0.0002141 W)
+      residual / inflow 5.37e-06
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +4.954234e-01  (+37.16 W)
+      in: Earth's field (static 50 µT)   +2.008594e-07  (+1.506e-05 W)
+      in: Earth electric link (collector) +3.638901e-12  (+2.729e-10 W)
+      in: end magnets (static MMF)       +4.032317e-03  (+0.3024 W)
+      out: load RL                       -1.549527e-01  (-11.62 W)
+      loss: R4                           -7.692356e-02  (-5.769 W)
+      loss: R6                           -7.772431e-05  (-0.005829 W)
+      loss: RE                           -1.474517e-01  (-11.06 W)
+      loss: coil 2 copper                -2.479685e-02  (-1.86 W)
+      loss: coil 9 copper                -1.454976e-05  (-0.001091 W)
+      loss: transistor (incl. VEBO breakdown) -8.231414e-02  (-6.174 W)
+      loss: electrolytic leakage         -1.100590e-05  (-0.0008254 W)
+      loss: core hysteresis ∫(H−Hm)dB    -3.450157e-03  (-0.2588 W)
+      loss: core eddy currents           -3.440249e-03  (-0.258 W)
+      loss: rod mechanical (Q)           -2.299894e-03  (-0.1725 W)
+      stored: end − start                -3.719181e-03  (-0.2789 W)
+      residual (in − out − losses − Δstored) +4.273603e-06  (+0.0003205 W)
+      residual / inflow 8.56e-06
+   P_in 37.46 W, P_out 11.62 W, η 0.3102
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          37.1556            0            0      11.6212           +0
+      Earth magnetic only               37.1568    1.506e-05            0      11.6215   +0.0002223
+      Earth magnetic + electric         37.1568    1.506e-05    2.729e-10      11.6215   +0.0002223
+      Earth on, magnets removed         25.5416   -5.901e-06    2.792e-10      8.14217       -3.479   peak |M|/Ms 0.053 (with magnets 0.902); magnets' work in the window +0.3024 W
+      ΔP_out / Earth inflow = 14.76 (ΔP_out from the DC side: +0.001114 W); whole run, Earth magnetic +4.693e-07 J (A·ℓ·H_E·ΔB), electric +1.087e-11 J
+   at dt/2: collector AC 21.26 V (-0.15 %), f 19520 Hz, P_out 11.59 W (-0.30 %), residual 7.8e-07
+   (search and runs took 13m5s)
+
+Evolving Samfenol (SmFe2), variant M (population 32, 20 generations, seed 1)…
+    generation   0: best 9.4140, mean 187702.1127, failed 1, timed out 1
+    generation   1: best 9.3565, mean 108.9649, failed 0, timed out 0
+    generation   2: best 9.3565, mean 23.2631, failed 0, timed out 0
+    generation   3: best 8.7883, mean 48.2788, failed 0, timed out 0
+    generation   4: best 8.7883, mean 93.2845, failed 0, timed out 0
+    generation   5: best 8.7883, mean 56.6839, failed 0, timed out 0
+    generation   6: best 8.6568, mean 197.1271, failed 0, timed out 0
+    generation   7: best 8.5615, mean 66.0113, failed 0, timed out 0
+    generation   8: best 8.2301, mean 34.2884, failed 0, timed out 0
+    generation   9: best 8.1076, mean 14.0706, failed 0, timed out 0
+    generation  10: best 7.6655, mean 152.5027, failed 0, timed out 0
+    generation  11: best 7.5511, mean 830.9901, failed 0, timed out 0
+    generation  12: best 7.5511, mean 56.8601, failed 0, timed out 0
+    generation  13: best 7.4775, mean 10.3796, failed 0, timed out 0
+    generation  14: best 7.4680, mean 52.5848, failed 0, timed out 0
+    generation  15: best 7.4302, mean 12.7770, failed 0, timed out 0
+    generation  16: best 7.3471, mean 239.2509, failed 0, timed out 0
+    generation  17: best 7.2583, mean 234.4628, failed 0, timed out 0
+    generation  18: best 7.2583, mean 85.8776, failed 0, timed out 0
+    generation  19: best 7.2079, mean 99.4001, failed 0, timed out 0
+    generation  19: best 7.2079, mean 99.4001, failed 0, timed out 0
+   best fitness 7.2079 (10 × (oscillation 0.000 + saturation 0.577) + resonance 0.484 + output 0.956; constraints all met)
+   design: VCC 24.82 V, R4 3.9 kΩ, R6 91 kΩ, C5 33 µF, C10 3.9 µF, RL 270 Ω, N2 618 (Ø0.35 mm), N9 21 (Ø1.03 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 75 Ω
+           end magnets: two NdFeB N42 discs Ø5.0 mm × 20.00 mm, aiding, MMF 39410 A (Earth's ℓ·H_E: 1.90 A)
+           Earth electric collector: height 12.1 m, area 0.49 m² → node collector (open circuit 1574 V, short circuit 9.81e-13 A, at most 3.86e-10 W)
+   rod: 47.8 mm × Ø5.0 mm, laminations 1.62 mm, Nd 0.0218, f_rod 25386 Hz (constant H); coils R2 3.17 Ω, R9 0.00957 Ω, build 4.2 / 2.1 mm
+   window (last third of 40 ms): collector AC 11.1 V rms, f 25706 Hz (f/f_rod 1.013), steady true, Ic rms 0.0809 A, peak |M|/Ms 0.759, swing 0.001 Ms, peak |Hm|/a 0.99
+           strain ±4.87 ppm, magnetostriction ±0.646 ppm, mechanical gain 7.54; Vce max 50.4 V, Ic max 0.169 A, P_Q 0.321 W, item 5 min 0.55 V, item 10 min 24.55 V
+           ΔE: k² = 0.318 at the mean field (Hm 248604 A/m) → rod 25386 Hz at constant H, 30736 Hz at constant B
+           ∮H dB per cycle 1.259 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +5.730684e-02  (+1.433 W)
+      in: Earth's field (static 50 µT)   -8.880068e-10  (-2.22e-08 W)
+      in: Earth electric link (collector) +9.493167e-13  (+2.373e-11 W)
+      in: end magnets (static MMF)       -1.841235e-05  (-0.0004603 W)
+      out: load RL                       -1.776537e-02  (-0.4441 W)
+      loss: R4                           -4.366645e-03  (-0.1092 W)
+      loss: R6                           -1.842125e-05  (-0.0004605 W)
+      loss: RE                           -1.974958e-02  (-0.4937 W)
+      loss: coil 2 copper                -5.785300e-04  (-0.01446 W)
+      loss: coil 9 copper                -2.849894e-06  (-7.125e-05 W)
+      loss: transistor (incl. VEBO breakdown) -1.264487e-02  (-0.3161 W)
+      loss: electrolytic leakage         -9.146697e-07  (-2.287e-05 W)
+      loss: core hysteresis ∫(H−Hm)dB    -4.964099e-04  (-0.01241 W)
+      loss: core eddy currents           -1.556932e-04  (-0.003892 W)
+      loss: rod mechanical (Q)           -3.303087e-04  (-0.008258 W)
+      stored: end − start                -1.177732e-03  (-0.02944 W)
+      residual (in − out − losses − Δstored) +1.090659e-06  (+2.727e-05 W)
+      residual / inflow 1.90e-05
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +1.940037e-02  (+1.455 W)
+      in: Earth's field (static 50 µT)   +1.610650e-08  (+1.208e-06 W)
+      in: Earth electric link (collector) +3.163568e-13  (+2.373e-11 W)
+      in: end magnets (static MMF)       +3.339597e-04  (+0.02505 W)
+      out: load RL                       -6.070512e-03  (-0.4553 W)
+      loss: R4                           -1.420573e-03  (-0.1065 W)
+      loss: R6                           -6.574050e-06  (-0.0004931 W)
+      loss: RE                           -7.056117e-03  (-0.5292 W)
+      loss: coil 2 copper                -1.991387e-04  (-0.01494 W)
+      loss: coil 9 copper                -1.020554e-06  (-7.654e-05 W)
+      loss: transistor (incl. VEBO breakdown) -4.285421e-03  (-0.3214 W)
+      loss: electrolytic leakage         -3.174278e-07  (-2.381e-05 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.819903e-04  (-0.01365 W)
+      loss: core eddy currents           -5.709183e-05  (-0.004282 W)
+      loss: rod mechanical (Q)           -1.211936e-04  (-0.00909 W)
+      stored: end − start                -3.338175e-04  (-0.02504 W)
+      residual (in − out − losses − Δstored) +5.785105e-07  (+4.339e-05 W)
+      residual / inflow 2.93e-05
+   P_in 1.48 W, P_out 0.4553 W, η 0.3076
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          1.45467            0            0     0.455118           +0
+      Earth magnetic only               1.45328   -4.921e-07            0     0.454624   -0.0004946
+      Earth magnetic + electric         1.45503    1.208e-06    2.373e-11     0.455288   +0.0001703
+      Earth on, magnets removed         1.02443   -1.703e-06    2.382e-11     0.218398      -0.2367   peak |M|/Ms 0.003 (with magnets 0.759); magnets' work in the window +0.02505 W
+      ΔP_out / Earth inflow = 140.9 (ΔP_out from the DC side: +0.0003567 W); whole run, Earth magnetic -8.88e-10 J (A·ℓ·H_E·ΔB), electric +9.493e-13 J
+   at dt/2: collector AC 11.09 V (+0.03 %), f 25712 Hz, P_out 0.4556 W (+0.06 %), residual 2.7e-06
+   (search and runs took 19m59s)
+
+6. Two-half rod (coil 2 upper, coil 9 lower, flux free to leave at the middle) with bucking NdFeB end magnets;
+   each design also run with the magnets turned to aiding and with them removed
+
+Evolving Terfenol-D, variant S (population 32, 20 generations, seed 1)…
+    generation   0: best 8.5633, mean 55.1076, failed 0, timed out 0
+    generation   1: best 6.6486, mean 23.3279, failed 0, timed out 0
+    generation   2: best 6.2710, mean 20.0199, failed 0, timed out 0
+    generation   3: best 6.2710, mean 19.9487, failed 0, timed out 0
+    generation   4: best 6.2501, mean 10.9637, failed 0, timed out 0
+    generation   5: best 5.4370, mean 11.9624, failed 0, timed out 0
+    generation   6: best 5.4370, mean 9.9439, failed 0, timed out 0
+    generation   7: best 5.4370, mean 8.0899, failed 0, timed out 0
+    generation   8: best 5.3483, mean 10.1420, failed 0, timed out 0
+    generation   9: best 5.3483, mean 7.6217, failed 0, timed out 0
+    generation  10: best 4.9696, mean 8.2998, failed 0, timed out 0
+    generation  11: best 4.2354, mean 5.9601, failed 0, timed out 0
+    generation  12: best 4.2354, mean 5.4163, failed 0, timed out 0
+    generation  13: best 3.4142, mean 22.6573, failed 0, timed out 0
+    generation  14: best 2.9293, mean 4.8198, failed 0, timed out 0
+    generation  15: best 2.5879, mean 5.0565, failed 0, timed out 0
+    generation  16: best 1.9090, mean 4.2356, failed 0, timed out 0
+    generation  17: best 1.7414, mean 4.7024, failed 0, timed out 0
+    generation  18: best 1.6633, mean 3.9240, failed 0, timed out 0
+    generation  19: best 1.6459, mean 2.1851, failed 0, timed out 0
+    generation  19: best 1.6459, mean 2.1851, failed 0, timed out 0
+   best fitness 1.6459 (10 × (oscillation 0.000 + saturation 0.083) + resonance 0.601 + output 0.215; constraints all met)
+   design: VCC 100.00 V, R4 620 Ω, R6 100 kΩ, C5 100 µF, C10 3.3 µF, RL 22 Ω, N2 683 (Ø0.30 mm), N9 34 (Ø1.04 mm), coil 9 aiding, high-current NPN (MJ15003 class, declared)
+           RE 4.7 Ω
+           two-half rod: coil 2 on the upper half, coil 9 on the lower; rest B upper 0.6319 T, lower -0.6317 T
+           end magnets: two NdFeB N42 discs Ø7.7 mm × 6.89 mm, bucking (like poles facing into the rod), MMF 13586 A (Earth's ℓ·H_E: 3.44 A)
+           Earth electric collector: height 8.5 m, area 1.40 m² → node base (open circuit 1110 V, short circuit 2.79e-12 A, at most 7.76e-10 W)
+   rod: 86.4 mm × Ø7.7 mm, laminations 5.32 mm, Nd 0.0171, f_rod 10427 Hz (constant H); coils R2 4.91 Ω, R9 0.0212 Ω, build 1.8 / 2.1 mm
+   window (last third of 40 ms): collector AC 38 V rms, f 1981 Hz (f/f_rod 0.190), steady true, Ic rms 1.79 A, peak |M|/Ms 0.751, swing 0.209 Ms, peak |Hm|/a 0.97
+           strain ±86.5 ppm, magnetostriction ±78.5 ppm, mechanical gain 1.10; Vce max 135.5 V, Ic max 4.38 A, P_Q 21.6 W, item 5 min 0.07 V, item 10 min 44.87 V
+           ΔE: k² = 0.624 at the mean field (Hm 63968 A/m) → rod 10427 Hz at constant H, 17009 Hz at constant B
+           ∮H dB per cycle 493.9 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +4.382489e+00  (+109.6 W)
+      in: Earth's field (static 50 µT)   +9.743849e-06  (+0.0002436 W)
+      in: Earth electric link (collector) +6.071226e-13  (+1.518e-11 W)
+      in: end magnets (static MMF)       +5.802734e-02  (+1.451 W)
+      out: load RL                       -1.457679e+00  (-36.44 W)
+      loss: R4                           -5.791561e-01  (-14.48 W)
+      loss: R6                           -3.172477e-05  (-0.0007931 W)
+      loss: RE                           -6.420835e-01  (-16.05 W)
+      loss: coil 2 copper                -5.210364e-01  (-13.03 W)
+      loss: coil 9 copper                -3.843283e-03  (-0.09608 W)
+      loss: transistor (incl. VEBO breakdown) -8.440754e-01  (-21.1 W)
+      loss: electrolytic leakage         -1.278833e-05  (-0.0003197 W)
+      loss: core hysteresis ∫(H−Hm)dB    -7.236034e-02  (-1.809 W)
+      loss: core eddy currents           -2.402501e-01  (-6.006 W)
+      loss: rod mechanical (Q)           -5.860589e-03  (-0.1465 W)
+      stored: end − start                -7.413578e-02  (-1.853 W)
+      residual (in − out − losses − Δstored) +1.504462e-06  (+3.761e-05 W)
+      residual / inflow 3.39e-07
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +1.467944e+00  (+110.1 W)
+      in: Earth's field (static 50 µT)   +1.032032e-05  (+0.000774 W)
+      in: Earth electric link (collector) +2.062452e-13  (+1.547e-11 W)
+      in: end magnets (static MMF)       +6.547196e-02  (+4.91 W)
+      out: load RL                       -4.876584e-01  (-36.57 W)
+      loss: R4                           -1.926848e-01  (-14.45 W)
+      loss: R6                           -1.082935e-05  (-0.0008122 W)
+      loss: RE                           -2.192144e-01  (-16.44 W)
+      loss: coil 2 copper                -1.754727e-01  (-13.16 W)
+      loss: coil 9 copper                -1.312195e-03  (-0.09841 W)
+      loss: transistor (incl. VEBO breakdown) -2.878325e-01  (-21.59 W)
+      loss: electrolytic leakage         -4.257452e-06  (-0.0003193 W)
+      loss: core hysteresis ∫(H−Hm)dB    -2.422621e-02  (-1.817 W)
+      loss: core eddy currents           -8.077270e-02  (-6.058 W)
+      loss: rod mechanical (Q)           -1.967130e-03  (-0.1475 W)
+      stored: end − start                -6.226838e-02  (-4.67 W)
+      residual (in − out − losses − Δstored) +2.134530e-06  (+0.0001601 W)
+      residual / inflow 1.39e-06
+   P_in 115 W, P_out 36.57 W, η 0.3180
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          109.755            0            0        36.47           +0
+      Earth magnetic only               110.096     0.000774            0      36.5744      +0.1043
+      Earth magnetic + electric         110.096     0.000774    1.547e-11      36.5744      +0.1043
+      magnets turned to aiding          200.967    0.0001105    2.574e-11      74.4812       +38.01   peak |M|/Ms 0.765, swing 0.079 Ms (bucking 0.751, 0.209)
+      Earth on, magnets removed         375.114    5.811e-17    5.057e-11  1.61975e-10       -36.47   peak |M|/Ms 0.482 (with magnets 0.751); magnets' work in the window +4.91 W
+      ΔP_out / Earth inflow = 134.8 (ΔP_out from the DC side: +0.3408 W); whole run, Earth magnetic +9.744e-06 J (A·ℓ·H_E·ΔB), electric +6.071e-13 J
+   at dt/2: collector AC 37.96 V (-0.00 %), f 1981 Hz, P_out 36.58 W (+0.03 %), residual 8.3e-08
+   (search and runs took 8m51s)
+
+Evolving Samfenol (SmFe2), variant S (population 32, 20 generations, seed 1)…
+    generation   0: best 9.4029, mean 39.9844, failed 0, timed out 0
+    generation   1: best 8.7580, mean 25.4521, failed 0, timed out 0
+    generation   2: best 7.6891, mean 16.6003, failed 0, timed out 0
+    generation   3: best 7.6891, mean 19.3835, failed 0, timed out 0
+    generation   4: best 7.6891, mean 18.2126, failed 0, timed out 0
+    generation   5: best 7.6891, mean 18.5587, failed 0, timed out 0
+    generation   6: best 7.5690, mean 15.0389, failed 0, timed out 0
+    generation   7: best 7.3178, mean 11.5865, failed 0, timed out 0
+    generation   8: best 6.9206, mean 10.1273, failed 0, timed out 0
+    generation   9: best 6.3387, mean 9.4673, failed 0, timed out 0
+    generation  10: best 6.3098, mean 11.9264, failed 0, timed out 0
+    generation  11: best 6.1357, mean 10.3471, failed 0, timed out 0
+    generation  12: best 6.1357, mean 9.9538, failed 0, timed out 0
+    generation  13: best 5.9697, mean 106.8498, failed 0, timed out 0
+    generation  14: best 5.9010, mean 11.9495, failed 0, timed out 0
+    generation  15: best 5.9010, mean 11.9238, failed 0, timed out 0
+    generation  16: best 5.9010, mean 12.0156, failed 0, timed out 0
+    generation  17: best 5.9010, mean 11.4911, failed 0, timed out 0
+    generation  18: best 5.9010, mean 9.7091, failed 0, timed out 0
+    generation  19: best 5.9010, mean 95.2797, failed 0, timed out 0
+    generation  19: best 5.9010, mean 95.2797, failed 0, timed out 0
+   best fitness 5.9010 (10 × (oscillation 0.000 + saturation 0.489) + resonance 0.786 + output 0.221; constraints all met)
+   design: VCC 100.00 V, R4 390 Ω, R6 100 kΩ, C5 15 µF, C10 4.7 µF, RL 15 Ω, N2 961 (Ø0.22 mm), N9 17 (Ø0.94 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           RE 3.9 Ω
+           two-half rod: coil 2 on the upper half, coil 9 on the lower; rest B upper 0.4094 T, lower -0.4092 T
+           end magnets: two NdFeB N42 discs Ø7.5 mm × 6.96 mm, bucking (like poles facing into the rod), MMF 13721 A (Earth's ℓ·H_E: 3.20 A)
+           Earth electric collector: height 14.1 m, area 1.01 m² → node collector (open circuit 1838 V, short circuit 2.01e-12 A, at most 9.25e-10 W)
+   rod: 80.3 mm × Ø7.5 mm, laminations 4.26 mm, Nd 0.0182, f_rod 15095 Hz (constant H); coils R2 12.7 Ω, R9 0.0111 Ω, build 1.5 / 0.9 mm
+   window (last third of 40 ms): collector AC 24.2 V rms, f 4328 Hz (f/f_rod 0.287), steady true, Ic rms 4.06 A, peak |M|/Ms 0.593, swing 0.072 Ms, peak |Hm|/a 0.68
+           strain ±33.4 ppm, magnetostriction ±31.2 ppm, mechanical gain 1.07; Vce max 103.0 V, Ic max 5.94 A, P_Q 90.5 W, item 5 min 0.54 V, item 10 min 41.18 V
+           ΔE: k² = 0.347 at the mean field (Hm 159061 A/m) → rod 15095 Hz at constant H, 18679 Hz at constant B
+           ∮H dB per cycle 4.005 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +1.585035e+01  (+396.3 W)
+      in: Earth's field (static 50 µT)   +1.190699e-05  (+0.0002977 W)
+      in: Earth electric link (collector) +4.061161e-12  (+1.015e-10 W)
+      in: end magnets (static MMF)       +6.063196e-02  (+1.516 W)
+      out: load RL                       -1.369842e+00  (-34.25 W)
+      loss: R4                           -7.245683e-01  (-18.11 W)
+      loss: R6                           -1.202486e-04  (-0.003006 W)
+      loss: RE                           -2.844910e+00  (-71.12 W)
+      loss: coil 2 copper                -7.265871e+00  (-181.6 W)
+      loss: coil 9 copper                -8.388694e-03  (-0.2097 W)
+      loss: transistor (incl. VEBO breakdown) -3.579182e+00  (-89.48 W)
+      loss: electrolytic leakage         -5.274794e-06  (-0.0001319 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.319171e-02  (-0.3298 W)
+      loss: core eddy currents           -1.592426e-02  (-0.3981 W)
+      loss: rod mechanical (Q)           -3.181163e-03  (-0.07953 W)
+      stored: end − start                -8.580574e-02  (-2.145 W)
+      residual (in − out − losses − Δstored) +6.657874e-06  (+0.0001664 W)
+      residual / inflow 4.18e-07
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +5.247396e+00  (+393.6 W)
+      in: Earth's field (static 50 µT)   -1.009574e-06  (-7.572e-05 W)
+      in: Earth electric link (collector) +1.371281e-12  (+1.028e-10 W)
+      in: end magnets (static MMF)       -5.283170e-03  (-0.3962 W)
+      out: load RL                       -4.693285e-01  (-35.2 W)
+      loss: R4                           -2.420622e-01  (-18.15 W)
+      loss: R6                           -3.978645e-05  (-0.002984 W)
+      loss: RE                           -9.412249e-01  (-70.59 W)
+      loss: coil 2 copper                -2.379514e+00  (-178.5 W)
+      loss: coil 9 copper                -2.778968e-03  (-0.2084 W)
+      loss: transistor (incl. VEBO breakdown) -1.206102e+00  (-90.46 W)
+      loss: electrolytic leakage         -1.796675e-06  (-0.0001348 W)
+      loss: core hysteresis ∫(H−Hm)dB    -4.258026e-03  (-0.3194 W)
+      loss: core eddy currents           -5.081818e-03  (-0.3811 W)
+      loss: rod mechanical (Q)           -1.077171e-03  (-0.08079 W)
+      stored: end − start                +9.359375e-03  (+0.702 W)
+      residual (in − out − losses − Δstored) +2.467996e-06  (+0.0001851 W)
+      residual / inflow 4.71e-07
+   P_in 393.2 W, P_out 35.2 W, η 0.0895
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          393.657            0            0      35.1631           +0
+      Earth magnetic only               393.555   -7.572e-05            0      35.1996     +0.03655
+      Earth magnetic + electric         393.555   -7.572e-05    1.028e-10      35.1996     +0.03655
+      magnets turned to aiding          473.409   -3.614e-05    8.364e-11       16.448       -18.72   peak |M|/Ms 0.622, swing 0.005 Ms (bucking 0.593, 0.072)
+      Earth on, magnets removed         518.887   -1.105e-16    7.269e-11  4.50235e-11       -35.16   peak |M|/Ms 0.410 (with magnets 0.593); magnets' work in the window -0.3962 W
+      ΔP_out / Earth inflow = -482.8 (ΔP_out from the DC side: -0.1023 W); whole run, Earth magnetic +1.191e-05 J (A·ℓ·H_E·ΔB), electric +4.061e-12 J
+   at dt/2: collector AC 24.24 V (+0.02 %), f 4391 Hz, P_out 35.23 W (+0.09 %), residual 3.3e-08
+   (search and runs took 7m38s)
+
+7. Variant C — blocking oscillator ("Joule thief": base winding L1 + R1, collector winding L2, emitter grounded,
+   flyback rectified into item 10 and RL) on the same rod; end magnets optional, also run removed
+
+Evolving Terfenol-D, variant C (population 32, 20 generations, seed 1)…
+    generation   0: best 6.2025, mean 1576.8742, failed 0, timed out 0
+    generation   1: best 6.2025, mean 108.7208, failed 0, timed out 0
+    generation   2: best 6.2025, mean 134.0104, failed 0, timed out 0
+    generation   3: best 6.2025, mean 52.8732, failed 0, timed out 0
+    generation   4: best 6.2025, mean 15.6665, failed 0, timed out 0
+    generation   5: best 6.1207, mean 58.5891, failed 0, timed out 0
+    generation   6: best 2.9356, mean 16.5307, failed 0, timed out 0
+    generation   7: best 2.9356, mean 12.8920, failed 0, timed out 0
+    generation   8: best 2.9356, mean 9.4530, failed 0, timed out 0
+    generation   9: best 2.9356, mean 11.9864, failed 0, timed out 0
+    generation  10: best 2.7663, mean 10.4289, failed 0, timed out 0
+    generation  11: best 2.6343, mean 8.3576, failed 0, timed out 0
+    generation  12: best 2.6343, mean 7.8864, failed 0, timed out 0
+    generation  13: best 2.4762, mean 27.8997, failed 0, timed out 0
+    generation  14: best 2.4762, mean 9.3284, failed 0, timed out 0
+    generation  15: best 2.4707, mean 8.7902, failed 0, timed out 0
+    generation  16: best 2.4064, mean 14.7671, failed 0, timed out 0
+    generation  17: best 2.2248, mean 29.2055, failed 0, timed out 0
+    generation  18: best 2.1907, mean 24.1610, failed 0, timed out 0
+    generation  19: best 2.0294, mean 8.0455, failed 0, timed out 0
+    generation  19: best 2.0294, mean 8.0455, failed 0, timed out 0
+   best fitness 2.0294 (10 × (oscillation 0.000 + saturation 0.132) + resonance 0.399 + output 0.311; constraints all met)
+   design: VCC 22.32 V, R4 100 Ω, R6 47 Ω, C5 15 µF, C10 56 µF, RL 390 Ω, N2 513 (Ø0.44 mm), N9 1368 (Ø0.23 mm), coil 9 opposing, high-current NPN (MJ15003 class, declared)
+           blocking oscillator: R4 is R1 (L1 → base), coil 9 is L1 (base winding), coil 2 is L2 (collector), output Schottky → item 10 + RL; R6, C5 unused
+           end magnets: two NdFeB N42 discs Ø5.0 mm × 1.20 mm, aiding, MMF 2374 A (Earth's ℓ·H_E: 1.70 A)
+           Earth electric collector: height 1.0 m, area 2.14 m² → node base (open circuit 130 V, short circuit 4.28e-12 A, at most 1.39e-10 W)
+   rod: 42.8 mm × Ø5.0 mm, laminations 1.12 mm, Nd 0.0256, f_rod 21018 Hz (constant H); coils R2 2.02 Ω, R9 16.6 Ω, build 6.2 / 4.4 mm
+   window (last third of 40 ms): collector AC 32.8 V rms, f 6861 Hz (f/f_rod 0.326), steady true, Ic rms 3.5 A, peak |M|/Ms 0.663, swing 0.311 Ms, peak |Hm|/a 0.80
+           strain ±238 ppm, magnetostriction ±236 ppm, mechanical gain 1.01; Vce max 96.4 V, Ic max 5.97 A, P_Q 15.8 W, item 5 min 0.00 V, item 10 min 89.20 V
+           ΔE: k² = 0.524 at the mean field (Hm 49581 A/m) → rod 21018 Hz at constant H, 30477 Hz at constant B
+           ∮H dB per cycle 254.3 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +3.099080e+00  (+77.48 W)
+      in: Earth's field (static 50 µT)   +5.512563e-06  (+0.0001378 W)
+      in: Earth electric link (collector) -8.820773e-14  (-2.205e-12 W)
+      in: end magnets (static MMF)       +7.676428e-03  (+0.1919 W)
+      out: load RL                       -6.632978e-01  (-16.58 W)
+      loss: R4                           -2.346863e-01  (-5.867 W)
+      loss: R6                           -0.000000e+00  (-0 W)
+      loss: coil 2 copper                -1.142947e+00  (-28.57 W)
+      loss: coil 9 copper                -3.889974e-02  (-0.9725 W)
+      loss: transistor (incl. VEBO breakdown) -7.142082e-01  (-17.86 W)
+      loss: output Schottky (variant C)  -6.456850e-03  (-0.1614 W)
+      loss: electrolytic leakage         -1.448642e-04  (-0.003622 W)
+      loss: core hysteresis ∫(H−Hm)dB    -3.578284e-02  (-0.8946 W)
+      loss: core eddy currents           -3.811699e-03  (-0.09529 W)
+      loss: rod mechanical (Q)           -9.273771e-04  (-0.02318 W)
+      stored: end − start                -2.656058e-01  (-6.64 W)
+      residual (in − out − losses − Δstored) -6.324117e-06  (-0.0001581 W)
+      residual / inflow -2.04e-06
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +9.896515e-01  (+74.22 W)
+      in: Earth's field (static 50 µT)   +4.965273e-06  (+0.0003724 W)
+      in: Earth electric link (collector) -3.409726e-14  (-2.557e-12 W)
+      in: end magnets (static MMF)       +6.914308e-03  (+0.5186 W)
+      out: load RL                       -2.947713e-01  (-22.11 W)
+      loss: R4                           -8.235200e-02  (-6.176 W)
+      loss: R6                           -0.000000e+00  (-0 W)
+      loss: coil 2 copper                -3.549551e-01  (-26.62 W)
+      loss: coil 9 copper                -1.365002e-02  (-1.024 W)
+      loss: transistor (incl. VEBO breakdown) -2.111936e-01  (-15.84 W)
+      loss: output Schottky (variant C)  -1.596612e-03  (-0.1197 W)
+      loss: electrolytic leakage         -6.437806e-05  (-0.004828 W)
+      loss: core hysteresis ∫(H−Hm)dB    -1.257662e-02  (-0.9432 W)
+      loss: core eddy currents           -1.476772e-03  (-0.1108 W)
+      loss: rod mechanical (Q)           -3.614055e-04  (-0.02711 W)
+      stored: end − start                -2.357633e-02  (-1.768 W)
+      residual (in − out − losses − Δstored) -3.397732e-06  (-0.0002548 W)
+      residual / inflow -3.41e-06
+   P_in 74.74 W, P_out 22.11 W, η 0.2958
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          74.2122            0            0      22.1097           +0
+      Earth magnetic only               74.2239    0.0003724            0      22.1079     -0.00182
+      Earth magnetic + electric         74.2239    0.0003724   -2.557e-12      22.1079     -0.00182
+      Earth on, magnets removed         78.6318   -0.0003687   -3.706e-12      23.6446       +1.535   peak |M|/Ms 0.535 (with magnets 0.663); magnets' work in the window +0.5186 W
+      ΔP_out / Earth inflow = -4.886 (ΔP_out from the DC side: +0.01167 W); whole run, Earth magnetic +5.513e-06 J (A·ℓ·H_E·ΔB), electric -8.821e-14 J
+   at dt/2: collector AC 32.84 V (+0.02 %), f 6862 Hz, P_out 22.11 W (+0.00 %), residual 8.5e-08
+   (search and runs took 4m50s)
+
+Evolving Samfenol (SmFe2), variant C (population 32, 20 generations, seed 1)…
+    generation   0: best 8.8023, mean 1577.2841, failed 0, timed out 0
+    generation   1: best 8.8023, mean 156.2176, failed 0, timed out 0
+    generation   2: best 8.8023, mean 56.0321, failed 0, timed out 0
+    generation   3: best 8.5975, mean 270.0325, failed 0, timed out 0
+    generation   4: best 8.5975, mean 196.6697, failed 0, timed out 0
+    generation   5: best 8.5646, mean 4396.0047, failed 0, timed out 0
+    generation   6: best 8.4691, mean 52.7882, failed 0, timed out 0
+    generation   7: best 8.0381, mean 142.0846, failed 0, timed out 0
+    generation   8: best 7.9377, mean 13.1604, failed 0, timed out 0
+    generation   9: best 7.9377, mean 11.9016, failed 0, timed out 0
+    generation  10: best 7.9114, mean 14.9649, failed 0, timed out 0
+    generation  11: best 7.8899, mean 12.0184, failed 0, timed out 0
+    generation  12: best 7.8899, mean 12.9094, failed 0, timed out 0
+    generation  13: best 7.7189, mean 51.3220, failed 0, timed out 0
+    generation  14: best 7.7156, mean 73.7572, failed 0, timed out 0
+    generation  15: best 7.6899, mean 31.2337, failed 0, timed out 0
+    generation  16: best 7.6269, mean 190.8436, failed 0, timed out 0
+    generation  17: best 7.5794, mean 10.8741, failed 0, timed out 0
+    generation  18: best 7.5794, mean 11.6626, failed 0, timed out 0
+    generation  19: best 7.5649, mean 10.4658, failed 0, timed out 0
+    generation  19: best 7.5649, mean 10.4658, failed 0, timed out 0
+   best fitness 7.5649 (10 × (oscillation 0.000 + saturation 0.610) + resonance 0.490 + output 0.977; constraints all met)
+   design: VCC 4.23 V, R4 430 Ω, R6 1 kΩ, C5 10 µF, C10 12 µF, RL 160 Ω, N2 195 (Ø0.47 mm), N9 97 (Ø0.29 mm), coil 9 opposing, power NPN (TIP41C class, declared)
+           blocking oscillator: R4 is R1 (L1 → base), coil 9 is L1 (base winding), coil 2 is L2 (collector), output Schottky → item 10 + RL; R6, C5 unused
+           end magnets: two NdFeB N42 discs Ø10.0 mm × 13.91 mm, aiding, MMF 27410 A (Earth's ℓ·H_E: 1.59 A)
+           Earth electric collector: height 10.0 m, area 0.68 m² → node output (open circuit 1302 V, short circuit 1.36e-12 A, at most 4.43e-10 W)
+   rod: 40.0 mm × Ø10.0 mm, laminations 0.39 mm, Nd 0.0750, f_rod 30286 Hz (constant H); coils R2 0.78 Ω, R9 0.829 Ω, build 2.8 / 0.6 mm
+   window (last third of 40 ms): collector AC 3.05 V rms, f 31359 Hz (f/f_rod 1.035), steady true, Ic rms 0.479 A, peak |M|/Ms 0.701, swing 0.000 Ms, peak |Hm|/a 0.87
+           strain ±3.18 ppm, magnetostriction ±0.433 ppm, mechanical gain 7.36; Vce max 6.5 V, Ic max 0.608 A, P_Q 1.68 W, item 5 min 0.00 V, item 10 min 6.06 V
+           ΔE: k² = 0.355 at the mean field (Hm 217037 A/m) → rod 30286 Hz at constant H, 37709 Hz at constant B
+           ∮H dB per cycle 0.2233 J/m³ (> 0: the core absorbs)
+   ledger, whole run [J] (mean power over 40.0 ms):
+      in: DC input (item 1)              +8.859315e-02  (+2.215 W)
+      in: Earth's field (static 50 µT)   +2.722737e-07  (+6.807e-06 W)
+      in: Earth electric link (collector) +3.274056e-13  (+8.185e-12 W)
+      in: end magnets (static MMF)       +4.684357e-03  (+0.1171 W)
+      out: load RL                       -9.136556e-03  (-0.2284 W)
+      loss: R4                           -1.226798e-03  (-0.03067 W)
+      loss: R6                           -0.000000e+00  (-0 W)
+      loss: coil 2 copper                -8.384733e-03  (-0.2096 W)
+      loss: coil 9 copper                -2.364523e-06  (-5.911e-05 W)
+      loss: transistor (incl. VEBO breakdown) -6.735350e-02  (-1.684 W)
+      loss: output Schottky (variant C)  -6.367355e-04  (-0.01592 W)
+      loss: electrolytic leakage         -1.754219e-07  (-4.386e-06 W)
+      loss: core hysteresis ∫(H−Hm)dB    -9.522395e-04  (-0.02381 W)
+      loss: core eddy currents           -2.093874e-05  (-0.0005235 W)
+      loss: rod mechanical (Q)           -6.291319e-04  (-0.01573 W)
+      stored: end − start                -4.933764e-03  (-0.1233 W)
+      residual (in − out − losses − Δstored) +8.371526e-07  (+2.093e-05 W)
+      residual / inflow 8.97e-06
+   ledger, window 26.7–40.0 ms [J] (mean power over 13.3 ms):
+      in: DC input (item 1)              +2.942173e-02  (+2.207 W)
+      in: Earth's field (static 50 µT)   -4.460963e-08  (-3.346e-06 W)
+      in: Earth electric link (collector) +1.100742e-13  (+8.256e-12 W)
+      in: end magnets (static MMF)       -7.674902e-04  (-0.05756 W)
+      out: load RL                       -3.090230e-03  (-0.2318 W)
+      loss: R4                           -4.092300e-04  (-0.03069 W)
+      loss: R6                           -0.000000e+00  (-0 W)
+      loss: coil 2 copper                -2.763351e-03  (-0.2073 W)
+      loss: coil 9 copper                -7.887473e-07  (-5.916e-05 W)
+      loss: transistor (incl. VEBO breakdown) -2.241383e-02  (-1.681 W)
+      loss: output Schottky (variant C)  -2.030860e-04  (-0.01523 W)
+      loss: electrolytic leakage         -5.933242e-08  (-4.45e-06 W)
+      loss: core hysteresis ∫(H−Hm)dB    -3.223747e-04  (-0.02418 W)
+      loss: core eddy currents           -7.157696e-06  (-0.0005368 W)
+      loss: rod mechanical (Q)           -2.152277e-04  (-0.01614 W)
+      stored: end − start                +7.712470e-04  (+0.05784 W)
+      residual (in − out − losses − Δstored) +1.057427e-07  (+7.931e-06 W)
+      residual / inflow 3.69e-06
+   P_in 2.149 W, P_out 0.2318 W, η 0.1078
+   output by Earth input (window means):
+      run                           P_DC in [W]  Earth B [W]  Earth E [W]    P_out [W]   ΔP_out [W]
+      no Earth                          2.20662            0            0     0.231783           +0
+      Earth magnetic only               2.20663   -3.346e-06            0     0.231767   -1.581e-05
+      Earth magnetic + electric         2.20663   -3.346e-06    8.256e-12     0.231767   -1.581e-05
+      Earth on, magnets removed         2.13458   -1.604e-06    9.749e-12     0.323763     +0.09198   peak |M|/Ms 0.008 (with magnets 0.701); magnets' work in the window -0.05756 W
+      ΔP_out / Earth inflow = 4.725 (ΔP_out from the DC side: +9.063e-06 W); whole run, Earth magnetic +2.723e-07 J (A·ℓ·H_E·ΔB), electric +3.274e-13 J
+   at dt/2: collector AC 3.058 V (+0.10 %), f 31355 Hz, P_out 0.2321 W (+0.16 %), residual 2.2e-06
+   (search and runs took 8m45s)
+
+8. Comparison (B: Smith + RE; M: + end magnets; S: two-half rod, bucking magnets; C: blocking oscillator; ΔP_out⊕ = P_out with the Earth − P_out without it):
+   material             f [Hz]    f_rod  |M|/Ms   ε ppm    gain  P_in [W]    P_out        η  Earth J    resid  EarthE W   ΔP_out⊕
+   Terfenol-D B          23825    14768   0.457   150.5    2.04       313     67.7    0.217  2.2e-05  4.5e-04  1.23e-10 +2.57e-01
+   Samfenol (SmFe2) B     4794    22698   0.171    31.9    1.40       394      7.2    0.018  1.0e-06 -4.1e-07  1.66e-10 -1.76e-04
+   nickel B               4278    15802   0.492     3.5    1.48      10.7    0.816    0.077  3.2e-05  9.5e-05  9.68e-11 +3.13e-02
+   cobalt ferrite B      43455    43635   0.392    26.2   96.73       352     70.4    0.200  1.3e-05  1.0e-06  1.35e-10 +2.38e-02
+   Terfenol-D M          19510    18545   0.902    26.2    5.56      37.5     11.6    0.310  4.7e-07  5.4e-06  2.73e-10 +2.22e-04
+   Samfenol (SmFe2) M    25706    25386   0.759     4.9    7.54      1.48    0.455    0.308 -8.9e-10  1.9e-05  2.37e-11 +1.70e-04
+   Terfenol-D S           1981    10427   0.751    86.5    1.10       115     36.6    0.318  9.7e-06  3.4e-07  1.55e-11 +1.04e-01
+   Samfenol (SmFe2) S     4328    15095   0.593    33.4    1.07       393     35.2    0.090  1.2e-05  4.2e-07  1.03e-10 +3.66e-02
+   Terfenol-D C           6861    21018   0.663   238.3    1.01      74.7     22.1    0.296  5.5e-06 -2.0e-06 -2.56e-12 -1.82e-03
+   Samfenol (SmFe2) C    31359    30286   0.701     3.2    7.36      2.15    0.232    0.108  2.7e-07  9.4e-06  8.26e-12 -1.58e-05
+
+9. Rods swapped (each evolved variant-B design with the other material, all else unchanged):
+   design of          rod                  f [Hz]    f_rod  Vc rms  |M|/Ms   ε ppm  P_in [W]    P_out        η  fitness
+   Terfenol-D         Terfenol-D            23825    14768   36.73   0.457     151       313     67.7    0.217    4.773
+   Terfenol-D         Samfenol (SmFe2)          0    19889   20.15   0.208    0.15       410     20.4    0.050   10.070
+   Samfenol (SmFe2)   Terfenol-D             8982    16854   51.90   0.387     302       451     35.9    0.080   62.900
+   Samfenol (SmFe2)   Samfenol (SmFe2)       4794    22698   23.25   0.171    31.9       394      7.2    0.018    6.485
+
+Run time 1h55m16s.
