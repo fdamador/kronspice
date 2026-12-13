@@ -18,7 +18,7 @@ Machine: A Kron-Network Approach" (Claude Docs, link in CLAUDE.md).
 
 ```
 go run ./examples/earth_machine                 # everything (several minutes)
-go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit, 3 cavity, 4 layer-1 studies, 5 the links, 6 stacked, 7 nonlinear ionosphere
+go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit, 3 cavity, 4 layer-1 studies, 5 the links, 6 stacked, 7 nonlinear ionosphere, 8 dynamo networks
 go run ./examples/earth_machine -data viz/data  # figure data (CSV), then: python viz/plot_layers.py
 go test ./examples/earth_machine
 ```
@@ -31,9 +31,11 @@ go test ./examples/earth_machine
 | `cavity.go`, `cavity2.go` | layer 3 and the frequency-dependent (two-height) ionosphere |
 | `coupled.go` | the links: one network for layers 2 and 3, dynamo → conductivity, one ledger |
 | `stacked.go` | the stacked design: couplings from the geometry, coil-inductor circuit, gap and torque studies |
+| `network.go` | layer 8: N-disk dynamo networks (ring, all-to-all) in kronspice with RK4 twins, symmetrical components of the steady state, reversal statistics, unequal and slowly varying drives; output in `run_output_network.txt` |
 | `ionosphere_nl.go` | layer 7: a nonlinear (electron-heated) ionosphere in the cavity, two transmitters, mixing products; figure `viz/ionosphere_nl.png` |
 | `figdata.go`, `viz/plot_layers.py` | figure data and figures 4–8 (300 dpi) |
 | `viz/plot_fluid.py`, `viz/plot_stacked.py` | Fig. 9 (the machine as two eddies) and Fig. 10 (the stacked design) |
+| `netfig.go`, `viz/plot_network.py` | Fig. 11 (dynamo networks): `go run ./examples/earth_machine -netdata examples/earth_machine/viz/data` (about 20 s), then the script |
 
 ![Equivalent circuit](viz/fig0_rikitake_circuit.png)
 
@@ -73,7 +75,8 @@ With all constants 1 this is Rikitake's dimensionless system with μ = 1, A = 1.
 
 Dimensionless; no claim about reversal times in years. Rikitake does not give
 superchrons or the field weakening seen before real reversals (Layer 1
-studies, below). The engine's ledger used to book a start-up mismatch of
+studies, below); larger networks give superchrons only under a slow declared
+drive, and still no weakening (Layer 8, below). The engine's ledger used to book a start-up mismatch of
 −3.75×10⁴ J from the UIC point (inconsistent winding ICs routed through the
 reference resistors at t = 0); `analysis/tran.go` now leaves the imposed point
 out of the integral (`TestUICImposedPointNotIntegrated`), and the engine's
@@ -327,3 +330,107 @@ The ledger closes to 3e-5 in both runs.
 height. Natural Schumann fields are far smaller, and real ELF transmitters
 stay in the linear regime. At ELF the cavity is linear in practice; heating
 the ionosphere takes HF power (HAARP, EISCAT).
+
+## Layer 8 — dynamo networks (`network.go`)
+
+Rikitake's two disks generalized to N disk dynamos, toward the two features
+of the polarity record the two-disk machine misses: superchrons (the
+Cretaceous Normal Superchron lasted ~40 Myr against a mean chron of a few
+hundred kyr) and a weakening of the field before reversals (Valet,
+Meynadier & Guyodo, *Nature* 435, 802, 2005). Glatzmaier & Roberts'
+self-consistent dynamo (*Nature* 377, 203, 1995) is the benchmark for a
+dynamo of many degrees of freedom: a reversal is a short transition between
+long chrons, the dipole dropping through it.
+
+```
+go run ./examples/earth_machine -layer 8        # ≈ 2 minutes; output in run_output_network.txt
+```
+
+**The networks.** Disk k turns in the field of other loops' coils:
+
+- **ring:** disk k in coil k−1;
+- **all-to-all:** disk k in every other coil, each at M/(N−1).
+
+The machine equations are L İk = −Rk·Ik + M·ωk·Bk and C ω̇k = Gk − M·Ik·Bk,
+with Bk the field disk k sees. The dipole is the mean loop current D. At
+N = 2 both topologies are Rikitake's machine: RK4 is bit-identical to
+`main.go`'s. In kronspice each disk is a machine element (as in
+`stacked.go`): its radial path and the coils it turns in are 1 nH windings
+with G[0][j] = −M·Fkj, and each coil's L is an inductor in its own loop.
+
+**Twins.** The kronspice networks follow RK4 to 3–8×10⁻³ over t ≤ 10 (the
+trapezoidal error at dt = 0.01; chaos separates them later), with ledger
+mismatches of 2×10⁻⁶ to 2×10⁻⁵ J (N = 2–5).
+
+**Why some networks lock.** Both topologies are circulant, so Fortescue's
+symmetrical components (Kron's tool for polyphase machines) split the
+linearized network about its symmetric steady state (Ik = 1, ωk = 1) into N
+blocks of 2×2. Mode 0, all disks alike, is one self-excited (Bullard) disk:
+a centre at ±1.414i. The other modes make the disks differ, and decide
+everything:
+
+| | largest growth of the modes m ≠ 0 | long runs (t = 20 000) |
+|---|---|---|
+| all-to-all, N = 3–8 | −0.50 to −0.67 (decay) | the disks synchronize onto one Bullard disk; polarity locked |
+| ring, N = 3–8 | +0.085 to +0.155 (grow) | reversals, except N = 3 (a non-reversing attractor, D rms 1.12) |
+
+The modes are checked as eigenpairs of the finite-difference Jacobian
+(`TestNetModesAreEigenpairs`). The same mechanism locks the stacked design
+and the aiding feedback coil (task 4c): anything that pulls the disks
+together locks the field.
+
+**Statistics** (RK4, h = 0.005, t = 20 000; D's sign with a 5 % floor):
+
+| network | reversals | mean chron | CV | longest / mean | transition / mean | last swing / median | mean \|D\| before / overall |
+|---|---|---|---|---|---|---|---|
+| N = 2 (Rikitake) | 1396 | 14.2 | 1.00 | 5.6 | 0.22 | 1.20 | 0.94 |
+| ring N = 4 | 2198 | 9.1 | 0.75 | 6.0 | 0.22 | 1.19 | 0.95 |
+| ring N = 5 | 1892 | 10.5 | 0.95 | 10.7 | 0.26 | 1.01 | 1.00 |
+| ring N = 8 | 2996 | 6.6 | 1.03 | 11.6 | 0.25 | 0.99 | 0.98 |
+| ring N = 4, Gk = 1 + 0.5 cos(2πk/4) | 507 | 38.7 | 1.27 | 8.8 | 0.043 | 1.40 | 0.88 |
+
+The chron lengths are never exponential: the bootstrap p is 0.003, the
+smallest the test can give. The one exception, ring N = 6 with δ 0.3, is a
+transient that locks by t ≈ 1,200 (85 chrons of mean 13), and the run flags it. "Transition" is the time
+|D| stays below half its RMS. The unequal drive brings transitions down to
+4 % of a chron, the short-transition, long-chron shape of Glatzmaier &
+Roberts and of the record (transitions of a few kyr, Clement, *Nature* 428,
+637, 2004, against chrons of a few hundred kyr). Neither the last swing
+(≥ 1) nor the mean field over the 10 time units before a reversal (0.88–1.00)
+shows the record's weakening. Within a chron the field is weaker the longer
+the chron (rank correlation of mid-chron |D| with length −0.4 to −0.8).
+
+**Superchrons from a slow drive.** Glatzmaier, Coe, Hongre & Roberts
+(*Nature* 401, 885, 1999) tie the reversal rate to the core–mantle boundary,
+which changes over tens of Myr. Its stand-in here is a declared, not
+measured, slow modulation of every drive, Gk·(1 + a·sin(2πt/P)), with P far
+longer than a chron (t = 180 000):
+
+| network | a | P | longest / mean | reversals at high / low drive | longest chron at | its mid-chron \|D\| / mean |
+|---|---|---|---|---|---|---|
+| N = 2 (Rikitake) | 0.5 | 30 000 | 23 | 8594 / 5790 | drive minimum | 0.91 |
+| ring N = 5 | 0.5 | 30 000 | 43 | 10612 / 7058 | drive minimum | 0.53 |
+| ring N = 4, δ 0.5 | 0.2 | 10 000 | 9 | 2937 / 2110 | — | 1.01 |
+| ring N = 4, δ 0.5 | 0.5 | 10 000 | 65 | 4633 / 1149 | drive minimum | 0.74 |
+| ring N = 4, δ 0.5 | 0.5 | 30 000 | 175 | 4865 / 1155 | drive minimum | 0.74 |
+| ring N = 4, δ 0.5 | 0.7 | 30 000 | 337 | 5836 / 783 | drive minimum | 0.60 |
+
+The heterogeneous ring under a deep, slow modulation gives chrons of
+100–340 times the mean, the record's superchron ratio. It holds one
+polarity through every drive minimum: each 180 000-unit run has six
+superchrons, one per minimum and centred on it (163–175 mean chrons at
+a = 0.5, 318–337 at a = 0.7), four of one polarity and two of the other,
+and each lasts about the low-drive half-cycle (Fig. 11c, e). So the
+superchron is set by the declared forcing and its period, not made by the
+network. Its field is weaker than average (0.60–0.74 of the mean |D|), where
+Tarduno, Cottrell & Smirnov (*Science* 291, 1779, 2001) report a strong
+field in the Cretaceous superchron.
+
+![Dynamo networks](viz/fig11_networks.png)
+
+**Standard prediction beside it.** These are low-order models. A real
+dynamo has the dipole as one mode of a turbulent field, and Glatzmaier &
+Roberts' reversal comes out of the full MHD equations. The disk networks
+reproduce the short transition between long chrons and, under a slow
+boundary drive, the superchron. They miss the weakening before reversals
+and the strong superchron field.
