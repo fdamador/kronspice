@@ -169,6 +169,22 @@ func (s *Sim) tran(spec TranSpec, opt TranOptions) (*output.Waveforms, error) {
 		if tn >= spec.Stop-eps {
 			tn, hitBreak = spec.Stop, false
 		}
+		if mark := math.Min(nb, spec.Stop); tn < mark && mark-tn < 0.1*(tn-t) {
+			// The step would stop just short of a breakpoint (or the stop
+			// time), leaving a sliver step to reach it. Several elements
+			// propose steps, so a step cut to land on a knot of a
+			// piecewise-linear law can end a round-off-sized distance
+			// short of it (~1e-6 of the step) when another proposal is a
+			// hair smaller. A sliver step makes C/h and L/h dominate the
+			// Jacobian and Newton cycles across the law's kink, halving
+			// the step down to ErrTimestepTooSmall. Split the remaining
+			// distance into two equal steps instead (each at most 0.55 h,
+			// so the LTE bound still holds). The threshold is a tenth of a
+			// step, not a half: fixed-step runs often end exactly half a
+			// step short of the stop time, and splitting there would move
+			// their last points for nothing.
+			tn = t + 0.5*(mark-t)
+		}
 		h = tn - t
 
 		s.lc.Mode, s.lc.Time, s.lc.H, s.lc.Method = device.ModeTran, tn, h, order
