@@ -8,34 +8,34 @@ Part 1. The VIC (12 V primary, 30:1, diode, chokes) on the 3 in cell: frequency 
           1000      612.9      0.662      1.256          0       +Inf
           1334      325.7     0.3002     0.1815          0       +Inf
           1778      278.9     0.1779    0.05058          0       +Inf
-          2371      275.7     0.1191    0.02443          0       +Inf
+          2371      275.6     0.1191    0.02445          0       +Inf
           3162        268    0.08531    0.01402          0       +Inf
-          4217      282.7    0.06482    0.01051          0       +Inf
-          5623      268.1    0.05082    0.00681          0       +Inf
-          7499      260.3    0.04509    0.01101          0       +Inf
-         1e+04      273.4     0.0421    0.01123          0       +Inf
-     1.334e+04      277.5    0.04786    0.02508          0       +Inf
-     1.778e+04        274      0.054    0.03499          0       +Inf
-     2.371e+04      288.2    0.06606    0.06297          0       +Inf
-     3.162e+04      302.3    0.07348    0.06549          0       +Inf
-     4.217e+04      297.2    0.08722    0.08941          0       +Inf
-     5.623e+04      346.4     0.1159     0.1564          0       +Inf
+          4217      282.7    0.06482    0.01052          0       +Inf
+          5623      267.9    0.05084    0.00686          0       +Inf
+          7499      260.7    0.04503    0.01098          0       +Inf
+         1e+04        264    0.04274    0.01338          0       +Inf
+     1.334e+04      280.8    0.04639    0.02156          0       +Inf
+     1.778e+04      266.1    0.05382    0.03354          0       +Inf
+     2.371e+04      274.9    0.06848    0.06321          0       +Inf
+     3.162e+04      302.9    0.07574     0.0618          0       +Inf
+     4.217e+04      296.4    0.09011     0.1164          0       +Inf
+     5.623e+04      351.8     0.1124     0.1317          0       +Inf
      7.499e+04      322.1     0.2785      1.407          0       +Inf
          1e+05      430.8     0.3051      1.298          0       +Inf
      1.334e+05      398.6     0.2661     0.5723          0       +Inf
      1.778e+05      240.6     0.2426     0.3023          0       +Inf
-     2.371e+05      233.3     0.1461     0.2116          0       +Inf
+     2.371e+05      233.3     0.1462     0.2116          0       +Inf
      3.162e+05      221.6     0.1995    0.08835          0       +Inf
      4.217e+05      178.2     0.2747     0.1452          0       +Inf
      5.623e+05      173.9     0.2641     0.1073          0       +Inf
      7.499e+05      173.3     0.2315    0.08236          0       +Inf
          1e+06      173.6     0.1896    0.05526          0       +Inf
-    cell voltage peaks at 1000 Hz (612.9 V); generator current is least at 1e+04 Hz (0.0421 A rms; 0.662 A at the voltage peak)
+    cell voltage peaks at 1000 Hz (612.9 V); generator current is least at 1e+04 Hz (0.04274 A rms; 0.662 A at the voltage peak)
     PLL (hill climb on the cell voltage from 2 kHz): locks at 813.4 Hz in 15 steps
   bare, tap (water C 820 pF, cell C 3.64e+08 pF)
     natural tanks: coupling capacitor with the primary 848.2 Hz; secondary with the cell 4.689 Hz; leakage + chokes with the cell 33.19 Hz
         f [Hz]   Vcell pk   Igen rms    Pin [W]       L/kJ        V/e
-          1000      4.158     0.7382      1.444   0.004316      40.37
+          1000      4.146     0.7383      1.444   0.004316      40.37
           1334      4.231     0.8607      1.905   0.003654      47.68
           1778      4.355      1.028      2.656   0.003039      57.34
           2371      4.289      1.129      3.097   0.002679      65.04
@@ -43,20 +43,20 @@ Part 1. The VIC (12 V primary, 30:1, diode, chokes) on the 3 in cell: frequency 
           4217      5.148      1.918      8.426   0.001502        116
           5623      5.529      2.411      13.18   0.001188      146.7
           7499      4.782      2.021      9.302   0.001416        123
-         1e+04      4.119      1.446       4.98   0.002075      83.95
+         1e+04      4.118      1.446       4.98   0.002075      83.95
      1.334e+04      3.587      1.015      2.559   0.003021      57.68
-     1.778e+04      3.263     0.7587      1.545    0.00421      41.39
-     2.371e+04      2.903     0.5521     0.8298   0.005541      31.44
+     1.778e+04      3.266     0.7587      1.545    0.00421      41.39
+     2.371e+04      2.903     0.5522     0.8299   0.005542      31.44
      3.162e+04      2.633     0.4002     0.4449   0.007387      23.59
-     4.217e+04      2.364     0.2967     0.2325   0.009818      17.75
+     4.217e+04      2.364     0.2966     0.2325    0.00982      17.74
      5.623e+04      2.272     0.2209     0.1537    0.01346      12.94
-     7.499e+04      2.152      0.165    0.09159    0.01642      10.61
+     7.499e+04      2.151      0.165    0.09145    0.01643      10.61
          1e+05      2.063     0.1235     0.0566    0.02027      8.594
-     1.334e+05      1.973    0.09249    0.03248     0.0249      6.996
-     1.778e+05      1.857    0.06934    0.01441    0.02329       7.48
+     1.334e+05      1.978    0.09249    0.03334    0.02418      7.207
+     1.778e+05       1.86    0.06938    0.01449    0.02255      7.725
      2.371e+05      1.726    0.05271   0.006179    0.01301      13.39
      3.162e+05      1.649       0.04   0.003333   0.008935       19.5
-     4.217e+05      1.578    0.02989   0.001794   0.006077      28.67
+     4.217e+05      1.578    0.02989   0.001794   0.006076      28.67
      5.623e+05      1.491    0.02229  0.0009666   0.002971      58.64
      7.499e+05      1.318    0.01662  0.0005271  0.0002427      717.8
          1e+06      1.241     0.0124  0.0002964  4.639e-08  3.756e+06
@@ -67,11 +67,11 @@ Part 1. The VIC (12 V primary, 30:1, diode, chokes) on the 3 in cell: frequency 
   losses the drive replaces each cycle, and the gas by the Faradaic current alone.
 
 Part 2. Gas feedback by gating (bare cell, tap water, 10 kHz): gas rate against the gate fraction
-  gate  0 on /  0 off (1.00): I_F 0.05934 A (1.000 of continuous), 37.22 mL/h, 0.002075 L/kJ
+  gate  0 on /  0 off (1.00): I_F 0.05932 A (1.000 of continuous), 37.21 mL/h, 0.002075 L/kJ
   gate 16 on /  4 off (0.80): I_F 0.05821 A (0.981 of continuous), 36.51 mL/h, 0.002335 L/kJ
-  gate 10 on / 10 off (0.50): I_F 0.05117 A (0.862 of continuous), 32.09 mL/h, 0.003274 L/kJ
-  gate  5 on / 15 off (0.25): I_F 0.04029 A (0.679 of continuous), 25.27 mL/h, 0.005011 L/kJ
-  gate  2 on / 18 off (0.10): I_F 0.02851 A (0.480 of continuous), 17.88 mL/h, 0.006933 L/kJ
+  gate 10 on / 10 off (0.50): I_F 0.05117 A (0.863 of continuous), 32.09 mL/h, 0.003274 L/kJ
+  gate  5 on / 15 off (0.25): I_F 0.04031 A (0.679 of continuous), 25.28 mL/h, 0.005011 L/kJ
+  gate  2 on / 18 off (0.10): I_F 0.0285 A (0.480 of continuous), 17.88 mL/h, 0.006933 L/kJ
   Gating throttles the gas, as the application says, but not in proportion: behind the diode the double layers
   (about 0.3 mF) keep electrolysing through the off-time from their own charge. Gas per joule rises as the gate
   closes because the drive's losses (windings, diode, the cell's water) are paid only while pulses run; the
