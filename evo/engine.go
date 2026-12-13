@@ -61,6 +61,11 @@ type Options struct {
 	LocalSearch *LocalSearch
 	// MapElites holds the descriptors of the MAPElites algorithm.
 	MapElites *MapElites
+	// Initial, when set, fills the first slots of the random start
+	// (generation 0) with these genomes (repaired into range; extra ones
+	// are dropped): known good designs seeding a search. The rest of the
+	// start is drawn as usual, so a run without Initial is unchanged.
+	Initial []Genome
 }
 
 func (o *Options) defaults(genes int) error {
@@ -340,6 +345,17 @@ func Run(ctx context.Context, p Problem, opt Options, resume *State, observe Obs
 			} else {
 				genomes[i] = p.Space.randomGenome(r)
 			}
+		}
+		for i, g := range opt.Initial {
+			if i >= len(genomes) || p.Topology != nil {
+				break
+			}
+			if len(g.X) != len(p.Space) || len(g.Sign) != len(p.Space) {
+				return nil, fmt.Errorf("%w: initial genome %d does not match the genes", ErrBadOptions, i)
+			}
+			c := g.Clone()
+			p.Space.repair(&c)
+			genomes[i] = c
 		}
 		st = &State{Seed: opt.Seed}
 		st.Population = ev.evaluate(ctx, genomes)

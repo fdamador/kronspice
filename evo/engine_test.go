@@ -196,3 +196,36 @@ func BenchmarkGenerationRC(b *testing.B) {
 		}
 	}
 }
+
+// TestInitialSeedsStart checks that Options.Initial fills the first slots
+// of generation 0 and that GenomeOf inverts Values.
+func TestInitialSeedsStart(t *testing.T) {
+	sp := Space{{Element: "R1", Min: 1, Max: 1e6}, {Element: "C1", Min: 1e-12, Max: 1e-6}}
+	g := sp.GenomeOf([]float64{4700, 2.2e-9})
+	v := sp.Values(g)
+	if math.Abs(v[0]/4700-1) > 1e-12 || math.Abs(v[1]/2.2e-9-1) > 1e-12 {
+		t.Fatalf("GenomeOf/Values round trip: %v", v)
+	}
+	if c := sp.GenomeOf([]float64{1e9, 0}); sp.Values(c)[0] != 1e6 || sp.Values(c)[1] <= 0 {
+		t.Fatalf("clamping: %v", sp.Values(c))
+	}
+}
+
+// TestInitialInGenerationZero: a seeded exact design (R·C = 1/(2π·1 kHz))
+// is in generation 0, so the run is done at generation 0.
+func TestInitialInGenerationZero(t *testing.T) {
+	p := rcProblem(t)
+	seed := p.Space.GenomeOf([]float64{15e3, 10e-9}) // 1.061 kHz
+	st, err := Run(context.Background(), p, Options{Population: 10, Generations: 5, Seed: 3, Target: 0.07, HasTarget: true,
+		Initial: []Genome{seed}}, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if st.Generation != 0 || st.Best.Values[0] != 15e3 || st.Best.Values[1] != 10e-9 {
+		t.Fatalf("generation %d, best %v (fitness %g)", st.Generation, st.Best.Values, st.Best.Fitness)
+	}
+	if _, err := Run(context.Background(), p, Options{Population: 4, Generations: 2, Seed: 3,
+		Initial: []Genome{{X: []float64{1}, Sign: []int8{1}}}}, nil, nil); err == nil {
+		t.Fatal("short initial genome accepted")
+	}
+}

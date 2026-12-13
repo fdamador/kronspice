@@ -267,6 +267,28 @@ func (s Space) repair(gn *Genome) {
 	}
 }
 
+// GenomeOf encodes gene values (SI, signed) as a genome, the inverse of
+// Values up to E-series snapping; out-of-range values are clamped.
+func (s Space) GenomeOf(vals []float64) Genome {
+	g := Genome{X: make([]float64, len(s)), Sign: make([]int8, len(s))}
+	for i := range s {
+		v := 0.0
+		if i < len(vals) {
+			v = vals[i]
+		}
+		g.Sign[i] = 1
+		if v < 0 {
+			g.Sign[i] = -1
+		}
+		g.X[i] = math.Log10(math.Abs(v))
+		if math.IsInf(g.X[i], 0) {
+			g.X[i] = math.NaN()
+		}
+	}
+	s.repair(&g)
+	return g
+}
+
 // Values returns the gene values a genome decodes to, after E-series
 // snapping and with signs applied.
 func (s Space) Values(gn Genome) []float64 {
