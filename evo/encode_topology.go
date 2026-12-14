@@ -56,7 +56,7 @@ type PartKind struct {
 	// ½ inverts that terminal's potential, a negative conductance whose
 	// power is booked as model-supplied, never as inflow.
 	KappaA, KappaB float64
-	// Model names the embryo's .model card (D, Q and M only).
+	// Model names the embryo's .model card (D, J, Q and M only).
 	Model string
 	// Length is a MOSFET part's channel length L [m] (0: the model default).
 	Length float64
@@ -211,15 +211,15 @@ func (t *Topology) Validate(embryo *circuit.Circuit) error {
 			if pk.Model != "" {
 				return fmt.Errorf("%w: part kind %v takes no model", ErrBadTopology, pk.Kind)
 			}
-		case circuit.Diode, circuit.BJT, circuit.MOSFET:
+		case circuit.Diode, circuit.BJT, circuit.MOSFET, circuit.Josephson:
 			m, ok := embryo.Models[strings.ToLower(pk.Model)]
-			want := map[circuit.Kind][]string{circuit.Diode: {"d"}, circuit.BJT: {"npn", "pnp"}, circuit.MOSFET: {"nmos", "pmos"}}[pk.Kind]
+			want := map[circuit.Kind][]string{circuit.Diode: {"d"}, circuit.BJT: {"npn", "pnp"}, circuit.MOSFET: {"nmos", "pmos"}, circuit.Josephson: {"jj"}}[pk.Kind]
 			if !ok || (m.Type != want[0] && (len(want) < 2 || m.Type != want[1])) {
 				return fmt.Errorf("%w: part kind %v needs a .model of type %s in the embryo, got %q", ErrBadTopology,
 					pk.Kind, strings.Join(want, " or "), pk.Model)
 			}
 		default:
-			return fmt.Errorf("%w: part kind %v (R, C, L, V, I, D, Q or M)", ErrBadTopology, pk.Kind)
+			return fmt.Errorf("%w: part kind %v (R, C, L, V, I, D, J, Q or M)", ErrBadTopology, pk.Kind)
 		}
 		if pk.Length < 0 || math.IsNaN(pk.Length) || math.IsInf(pk.Length, 0) || (pk.Length != 0 && pk.Kind != circuit.MOSFET) {
 			return fmt.Errorf("%w: %v length %g (MOSFET parts only)", ErrBadTopology, pk.Kind, pk.Length)
@@ -351,7 +351,7 @@ func (t *Topology) emit(embryo *circuit.Circuit, parts []Part, shorts [][2]int) 
 		switch circuit.Kind(p.Kind) {
 		case circuit.VoltageSource, circuit.CurrentSource:
 			e.HasDC = true // DC value v from A (+) to B
-		case circuit.Diode:
+		case circuit.Diode, circuit.Josephson: // a junction's area scales I_c and its C
 			e.Value, e.Model, e.Area = 0, strings.ToLower(pk.Model), v
 		case circuit.BJT: // collector A, emitter B, base C
 			e.Value, e.Model, e.Area = 0, strings.ToLower(pk.Model), v

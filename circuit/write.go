@@ -313,10 +313,13 @@ func (c *Circuit) WriteNetlist(w io.Writer, control ...string) error {
 			}
 		case Machine:
 			line = append(line, e.Model)
-		case Diode, BJT:
+		case Diode, BJT, Josephson:
 			line = append(line, e.Model)
 			if e.Area != 0 && e.Area != 1 {
 				line = append(line, num(e.Area))
+			}
+			if e.Kind == Josephson && e.HasIC {
+				line = append(line, "IC="+num(e.IC))
 			}
 		default:
 			return fmt.Errorf("%w: %s", ErrUnknownKind, e.Name)
