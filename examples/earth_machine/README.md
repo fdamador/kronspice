@@ -26,6 +26,7 @@ go test ./examples/earth_machine
 | File | Contents |
 |---|---|
 | `main.go` | layer 1: the Rikitake machine (circuit + RK4 twin), four cases, the `-layer` switch |
+| `kron_tensor.go` | layer 1 in Kron's tensors: primitive network, connection tensor, transformed machine equation, twin and workless checks (printed at the start of `-layer 1`) |
 | `studies.go` | layer-1 studies: convergence, the (μ, A) plane, and the paper107 variations |
 | `atmosphere.go`, `atmosphere2.go` | layer 2 and its refinements (two-scale profile, land/ocean, storm generators) |
 | `cavity.go`, `cavity2.go` | layer 3 and the frequency-dependent (two-height) ionosphere |
@@ -49,6 +50,68 @@ go test ./examples/earth_machine
 
 `L dI₁/dt = −R I₁ + M ω₁ I₂`, `L dI₂/dt = −R I₂ + M ω₂ I₁`, `C dωᵢ/dt = Gᵢ − M I₁ I₂`.
 With all constants 1 this is Rikitake's dimensionless system with μ = 1, A = 1.
+
+### Kron's tensor machine equation (`kron_tensor.go`)
+
+Kron writes a machine as one system whose coordinates are the winding
+charges and the shaft angles (Kron 1951, Epilogue eq. 9; Kron 1934):
+
+```
+e_a = R_ab·i^b + L_ab·di^b/dt + Σ_s ω_s·G^s_ab·i^b        winding rows
+T_s = J_s·dω_s/dt − i^a·G^s_ab·i^b                        shaft rows
+```
+
+**Primitive network.** The six branches the circuit holds, each on its
+own: disk 1 (radial path), coil 2, disk 2, coil 1, R1, R2. Inductance
+`L = diag(0, L, 0, L, 0, 0)`, resistance `R = diag(0, 0, 0, 0, R, R)`.
+There is one speed tensor per shaft. Each holds that machine element's
+`G` at its own branches: `G¹[disk 1][coil 2] = M` and
+`G²[disk 2][coil 1] = M`. With the feedback coil there is also
+`−K·M` on each disk's diagonal.
+
+**Connection tensor.** The loop currents `i′ = (I₁, I₂)` give the branch
+currents `i = C·i′`. Each coil winding runs against its own loop, as in
+the circuit:
+
+```
+        I₁  I₂
+disk 1 [ 1   0]
+coil 2 [ 0  −1]
+disk 2 [ 0   1]
+coil 1 [−1   0]
+R1     [ 1   0]
+R2     [ 0   1]
+```
+
+**Transformed machine.** The tensors transform as `L′ = CᵀLC`,
+`R′ = CᵀRC` and `G′ˢ = CᵀGˢC` (Kron 1939, Ch. IV):
+
+```
+L′ = [[L, 0], [0, L]]   R′ = [[R, 0], [0, R]]
+G′¹ = [[0, −M], [0, 0]]   G′² = [[0, 0], [−M, 0]]
+```
+
+Put into the machine equation (with `e = 0` on the loops and the drive
+torques `Gₛ` on the shafts), these give Rikitake's equations above. They
+agree with the direct equations to 2e-15, over seven machines and 50
+states. The seven are the four cases, feedback `K`, the stacked couplings
+`KS` and `KM`, and the modulated drive. Integrated, Kron's equation
+follows the kronspice circuit to 1.4e-4 for t ≤ 10.
+
+**Full frame `x = (q₁, q₂, θ₁, θ₂)`.** The equation becomes
+`e_α = R_αβ ẋ^β + g_αβ ẍ^β + Γ_βγ,α ẋ^β ẋ^γ`, where:
+
+- the metric is `g = diag(L′, C, C)`;
+- the speed object is `Γ_{s b, a} = G′ˢ_ab` and `Γ_{a b, s} = −G′ˢ_ab`.
+
+The metric is constant: a homopolar disk's inductances do not depend on
+its angle, because its brushes stand still while the copper turns. Its
+Christoffel symbols are therefore zero (`kron.Christoffel`). The disk is
+Kron's non-holonomic machine: the whole electromechanical coupling sits
+in the speed tensor. That coupling does no work of its own, since
+`ẋ^α Γ_βγ,α ẋ^β ẋ^γ = Σₛ ωₛ i′ᵀG′ˢi′ − Σₛ ωₛ i′ᵀG′ˢi′ = 0` (2e-15). Power
+only passes from the shafts to the loops, and the ledger is
+`d/dt(½ẋᵀgẋ) = e·ẋ − ẋᵀRẋ`.
 
 ## Results (`run_output.txt`)
 
