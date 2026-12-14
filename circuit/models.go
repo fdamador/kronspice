@@ -88,7 +88,15 @@ var mosParams = map[string]paramRule{
 	"wd": nonneg, "tnom": {min: -273.15, max: math.Inf(1), openMin: true},
 }
 
-var modelParams = map[string]map[string]paramRule{"d": diodeParams, "npn": bjtParams, "pnp": bjtParams,
+// Josephson junction parameters (kronspice "jj"): critical current ICRIT
+// [A], shunt (normal-state or external) resistance RN [Ω, 0 = none] and
+// capacitance CAP [F], the RCSJ model (Stewart, Appl. Phys. Lett. 12, 277,
+// 1968; McCumber, J. Appl. Phys. 39, 3113, 1968).
+var jjParams = map[string]paramRule{
+	"icrit": pos, "rn": nonneg, "cap": nonneg,
+}
+
+var modelParams = map[string]map[string]paramRule{"d": diodeParams, "jj": jjParams, "npn": bjtParams, "pnp": bjtParams,
 	"nmos": mosParams, "pmos": mosParams}
 
 func (m Model) validate() error {
@@ -120,4 +128,4 @@ func (m Model) validate() error {
 }
 
 // kindModelType maps element kinds to the model type they need.
-var kindModelType = map[Kind]string{Diode: "d"}
+var kindModelType = map[Kind]string{Diode: "d", Josephson: "jj"}
