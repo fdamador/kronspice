@@ -237,3 +237,16 @@ func (w *wave) nextBreakpoint(t float64) float64 {
 	}
 	return math.Inf(1)
 }
+
+// WaveFunc returns a source's value as a function of time: its waveform
+// with SPICE3 defaults resolved for a transient of print step `step` and
+// stop time `stop`, or the constant dc when the source has no waveform.
+// For callers outside the MNA engine (the quantum master equation's
+// drives).
+func WaveFunc(w circuit.Waveform, dc, step, stop float64) func(t float64) float64 {
+	if w.Kind == circuit.WaveNone {
+		return func(float64) float64 { return dc }
+	}
+	r := resolveWave(w, step, stop)
+	return func(t float64) float64 { return r.value(t) }
+}
