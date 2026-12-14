@@ -54,6 +54,11 @@ type KronMachine struct {
 	G        [2][][]float64 // transformed speed tensors (2×2)
 	J        [2]float64     // shaft inertias
 	Drive    func(float64) [2]float64
+	// Imp are impressed branch currents (Kron 1939 Ch. XVI: currents
+	// supplied from outside, not loop unknowns): the magnets' Amperian
+	// currents. Branch currents are i = Cn·i′ + Imp.
+	Imp   []float64
+	ImpAt func(float64) (float64, float64) // magnet currents at time t (loosened magnets)
 }
 
 // Kron builds the machine's tensors from p. The disks' radial paths have
@@ -72,25 +77,34 @@ func (p Params) Kron() KronMachine {
 		}
 		return m
 	}
-	const d1, c2, d2, c1, r1, r2 = 0, 1, 2, 3, 4, 5
-	k := KronMachine{Branches: []string{"disk 1", "coil 2", "disk 2", "coil 1", "R1", "R2"}}
-	k.Lp, k.Rp = z(6, 6), z(6, 6)
+	const d1, c2, d2, c1, r1, r2, m1, m2 = 0, 1, 2, 3, 4, 5, 6, 7
+	k := KronMachine{Branches: []string{"disk 1", "coil 2", "disk 2", "coil 1", "R1", "R2", "magnet 1", "magnet 2"}}
+	k.Lp, k.Rp = z(8, 8), z(8, 8)
 	k.Lp[c1][c1], k.Lp[c2][c2] = p.L, p.L
 	k.Lp[c1][c2], k.Lp[c2][c1] = km*p.L, km*p.L
 	k.Rp[r1][r1], k.Rp[r2][r2] = p.R, p.R
 	// Speed tensors: voltage drop ω_s·G^s·i along each winding of disk s,
 	// exactly the circuit's d1.G and d2.G placed at their branches.
-	k.Gp[0], k.Gp[1] = z(6, 6), z(6, 6)
+	k.Gp[0], k.Gp[1] = z(8, 8), z(8, 8)
 	k.Gp[0][d1][c2], k.Gp[0][d1][d1] = p.Wind2*p.M, -ks*p.M
 	k.Gp[1][d2][c1], k.Gp[1][d2][d2] = p.M, -ks*p.M
+	// A magnet's field through its disk acts as a coil's (with the coil's
+	// sign convention reversed, since the magnet branch runs with its
+	// current): drop −M·ω·Mag along the disk. Its own row is zero: an
+	// axisymmetric magnet turning about its axis changes no linkage, so it
+	// takes no speed voltage whether it stands or co-rotates.
+	k.Gp[0][d1][m1], k.Gp[1][d2][m2] = -p.M, -p.M
+	k.Imp = make([]float64, 8)
+	k.Imp[m1], k.Imp[m2] = p.Mag1, p.Mag2
+	k.ImpAt = p.magAt
 	// Connection: loop 1 runs through disk 1 and R1 with I1 and through
 	// coil 1 against its winding direction; loop 2 likewise.
-	k.Cn = z(6, 2)
+	k.Cn = z(8, 2)
 	k.Cn[d1][0], k.Cn[c1][0], k.Cn[r1][0] = 1, -1, 1
 	k.Cn[d2][1], k.Cn[c2][1], k.Cn[r2][1] = 1, -1, 1
 	k.L, k.R = congruence(k.Cn, k.Lp), congruence(k.Cn, k.Rp)
 	k.G[0], k.G[1] = congruence(k.Cn, k.Gp[0]), congruence(k.Cn, k.Gp[1])
-	k.J = [2]float64{p.C, p.C}
+	k.J = [2]float64{p.shaftC(), p.shaftC()}
 	k.Drive = func(t float64) [2]float64 {
 		g := 0.0
 		if p.GMod != 0 {
@@ -147,40 +161,107 @@ func (k KronMachine) Full() (g, r [][]float64, gam [][][]float64) {
 	return
 }
 
-// Rate solves Kron's equation for ẍ: g·ẍ = e − r·ẋ − gam·ẋ·ẋ, with the
-// state s = (I1, I2, ω1, ω2) = ẋ. It is the twin of Params.rhs.
+// Rate solves Kron's equation for the loop currents' and shaft speeds'
+// rates, state s = (I1, I2, ω1, ω2). The speed terms are evaluated in the
+// primitive network, i = Cn·i′ + Imp, and carried to the loops by Cnᵀ:
+//
+//	L′·di′/dt = −R′·i′ − Σ_s ω_s·Cnᵀ·G^s·i,    J_s·dω_s/dt = T_s + iᵀ·G^s·i
+//
+// Without magnets this is the full-frame equation of Full(). It is the twin
+// of Params.rhs.
 func (k KronMachine) Rate(t float64, s [4]float64) [4]float64 {
-	g, r, gam := k.Full()
 	dr := k.Drive(t)
 	rhs := [4]float64{0, 0, dr[0], dr[1]}
-	for a := 0; a < 4; a++ {
-		for b := 0; b < 4; b++ {
-			rhs[a] -= r[a][b] * s[b]
-			for c := 0; c < 4; c++ {
-				rhs[a] -= gam[b][c][a] * s[b] * s[c]
-			}
+	for a := 0; a < 2; a++ {
+		for b := 0; b < 2; b++ {
+			rhs[a] -= k.R[a][b] * s[b]
 		}
 	}
-	// g is block diagonal: a 2×2 coil block and the inertias.
-	det := g[0][0]*g[1][1] - g[0][1]*g[1][0]
+	ip := k.branchCurrentsAt(t, s)
+	for sh := 0; sh < 2; sh++ {
+		v := matVec(k.Gp[sh], ip)
+		for p := range v {
+			for a := 0; a < 2; a++ {
+				rhs[a] -= s[2+sh] * k.Cn[p][a] * v[p]
+			}
+			rhs[2+sh] += ip[p] * v[p]
+		}
+	}
+	l := k.L
+	det := l[0][0]*l[1][1] - l[0][1]*l[1][0]
 	return [4]float64{
-		(g[1][1]*rhs[0] - g[0][1]*rhs[1]) / det,
-		(g[0][0]*rhs[1] - g[1][0]*rhs[0]) / det,
-		rhs[2] / g[2][2],
-		rhs[3] / g[3][3],
+		(l[1][1]*rhs[0] - l[0][1]*rhs[1]) / det,
+		(l[0][0]*rhs[1] - l[1][0]*rhs[0]) / det,
+		rhs[2] / k.J[0],
+		rhs[3] / k.J[1],
 	}
 }
 
-// CouplingPower is ẋ^α·Γ_βγ,α·ẋ^β·ẋ^γ, the work the speed terms do of
-// their own: zero for any state.
+func (k KronMachine) branchCurrentsAt(t float64, s [4]float64) []float64 {
+	ip := k.branchCurrents(s)
+	if k.ImpAt != nil {
+		a, b := k.ImpAt(t)
+		ip[6], ip[7] = a, b
+	}
+	return ip
+}
+
+func (k KronMachine) branchCurrents(s [4]float64) []float64 {
+	ip := make([]float64, len(k.Cn))
+	for p := range ip {
+		ip[p] = k.Cn[p][0]*s[0] + k.Cn[p][1]*s[1]
+		if k.Imp != nil {
+			ip[p] += k.Imp[p]
+		}
+	}
+	return ip
+}
+
+func matVec(m [][]float64, x []float64) []float64 {
+	y := make([]float64, len(m))
+	for i := range m {
+		for j := range x {
+			y[i] += m[i][j] * x[j]
+		}
+	}
+	return y
+}
+
+// CouplingPower adds up what the speed terms do in every row: the power
+// they put into the two loops (i′ᵀ·(−Σω_s Cnᵀ G^s i)), into the magnet
+// branches (MagnetPower) and into the shafts (Σ ω_s·iᵀG^s i). Zero for any
+// state: the coupling does no work of its own; it only moves power from
+// the shafts to the loops.
 func (k KronMachine) CouplingPower(s [4]float64) float64 {
-	_, _, gam := k.Full()
-	var p float64
-	for a := 0; a < 4; a++ {
-		for b := 0; b < 4; b++ {
-			for c := 0; c < 4; c++ {
-				p += s[a] * gam[b][c][a] * s[b] * s[c]
+	ip := k.branchCurrents(s)
+	var loops, shafts float64
+	for sh := 0; sh < 2; sh++ {
+		w := s[2+sh]
+		v := matVec(k.Gp[sh], ip)
+		for a := 0; a < 2; a++ {
+			var e float64
+			for p := range v {
+				e -= w * k.Cn[p][a] * v[p]
 			}
+			loops += s[a] * e
+		}
+		for p := range v {
+			shafts += w * ip[p] * v[p]
+		}
+	}
+	return loops - k.MagnetPower(s) + shafts
+}
+
+// MagnetPower is the power the magnets' branches take from or give to the
+// network: the speed voltage on their own rows times their current. Zero:
+// their rows of G are empty.
+func (k KronMachine) MagnetPower(s [4]float64) float64 {
+	ip := k.branchCurrents(s)
+	var p float64
+	for sh := 0; sh < 2; sh++ {
+		v := matVec(k.Gp[sh], ip)
+		for _, m := range []int{6, 7} {
+			p += s[2+sh] * v[m] * ip[m]
 		}
 	}
 	return p
