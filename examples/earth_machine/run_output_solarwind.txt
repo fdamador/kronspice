@@ -1,0 +1,48 @@
+Layer 2 — the global atmospheric electric circuit as a Kron ladder of leaky shells
+  anchors (declared, measured): V_I = 250 kV, J = 2.0 pA/m², E0 = 120 V/m, ionosphere at 60 km
+  calibrated profile σ(z) = σ0·exp(z/H): σ0 = 1.67e-14 S/m, H = 2.08 km (60 shells)
+  global storm current I = J·4πR² = 1020 A; global resistance 244.9 Ω
+  V_I: circuit 249.84 kV, exact ladder 249.84 kV (rel. diff 9e-06); flat column 250 kV (sphericity −0.07 %)
+  Earth's charge: circuit -5.42e+05 C, −ε0·E0·4πR² = -5.42e+05 C
+  balancing positive charge: 5.42e+05 C in the air (half of it below 1.42 km), 1.7e-06 C at the ionosphere
+  capacitance: geometric shell to 60 km 0.076 F; effective Q/V_I = 2.17 F
+  relaxation: R·C_eff = 531 s = ε0/σ0 = 531 s (8.9 min) — without storms the charge would leak away in minutes
+  power: V_I·I = 255 MW from the storms, all dissipated as heat; engine ledger residual -4e-06
+  switch-on transient: V_I reaches 63 % in 229 s; circuit vs exact ladder within 8e-05 of V_I
+  Carnegie curve (±15 % daily storm current): V_I follows with amplitude ratio 0.999691 and a lag of 4.4 min
+
+Layer 2 refinements
+  one exponential column (as above): V_I 249.83 kV, half the space charge below 1.42 km
+  two-scale column (declared: boundary layer 1.5 km, free-air scale height 5 km; solved H_BL = 1.09 km):
+    V_I 249.67 kV, E0 119.8 V/m, half the space charge below 0.72 km; τ = ε0/σ0 = 531 s unchanged —
+    Q = ε0·E0·A and I = J·A make R·C_eff = ε0/σ0 for any profile.
+  land (29 %, σ0 1e-14 S/m) and ocean (σ0 2.2e-14 S/m) columns in parallel, same storm current:
+    V_I 224.8 kV; land: 160 A, E0 108 V/m; ocean: 860 A, E0 108 V/m (the same V_I over both: J ∝ σ, E0 equal)
+  storm generators with an upward and a downward path (declared, all storms in parallel):
+    R_up [Ω]  R_down [Ω]  R_cloud [Ω]  I_s needed [A]  reaching ionosphere  P_gen [MW]  in storms [MW]  fair weather [MW]  ledger
+    50        100         1000             1423         71.7 %                 573         318             255       3e-07
+    100       100         500              1928         52.9 %                 875         620             255       5e-07
+    100       500         250              4468         22.8 %                3851        3596             255       1e-07
+  the generator must lift more current, and do more work, than the fair-weather circuit carries;
+  the rest returns locally (lightning to ground, point discharge, precipitation currents).
+
+Layer 2 with the solar wind: the magnetospheric generator across the polar caps
+  dipole → magnetopause (Chapman–Ferraro, k 0.88) → cap sin²θc = R_E/R_mp; IMF → Φ (Boyle et al. 1997);
+  generator booked on the Mechanical channel (plasma flow), storms on Thermal; Pedersen sheet R_P = 32/(9π³Σ_P)
+  case                     v[km/s] n[cm⁻³] B[nT] clock  R_mp[R_E] θc[°] Φ[kV]  V_I[kV] (no wind)  J dawn/dusk    Joule[GW] (analytic)  storms[MW]  wind[GW]  ε[GW]  kinetic[GW]  ledger
+  quiet, IMF dawn–dusk        400    5.0    5.0    90°    10.47   18.0   36.7   249.84 (249.84)  0.969 / 1.031    10.569 (  10.569)     254.9    10.569    49.7      3739  0
+  quiet, IMF northward        400    5.0    5.0     0°    10.47   18.0   16.0   249.84 (249.84)  0.986 / 1.014     2.011 (   2.011)     254.9     2.011     0.0      3739  0
+  IMF southward               450    5.0   10.0   180°    10.06   18.4  137.2   249.83 (249.83)  0.883 / 1.117   147.950 ( 147.950)     254.9   147.950   895.0      4922  0
+  storm (CME)                 700   20.0   20.0   180°     6.89   22.4  283.0   249.84 (249.84)  0.760 / 1.240  1258.035 (1258.035)     254.9  1258.036  5568.9     34775  0
+  Earth's dipole weakened (layer 1: a reversal), southward IMF case; Φ scaled with R_mp (declared):
+    dipole ×1                 450    5.0   10.0   180°    10.06   18.4  137.2   249.83 (249.83)  0.883 / 1.117   147.950 ( 147.950)     254.9   147.950   895.0      4922  0
+    dipole ×0.5               450    5.0   10.0   180°     7.99   20.7  108.9   249.83 (249.83)  0.907 / 1.093    93.203 (  93.203)     254.9    93.203   895.0      3101  0
+    dipole ×0.2               450    5.0   10.0   180°     5.89   24.3   80.3   249.84 (249.84)  0.932 / 1.068    50.598 (  50.598)     254.9    50.598   895.0      1683  0
+    dipole ×0.05              450    5.0   10.0   180°     3.71   31.3   50.6   249.84 (249.84)  0.957 / 1.043    20.080 (  20.080)     254.9    20.080   895.0       668  0
+  checks (IMF southward): V_I with − without wind -0.2 V; extra cap fair-weather heat circuit 1.765e+05 W vs 2u²/R 1.766e+05 W;
+  wind inflow 1.4795e+11 W = Pedersen 1.4795e+11 W + extra fair-weather 1.765e+05 W (rel. 2e-10); storms 254.9 MW = V_I·I
+  standard prediction: the wind's flow pays for every joule (Joule < kinetic power; with a southward IMF component
+  Joule is 0.17–0.23 of Akasofu's ε, which counts reconnection only and is 0 for northward IMF, where the viscous
+  term still gives 2 GW); the IMF and the dipole only set the coupling; the dawn–dusk drop leaves the global V_I
+  unchanged and tilts the polar air–earth current by ±u/V_I
+
