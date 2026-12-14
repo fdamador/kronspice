@@ -1,0 +1,61 @@
+Layer 9 — NdFeB magnets under the disks: starting and biasing the dynamo
+  N42 disc Ø50×10 mm (Br 1.32 T, declared datasheet value), 2 mm under a copper disk at 3000 rpm:
+    on-axis B 0.233 T (exact) vs flux of a 1 mm circle/πr² 0.233 T
+    brush at r =  10 mm: flux 7.58e-05 Wb, EMF ω·Φ/2π = 0.00379 V
+    brush at r =  25 mm: flux 0.000496 Wb, EMF ω·Φ/2π = 0.0248 V
+    brush at r =  35 mm: flux 0.000406 Wb, EMF ω·Φ/2π = 0.0203 V
+    brush at r =  50 mm: flux 0.000274 Wb, EMF ω·Φ/2π = 0.0137 V
+    brush at r = 100 mm: flux 0.000132 Wb, EMF ω·Φ/2π = 0.00658 V
+    brush at r = 500 mm: flux 2.59e-05 Wb, EMF ω·Φ/2π = 0.0013 V
+    the EMF peaks with the brush at the magnet's edge and falls beyond it (return flux), toward 0 far out
+  Starting from I1 = I2 = 0 (ω1 = 1, ω2 = 0), RK4 to t = 5000, statistics after the start:
+    Mag 0      never starts (|I1| stays below 0.5)
+    Mag 0.0001 starts t =   4.4; reversals  382, interval 12.83 (shortest 3.76, longest 6.2×, CV 0.91); magnet's polarity 0.47 of the time; A 1.002 → 1.013
+    Mag 0.001  starts t =   3.8; reversals  331, interval 14.85 (shortest 3.40, longest 5.4×, CV 0.93); magnet's polarity 0.53 of the time; A 1.018 → 0.876
+    Mag 0.01   starts t =   3.0; reversals   19, interval 13.29 (shortest 3.82, longest 2.9×, CV 0.88); magnet's polarity 0.98 of the time; A 0.947 → 0.000
+    Mag 0.1    starts t =   1.9; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.058 → 0.000
+    no magnet: I = 0 is an equilibrium, the dynamo never starts (a real one needs remanence or a stray field)
+  Reversals with the magnets left in place (both aiding the same polarity):
+    no magnet (Rikitake's start) starts t =   0.0; reversals  339, interval 14.37 (shortest 3.45, longest 5.5×, CV 1.02); magnet's polarity 0.49 of the time; A 1.000 → 1.000
+    Mag 0.01  starts t =   3.0; reversals   19, interval 13.29 (shortest 3.82, longest 2.9×, CV 0.88); magnet's polarity 0.98 of the time; A 0.947 → 0.000
+    Mag 0.03  starts t =   2.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.488 → 0.000
+    Mag 0.1   starts t =   1.9; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.058 → 0.000
+    Mag 0.2   starts t =   1.4; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.002 → 0.000
+    Mag 0.3   starts t =   1.2; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.000 → 0.000
+    Mag 0.5   starts t =   0.9; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.000 → 0.000
+    Mag 1     starts t =   0.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A -0.000 → 0.000
+  Magnets opposed (Mag1 = +m, Mag2 = −m: each favours a different polarity):
+    m 0.001 starts t =   4.2; reversals  377, interval 13.05 (shortest 3.62, longest 7.4×, CV 0.98); magnet's polarity 0.50 of the time; A 1.074 → 1.051
+    m 0.01  starts t =   3.6; reversals  565, interval 8.78 (shortest 0.55, longest 12.0×, CV 1.48); magnet's polarity 0.50 of the time; A 1.158 → -0.454
+    m 0.03  starts t =   3.1; reversals  534, interval 9.27 (shortest 0.32, longest 11.7×, CV 1.50); magnet's polarity 0.49 of the time; A -0.291 → 4.105
+    m 0.1   starts t =   2.6; reversals  549, interval 8.99 (shortest 0.21, longest 6.0×, CV 1.38); magnet's polarity 0.50 of the time; A -0.645 → 2.063
+    m 0.3   starts t =   1.8; reversals  724, interval 6.84 (shortest 0.21, longest 4.0×, CV 0.89); magnet's polarity 0.53 of the time; A 0.034 → -2.180
+    m 1     starts t =   0.6; reversals 1452, interval 3.41 (shortest 2.06, longest 1.4×, CV 0.33); magnet's polarity 0.66 of the time; A 2.663 → 2.010
+  Starter magnets slid away at t_off (coupling e^(−(t−t_off)/1)); statistics from t_off + 50:
+    Mag 0.01  off at   5: starts t =   3.0; reversals  342, interval 14.41 (shortest 3.51, longest 5.6×, CV 1.01); magnet's polarity 0.52 of the time; A 0.971 → 0.971
+    Mag 0.01  off at  25: starts t =   3.0; reversals  351, interval 13.96 (shortest 3.58, longest 5.7×, CV 0.96); magnet's polarity 0.50 of the time; A 0.977 → 0.977
+    Mag 0.01  off at 100: starts t =   3.0; reversals  344, interval 13.92 (shortest 3.67, longest 5.8×, CV 0.97); magnet's polarity 0.48 of the time; A 1.139 → 1.139
+    Mag 0.03  off at   5: starts t =   2.5; reversals  362, interval 13.66 (shortest 3.75, longest 5.9×, CV 0.92); magnet's polarity 0.48 of the time; A 0.916 → 0.916
+    Mag 0.03  off at  25: starts t =   2.5; reversals  334, interval 14.67 (shortest 3.88, longest 5.6×, CV 0.94); magnet's polarity 0.51 of the time; A 0.645 → 0.645
+    Mag 0.03  off at 100: starts t =   2.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.212 → 0.212
+    Mag 0.1   off at   5: starts t =   1.9; reversals  384, interval 12.90 (shortest 4.03, longest 6.1×, CV 0.89); magnet's polarity 0.50 of the time; A 0.746 → 0.746
+    Mag 0.1   off at  25: starts t =   1.9; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.233 → 0.233
+    Mag 0.1   off at 100: starts t =   1.9; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.003 → 0.003
+    Mag 1     off at   5: starts t =   0.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.004 → 0.004
+    Mag 1     off at  25: starts t =   0.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.000 → 0.000
+    Mag 1     off at 100: starts t =   0.5; reversals    0, interval —; magnet's polarity 1.00 of the time; A 0.000 → 0.000
+  Opposed starter magnets slid away the same way:
+    ±0.1   off at   5: starts t =   2.6; reversals  298, interval 16.57 (shortest 4.55, longest 5.4×, CV 0.92); magnet's polarity 0.50 of the time; A 0.261 → 0.261
+    ±0.1   off at  25: starts t =   2.6; reversals 1133, interval 4.35 (shortest 0.48, longest 13.1×, CV 1.04); magnet's polarity 0.50 of the time; A -0.476 → -0.476
+    ±0.1   off at 100: starts t =   2.6; reversals  313, interval 15.25 (shortest 4.33, longest 7.1×, CV 0.93); magnet's polarity 0.53 of the time; A 0.217 → 0.217
+    ±1     off at   5: starts t =   0.6; reversals 1129, interval 4.22 (shortest 0.35, longest 10.9×, CV 0.97); magnet's polarity 0.52 of the time; A -0.561 → -0.561
+    ±1     off at  25: starts t =   0.6; reversals 1439, interval 3.42 (shortest 0.22, longest 13.7×, CV 1.74); magnet's polarity 0.49 of the time; A -2.491 → -2.491
+    ±1     off at 100: starts t =   0.6; reversals 1554, interval 3.12 (shortest 0.23, longest 13.3×, CV 1.52); magnet's polarity 0.50 of the time; A -2.779 → -2.779
+    plain Rikitake started within ~0.2 of its equilibrium also never reverses (A = 1, I1 = k + 0.2: 0 reversals; + 0.3: 18)
+  Circuit (Mag 0.1, from zero current, t = 200):
+    kronspice vs RK4, t ≤ 10: max |ΔI1| 0.0094
+    drive in 366.8 = heat 365.6 + Δstored 1.222; residual -2e-06; engine mismatch -2.8e-05 J
+    energy from the magnets' sources: 2.6e-27 J (stationary), 2.6e-27 J (co-rotating)
+    stationary vs co-rotating magnets: max |ΔI1| 0 (the field, not the magnet's motion, matters)
+    co-rotating magnets of inertia 0.5 = stationary magnets on shafts of inertia 1.5: max |ΔI1| 0
+

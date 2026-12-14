@@ -20,17 +20,20 @@ kronspice, and write a paper. Three layers, then the links between them:
    (`stacked.go`). <- DONE
 6. **Dynamo networks** — N disks, ring and all-to-all (`network.go`,
    layer 8), toward superchrons and pre-reversal weakening. <- DONE (first pass)
+7. **Magnets** — NdFeB magnets under the disks to start and bias the
+   machine (`magnet.go`, layer 9). <- DONE
 
 Paper (Claude Docs): "The Earth as an Electromagnetic Machine: A Kron-Network
 Approach" — https://claude.ai/artifact/KVPScKu6m7MaRCTeu7VEk3. A PDF export,
 the figures and a README are kept in `reference/earth_machine/` (local:
 `reference/` is git-ignored); re-export there whenever the draft changes.
-Sections 1–11,
-Figures 0–11 placed (§9 = stacked design, §10 = dynamo networks) and a coupling diagram, references. Figure numbers in the
+Sections 1–12 (§6.1 = solar wind),
+Figures 0–12 placed (§9 = stacked design, §10 = dynamo networks, §11 = magnets) and a coupling diagram, references. Figure numbers in the
 paper follow reading order; the repo files keep their build order:
 paper Fig. 4 = `fig6_reversal_statistics.png`, Fig. 5 = `fig7_paper107_studies.png`,
 Fig. 6 = `fig4_global_circuit.png`, Fig. 7 = `fig5_schumann.png`,
-Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 9, 10 match).
+Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png`,
+Fig. 12 = `fig12_magnets.png` (Figs. 0–3, 9, 10 match).
 
 ## Files
 - `main.go` — layer 1: two machine elements N1, N2 (shafts as mechanical nodes,
@@ -38,12 +41,19 @@ Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 
   (co-rotating; disk 2 reversed; disk 2 reversed + coil 2 rewound; co-rotating
   + coil 2 rewound = Tesla's opposed fields). Params also carry K (feedback
   coil), GMod/Wd (torque modulation) and Speed (prescribed shaft speeds).
-  Flags: `-layer 0–8`, `-t`, `-dt`, `-csv`, `-data DIR`, `-netdata DIR`.
+  Flags: `-layer 0–9`, `-t`, `-dt`, `-csv`, `-data DIR`, `-netdata DIR`, `-magdata DIR`.
 - `kron_tensor.go` — layer 1 in Kron's tensors: `Params.Kron()` (primitive L, R,
   speed tensors G¹, G² on the circuit's six branches, connection tensor C,
   CᵀZC), `Full()` (frame (q1, q2, θ1, θ2): metric diag(L′, J), speed object
-  Γ), `Rate` = rhs to 2e-15, workless coupling, Christoffel = 0 (homopolar
+  Γ), `Rate` = rhs to 4e-15 (magnet branches as impressed currents), workless coupling, Christoffel = 0 (homopolar
   disk is non-holonomic); printed first at `-layer 1`. `kron_tensor_test.go`.
+- `magnet.go` — layer 9: NdFeB magnets (Params Mag1/Mag2, MagCoRotate, MagJ,
+  MagOff/MagTau): Amperian DC source through a disk sense winding + magnet
+  element on shaft or frame (wf); MagnetCylinder flux (em.MutualCircles);
+  magStat (start, reversals, polarity share, A); `-layer 9`, output
+  `run_output_magnets.txt`. `magnet_test.go`.
+- `magfig.go` — `-magdata DIR`: CSVs for Fig. 12 (mag_start, mag_sweep, mag_A,
+  mag_starter; about 2 min); `viz/plot_magnets.py` draws `viz/fig12_magnets.png`.
 - `studies.go` — task 2 (convergence, two-sample KS), task 3 ((μ, A), bootstrap
   KS vs exponential, precursor ratio, polarity record), task 4a–e.
 - `atmosphere.go` — layer 2: 60 leaky shells (R ∥ C), storm source on the
@@ -55,6 +65,12 @@ Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 
   Legendre, AC sweep (pole, equator), constant-height fit to mode 1.
 - `cavity2.go` — two-height ionosphere: complex heights, complex mode solver,
   Nelder–Mead fit, ladder rebuilt per frequency (series R+L, shunt G+C).
+- `solarwind.go` — layer 2 with the solar wind: magnetospheric generator
+  (Mechanical channel, plasma flow) across dawn/dusk half-caps, Φ by Boyle
+  et al. 1997 from the IMF, cap from the dipole's magnetopause
+  (Chapman–Ferraro, k 0.88; sin²θc = R_E/R_mp), Pedersen R_P = 32/(9π³Σ_P);
+  run with `-layer 2`, output `run_output_solarwind.txt`. `solarwind_test.go`
+  (ladder round-off 1e-5: σ spans 12 decades, tolerances explained there).
 - `coupled.go` — the links (Unified network, ElectricHeight, shielding chain).
 - `ionosphere_nl.go` — layer 7: nonlinear (electron-heated) ionosphere, G(E) = G0/(1+(E/Ep)²),
   two transmitters at 7.8 and 14.3 Hz, four-wave products (2f2 − f1 = 20.8 Hz = mode 3);
@@ -77,6 +93,12 @@ Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 
   `viz/plot_network.py` draws `viz/fig11_networks.png`.
 - `viz/plot_fluid.py` (Fig. 9, the machine as two eddies), `viz/plot_stacked.py`
   (Fig. 10, reads `viz/data/stacked_traces.csv`).
+- `viz/paper_equations.py` — the paper's display equations (1)–(14) as numbered
+  PNGs (ziamath + pymupdf from a scratch dir, not repo deps); the paper carries
+  them as images because its PDF export prints LaTeX blocks as code. Inline
+  symbols use the doc's subscript format. Output kept in `viz/eq/`, which
+  `viz/make_report.py` also places in `earth_machine_report.pdf` (16 pages, solar wind in layer 2,
+  with layers 8 and 9 and the Kron tensor subsection).
 - `figdata.go` — CSVs for the figures (`-data viz/data`, about 7 minutes).
 - `viz/plot_layers.py` — figures 4–8 from the CSVs (matplotlib; 300 dpi).
   `viz/fig0–3` are the earlier figures.
@@ -114,6 +136,11 @@ Layer 2
   R·C_eff = ε0/σ0 = 531 s for ANY profile; 255 MW; Carnegie lag 4.4 min.
 - Two-scale: half below 0.72 km. Land/ocean: same E0 (108 V/m), J ∝ σ0.
   Storms: 23–72 % of the generator current reaches the ionosphere, 0.57–3.9 GW.
+- Solar wind: global V_I unchanged (dawn/dusk ±u average out), polar J
+  ±3 % quiet, ±12 % southward, ±24 % storm; Joule 2 GW (north) – 148 GW
+  (south) – 1.26 TW (storm, upper estimate: Boyle does not saturate);
+  wind inflow = Pedersen + 2u²/R to 2e-10; IMF north→south at the same wind ×22
+  Joule (2.0 → 43.6 GW) at the same kinetic power; weaker dipole: bigger caps, less Joule.
 Layer 3
 - Ladder = Legendre to 4e-4, second order. Constant heights (fit n = 1):
   modes 2–5 up to 10 % low, Q ∝ f. Two-height fit: all five within 2 %,
@@ -147,6 +174,21 @@ Dynamo networks (layer 8)
   lasting ~ the low half-cycle (set by the forcing): six superchrons per
   run, one per minimum, polarity 4 : 2 (not set by the forcing); superchron field
   0.60–0.74 of mean |D| (Tarduno 2001: strong). Rikitake 23, N = 5 ring 43.
+
+Magnets (layer 9)
+- No magnet from I = 0: never starts. Any Mag starts it (t 4.4 at 1e-4, 0.5
+  at 1); magnets deliver 3e-27 J, drives pay all (ledger residual 2e-6).
+- Left on: back torques M·I·Mag break A conservation, A → 0, polarity locks
+  (Mag 0.01: 19 reversals then none; ≥ 0.03: none). Opposed magnets: A
+  swings (±1 at 0.01, ±7 at 0.1), reversals 1.6–4× more frequent; ±0.01–0.3
+  less regular (CV 1.4–1.5, fast flips down to 0.21 vs the free floor 3.45),
+  ±1 clock-like (CV 0.33). Opposed starter slid away: A scrambled (−2.8 to
+  +0.26), keeps reversing as a Rikitake machine of that A.
+- Slid away (τ 1): reversals return only if A was not yet drained (Mag 0.01
+  any t_off; 0.1 at t 5: 384); else stuck near equilibrium (plain Rikitake
+  within ~0.2 of it never reverses).
+- Stationary = co-rotating bit for bit; co-rotating MagJ 0.5 = C 1.5.
+- N42 Ø50×10, 2 mm gap, 3000 rpm: 25 mV at the magnet edge, 14 mV at 50 mm.
 
 ## Engine issue (fixed)
 At a UIC start with inconsistent winding ICs, the imposed point's powers

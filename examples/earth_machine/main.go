@@ -75,6 +75,36 @@ type Params struct {
 	// geometry.
 	Stacked bool
 	KS, KM  float64
+	// Mag1, Mag2 put a permanent (NdFeB) magnet under each disk
+	// (magnet.go): its field through the disk, in units of the field one
+	// unit of coil current makes there. It adds the speed EMF M·ωᵢ·Magᵢ to
+	// loop i and the back torque M·Iᵢ·Magᵢ to shaft i.
+	Mag1, Mag2 float64
+	// MagCoRotate mounts each magnet on its disk's shaft (true) instead of
+	// the frame; MagJ is then the magnet's inertia, added to the shaft's.
+	MagCoRotate bool
+	MagJ        float64
+	// MagOff, MagTau loosen the magnets after the start: from t = MagOff
+	// their coupling falls as e^(−(t−MagOff)/MagTau), a magnet slid away
+	// from its disk (MagTau = 0: the magnets stay).
+	MagOff, MagTau float64
+}
+
+// magAt is the two magnets' coupling at time t.
+func (p Params) magAt(t float64) (float64, float64) {
+	if p.MagTau == 0 || t <= p.MagOff {
+		return p.Mag1, p.Mag2
+	}
+	f := math.Exp(-(t - p.MagOff) / p.MagTau)
+	return p.Mag1 * f, p.Mag2 * f
+}
+
+// shaftC is each shaft's inertia: the disk's, plus a co-rotating magnet's.
+func (p Params) shaftC() float64 {
+	if p.MagCoRotate {
+		return p.C + p.MagJ
+	}
+	return p.C
 }
 
 // Rikitake returns μ = 1, A = 1 from (x, y, z) = (1, 0.5, 1).
@@ -90,7 +120,11 @@ func (p Params) Circuit() (*circuit.Circuit, error) {
 	if p.Stacked {
 		return p.stackedCircuit()
 	}
-	d1 := circuit.NewMachineSpec(2) // disk 1; winding 1 is coil 2 (field on disk 1)
+	nw := 2
+	if p.Mag1 != 0 || p.Mag2 != 0 {
+		nw = 3 // winding 2: a sense winding on the magnet's Amperian current (magnet.go)
+	}
+	d1 := circuit.NewMachineSpec(nw) // disk 1; winding 1 is coil 2 (field on disk 1)
 	d1.L0[0][0], d1.L0[1][1] = 1e-9, p.L
 	d1.G[0][1] = p.Wind2 * p.M
 	// The element books ω·G·i as a voltage drop along each winding. The
@@ -99,20 +133,38 @@ func (p Params) Circuit() (*circuit.Circuit, error) {
 	// −K·M, and its torque iᵀ·G·i = −K·M·I1² is the back torque.
 	d1.G[0][0] = -p.K * p.M
 	d1.IC[0], d1.IC[1] = p.I1, p.I2
-	d2 := circuit.NewMachineSpec(2) // disk 2; winding 1 is coil 1 (field on disk 2)
+	d2 := circuit.NewMachineSpec(nw) // disk 2; winding 1 is coil 1 (field on disk 2)
 	d2.L0[0][0], d2.L0[1][1] = 1e-9, p.L
 	d2.G[0][1] = p.M
 	d2.G[0][0] = -p.K * p.M
 	d2.IC[0], d2.IC[1] = p.I2, p.I1
+	if nw == 3 {
+		// The magnet's field through the disk enters as the coil's does:
+		// speed EMF M·ω·Mag in the disk, back torque M·I·Mag on its shaft.
+		d1.L0[2][2], d1.G[0][2], d1.IC[2] = 1e-9, p.M, p.Mag1
+		d2.L0[2][2], d2.G[0][2], d2.IC[2] = 1e-9, p.M, p.Mag2
+	}
 
-	b := circuit.NewBuilder("Rikitake two-disk dynamo").Domain(exchange.Mechanical, "w1", "w2")
+	mech := []string{"w1", "w2"}
+	if nw == 3 && !p.MagCoRotate {
+		mech = append(mech, "wf") // the frame the magnets stand on
+	}
+	b := circuit.NewBuilder("Rikitake two-disk dynamo").Domain(exchange.Mechanical, mech...)
 	b.MachineModel("disk1", d1).MachineModel("disk2", d2)
-	b.Machine("N1", "disk1", [][2]string{{"a1", "b1"}, {"a2", "c2"}}, "w1", "0")
-	b.Machine("N2", "disk2", [][2]string{{"a2", "b2"}, {"a1", "c1"}}, "w2", "0")
+	w1 := [][2]string{{"a1", "b1"}, {"a2", "c2"}}
+	w2 := [][2]string{{"a2", "b2"}, {"a1", "c1"}}
+	if nw == 3 {
+		w1, w2 = append(w1, [2]string{"m1a", "m1b"}), append(w2, [2]string{"m2a", "m2b"})
+	}
+	b.Machine("N1", "disk1", w1, "w1", "0")
+	b.Machine("N2", "disk2", w2, "w2", "0")
 	b.Resistor("R1", "b1", "c1", p.R).Resistor("R2", "b2", "c2", p.R)
 	// The loops float; reference every loop node (UIC fixes winding currents).
 	for _, n := range []string{"a1", "b1", "c1", "a2", "b2", "c2"} {
 		b.Resistor("RREF"+n, n, "0", 1e7)
+	}
+	if nw == 3 {
+		p.magnets(b)
 	}
 	p.shafts(b)
 	return b.Build()
@@ -135,7 +187,7 @@ func (p Params) shafts(b *circuit.Builder) {
 			b.Add(e, w.node, "0")
 			continue
 		}
-		b.CapacitorIC("C"+n, w.node, "0", p.C, w.w0)
+		b.CapacitorIC("C"+n, w.node, "0", p.shaftC(), w.w0)
 		b.Resistor("RW"+n, w.node, "0", 1e9) // DC path; windage 1e-9, negligible
 		td := circuit.Element{Name: "TD" + n, Kind: circuit.CurrentSource, Value: w.tq, HasDC: true, Channel: exchange.Mechanical}
 		if p.GMod != 0 {
@@ -184,7 +236,7 @@ func (p Params) RunCircuit(tEnd, dt float64) (Trace, float64, error) {
 // stored (shaft kinetic + coil magnetic) energy, and the residual.
 func (p Params) Books(tr Trace) (in, heat, dStored, residual float64) {
 	stored := func(k int) float64 {
-		return 0.5*p.C*(tr.W1[k]*tr.W1[k]+tr.W2[k]*tr.W2[k]) + 0.5*p.L*(tr.I1[k]*tr.I1[k]+tr.I2[k]*tr.I2[k])
+		return 0.5*p.shaftC()*(tr.W1[k]*tr.W1[k]+tr.W2[k]*tr.W2[k]) + 0.5*p.L*(tr.I1[k]*tr.I1[k]+tr.I2[k]*tr.I2[k])
 	}
 	for k := 2; k < len(tr.T); k++ {
 		dt := tr.T[k] - tr.T[k-1]
@@ -225,15 +277,16 @@ func (p Params) rhs(t float64, s [4]float64) [4]float64 {
 	if p.Stacked {
 		ks, km = p.K+p.KS, p.KM
 	}
-	e1 := -p.R*i1 + p.Wind2*p.M*w1*i2 + ks*p.M*w1*i1
-	e2 := -p.R*i2 + p.M*w2*i1 + ks*p.M*w2*i2
+	m1, m2 := p.magAt(t)
+	e1 := -p.R*i1 + p.Wind2*p.M*w1*i2 + ks*p.M*w1*i1 + p.M*w1*m1
+	e2 := -p.R*i2 + p.M*w2*i1 + ks*p.M*w2*i2 + p.M*w2*m2
 	// L·[[1, km], [km, 1]]·İ = e
 	d := p.L * (1 - km*km)
 	return [4]float64{
 		(e1 - km*e2) / d,
 		(e2 - km*e1) / d,
-		(p.G1 + g - p.Wind2*p.M*i1*i2 - ks*p.M*i1*i1) / p.C,
-		(p.G2 + g - p.M*i1*i2 - ks*p.M*i2*i2) / p.C,
+		(p.G1 + g - p.Wind2*p.M*i1*i2 - ks*p.M*i1*i1 - p.M*i1*m1) / p.shaftC(),
+		(p.G2 + g - p.M*i1*i2 - ks*p.M*i2*i2 - p.M*i2*m2) / p.shaftC(),
 	}
 }
 
@@ -320,11 +373,18 @@ func main() {
 	tEnd := flag.Float64("t", 1000, "run length (dimensionless time)")
 	dt := flag.Float64("dt", 0.01, "time step")
 	csv := flag.String("csv", "", "write the co-rotating circuit trace to this CSV")
-	layer := flag.Int("layer", 0, "run one part only (1 geodynamo, 2 atmospheric circuit, 3 cavity, 4 layer-1 studies, 5 the layers linked, 6 stacked design, 7 nonlinear ionosphere, 8 N-disk dynamo networks); 0 runs all")
+	layer := flag.Int("layer", 0, "run one part only (1 geodynamo, 2 atmospheric circuit, 3 cavity, 4 layer-1 studies, 5 the layers linked, 6 stacked design, 7 nonlinear ionosphere, 8 N-disk dynamo networks, 9 NdFeB magnets); 0 runs all")
 	nlData := flag.String("nldata", "", "layer 7: also write its waveforms and spectra (CSV) to this directory")
 	data := flag.String("data", "", "write the figure data (CSV) to this directory and exit")
 	netData := flag.String("netdata", "", "write the layer-8 figure data (CSV) to this directory and exit")
+	magData := flag.String("magdata", "", "write the layer-9 figure data (CSV) to this directory and exit")
 	flag.Parse()
+	if *magData != "" {
+		if err := writeMagnetData(*magData); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if *netData != "" {
 		if err := writeNetworkData(*netData); err != nil {
 			log.Fatal(err)
@@ -343,6 +403,9 @@ func main() {
 		}
 		if err := runAtmosphereRefined(); err != nil {
 			log.Fatalf("layer 2 refinements: %v", err)
+		}
+		if err := runSolarWind(); err != nil {
+			log.Fatalf("layer 2 solar wind: %v", err)
 		}
 	}
 	if *layer == 0 || *layer == 3 {
@@ -371,6 +434,11 @@ func main() {
 	if *layer == 0 || *layer == 8 {
 		if err := runNetwork(); err != nil {
 			log.Fatalf("dynamo networks: %v", err)
+		}
+	}
+	if *layer == 0 || *layer == 9 {
+		if err := runMagnets(); err != nil {
+			log.Fatalf("layer 9: %v", err)
 		}
 	}
 	if *layer == 0 || *layer == 4 {
