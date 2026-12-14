@@ -382,6 +382,8 @@ func main() {
 		return
 	}
 
+	runKronEquation()
+
 	k2, per := Equilibrium(1)
 	fmt.Println("Rikitake two-disk dynamo (μ = 1, A = 1) — the geodynamo as a Kron machine")
 	fmt.Printf("  equilibrium: I1² = k² = %.6f (the golden ratio), natural period 2π/√(k²+k⁻²) = %.4f\n\n", k2, per)

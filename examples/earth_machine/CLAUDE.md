@@ -39,6 +39,11 @@ Fig. 8 = `fig8_layers_linked.png`, Fig. 11 = `fig11_networks.png` (Figs. 0–3, 
   + coil 2 rewound = Tesla's opposed fields). Params also carry K (feedback
   coil), GMod/Wd (torque modulation) and Speed (prescribed shaft speeds).
   Flags: `-layer 0–8`, `-t`, `-dt`, `-csv`, `-data DIR`, `-netdata DIR`.
+- `kron_tensor.go` — layer 1 in Kron's tensors: `Params.Kron()` (primitive L, R,
+  speed tensors G¹, G² on the circuit's six branches, connection tensor C,
+  CᵀZC), `Full()` (frame (q1, q2, θ1, θ2): metric diag(L′, J), speed object
+  Γ), `Rate` = rhs to 2e-15, workless coupling, Christoffel = 0 (homopolar
+  disk is non-holonomic); printed first at `-layer 1`. `kron_tensor_test.go`.
 - `studies.go` — task 2 (convergence, two-sample KS), task 3 ((μ, A), bootstrap
   KS vs exponential, precursor ratio, polarity record), task 4a–e.
 - `atmosphere.go` — layer 2: 60 leaky shells (R ∥ C), storm source on the
