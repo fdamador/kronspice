@@ -117,6 +117,39 @@ result, because a cam on the same axle still makes U_B a function of θ
 alone. Over loads from 1 kΩ to open circuit, B removed and B fitted
 differ by at most 0.4 W of input, and B fitted is always the higher.
 
+**B set per load (FDA's load matching).** As the coil load rises, A
+drags the shaft harder every turn, and B is set to repel harder to
+match it (`go run ./examples/magnet_motor -match`, `results/loadmatch.csv`,
+`loadmatch_angle.csv`, `viz/loadmatch.py`). For each load B is the large
+ring at two settings: *matched*, with the spacing set so B's peak push
+torque equals A's drag at that load (6·W_B(g) = |T_A|), and *maximum*, at
+1 mm. Torques are folded onto one pole pitch against the angle from like
+poles facing:
+
+![load matched](viz/loadmatch.png)
+
+| load | A's drag | B setting | B mean | A + B mean | motor input | coil output |
+|---|---|---|---|---|---|---|
+| 3000 Ω | −0.0850 N·m | off | 0 | −0.0850 | 71.68 W | 31.80 W |
+| | | matched, 88.7 mm | −0.0000 | −0.0850 | 71.68 W | 31.77 W |
+| | | maximum, 1 mm | −0.0073 | −0.0922 | 72.38 W | 31.85 W |
+| 2000 Ω | −0.1271 N·m | off | 0 | −0.1271 | 89.78 W | 47.40 W |
+| | | matched, 84.6 mm | +0.0000 | −0.1271 | 89.78 W | 47.45 W |
+| | | maximum, 1 mm | +0.0090 | −0.1180 | 90.55 W | 47.54 W |
+| 1000 Ω | −0.2519 N·m | off | 0 | −0.2519 | 144.90 W | 93.26 W |
+| | | matched, 77.8 mm | −0.0000 | −0.2519 | 144.92 W | 93.13 W |
+| | | maximum, 1 mm | +0.0061 | −0.2456 | 145.85 W | 93.53 W |
+
+The matched spacings are wide (71–89 mm) because B's push only has to
+reach A's drag, 0.085–0.25 N·m, and repulsion at 1 mm is about 2000
+times that. A's torque swings with the coil current and cogging but
+averages to its drag over each pitch. B's push is against the rotation
+while the like poles close (red) and with it while they part (green),
+and averages to zero at every setting. The 500 Ω load ran with B off
+(259.82 W in, 178.68 W out, −0.493 N·m) but not with B fitted: Newton
+failed partway in both settings, also at 500 and 600 steps per cycle
+(kept in the CSV as errors).
+
 For B to give a mean torque, the spacing would have to be moved by
 something outside the shaft, an actuator with its own supply. Its
 energy would then have to go on the ledger as another input. It is not
@@ -163,6 +196,7 @@ on parent commit `7f476d0`.
 | `go run ./examples/magnet_motor` | the diagram's design, printed | ≈ 5 s |
 | `go run ./examples/magnet_motor -sweep` | `results/sweeps.csv`, stdout in `run_output.txt` | ≈ 10 min |
 | `go run ./examples/magnet_motor -evolve -pop 24 -gens 12 -seed 1` | `results/front.csv` | ≈ 15 min |
+| `go run ./examples/magnet_motor -match` | `results/loadmatch.csv`, `loadmatch_angle.csv`, `loadmatch_output.txt` | ≈ 1 min |
 | `go test ./examples/magnet_motor` | the three acceptance tests below | ≈ 30 s |
 
 **Declared values** (`params.go`; none fitted to the result):
@@ -269,4 +303,5 @@ and the coil load power, with B fitted and removed.
 | `ga.go` | NSGA-II problem |
 | `main.go` | sweeps, evolution, CSV |
 | `results/` | `sweeps.csv`, `front.csv`, `run_output.txt` |
+| `match.go` | B set per load (matched, maximum), torque folded onto one pole pitch |
 | `viz/` | design diagram (and `draw_diagram.py`), typeset equations, charts, B's torque against angle (`torque_angle.py`) |
