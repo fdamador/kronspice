@@ -83,9 +83,32 @@ it cannot. Stage B in three sizes, from as big as A to a 60 mm ring with
 Cancelling A's load would need a mean of −0.252 N·m from B. Every
 measured mean is at most 0.012 N·m in size and scatters in sign. That
 leftover is integration error, at most 2.4e-5 of B's peak power. The
-reason is that B's torque is the slope of an energy that repeats every
-60°. Over a whole turn it pushes as much as it pulls, whatever its size,
-spacing or phase: ∫T_B dθ = U_B(θ0) − U_B(θ0 + 2π) = 0. A bigger B and
+reason is how repelling magnets act on a turning shaft. Where like
+poles meet, B's magnets push the rings apart; they do not pull. But the
+push acts at an angle, so its turning effect changes sign:
+
+- **Approach.** As a rotor magnet closes on a like stator pole, the
+  push has a component against the rotation. B brakes the shaft, and the
+  motor has to do work to squeeze the like poles together. That work is
+  stored in the field (U_B rises to its peak with the poles facing).
+- **Departure.** Past the facing point the same push has a component
+  along the rotation. B drives the shaft and gives the stored energy
+  back.
+
+The two are equal, because the torque is the slope of that stored
+energy, T_B = −dU_B/dθ, and the shaft comes back to the same position:
+∫T_B dθ = U_B(θ0) − U_B(θ0 + 2π) = 0, whatever B's size, spacing or
+phase. With alternating poles (N S N S …) unlike poles face each other
+halfway between, at ±30°, which is the energy's low point; with all
+magnets facing the same way the pattern repeats every 30° instead, and
+the result is the same.
+
+![B torque against angle](viz/torque_angle.png)
+
+The plot is medium B at 4 mm, the case of `TestStageBNetZero`
+(`viz/torque_angle.py`, from the same W_B as `params.go`; its 161.4 N·m
+peak equals the simulation's). The red area (braking on approach) equals
+the green area (driving on departure). A bigger B and
 a closer spacing raise B's torque swing, up to 2000 times A's load
 torque, but not its average. The swing shakes the shaft (16 % speed
 ripple), and the motor then draws slightly more, up to +0.95 W. The
@@ -246,4 +269,4 @@ and the coil load power, with B fitted and removed.
 | `ga.go` | NSGA-II problem |
 | `main.go` | sweeps, evolution, CSV |
 | `results/` | `sweeps.csv`, `front.csv`, `run_output.txt` |
-| `viz/` | design diagram (and `draw_diagram.py`), typeset equations, charts |
+| `viz/` | design diagram (and `draw_diagram.py`), typeset equations, charts, B's torque against angle (`torque_angle.py`) |
