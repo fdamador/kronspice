@@ -148,7 +148,30 @@ while the like poles close (red) and with it while they part (green),
 and averages to zero at every setting. The 500 Ω load ran with B off
 (259.82 W in, 178.68 W out, −0.493 N·m) but not with B fitted: Newton
 failed partway in both settings, also at 500 and 600 steps per cycle
-(kept in the CSV as errors).
+(kept in the CSV as errors). The failure is not caused by B's forces: B
+removed but its rings' inertia added to the motor (J 0.0016 → 0.0083
+kg·m²) fails the same way at the same time. It is a solver limit with
+the heavier flywheel at this load.
+
+**Audit (16 December 2026, after FDA's "something is wrong").**
+
+- *B by forces, not energy* (`viz/dipole_check.py`): the 24 magnets as
+  point dipoles, the force on each rotor magnet from each stator magnet
+  summed directly from the dipole force law, torque Σ(r × F). Alternating
+  poles: peak 318 N·m, mean over a turn 0 (by symmetry). All like poles
+  facing (every pair always repels): peak 316 N·m, mean 4e-15 N·m, while
+  the outward repelling push averages 3,090 N. The push is radial, along
+  the line from the shaft, so it turns into torque only through its small
+  sideways part, which reverses on approach and departure.
+- *Generator energy*: A's shaft power equals coil output plus coil copper
+  loss (1000 Ω: 93.27 W against 93.26 + 0.08 W; the difference is the
+  window: whole turns against the full window).
+- *Matched rows equal B off* because at the matched spacing B's peak is
+  only 0.08–0.25 N·m; that is what matching the drag means.
+
+If net shaft torque were zero, the motor would draw its no-load input:
+the open-circuit run gives 120 V, 0.573 A, 35.85 W, 0.069 kVA, PF 0.52
+at 3591 rpm (21.7 W motor copper, 14.1 W friction).
 
 For B to give a mean torque, the spacing would have to be moved by
 something outside the shaft, an actuator with its own supply. Its
