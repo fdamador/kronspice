@@ -200,6 +200,8 @@ func (d Design) Adapt(rs RunSpec) RunSpec {
 type Result struct {
 	Meters
 	T, W, TBw, Vs, Is, VL []float64 // window waveforms
+	TAw, TMw              []float64 // A's and the motor's torque on the shaft [N·m], + = forward
+	Theta                 []float64 // shaft angle from t = 0 (the N elements' θ) [rad]
 }
 
 // RunningSpeed finds the steady shaft speed quickly: stage B, whose
@@ -392,7 +394,17 @@ func (d Design) Run(ctx context.Context, rs RunSpec) (Result, error) {
 	m.Stalled = m.Omega < 0.5*d.Sync()
 
 	r := Result{Meters: m}
+	thAbs := 0.0
+	for k := 1; k < k0 && k < len(t); k++ {
+		thAbs += 0.5 * (w[k] + w[k-1]) * (t[k] - t[k-1])
+	}
 	for k := k0; k < len(t); k++ {
+		if k > 0 {
+			thAbs += 0.5 * (w[k] + w[k-1]) * (t[k] - t[k-1])
+		}
+		r.Theta = append(r.Theta, thAbs)
+		r.TAw = append(r.TAw, ta[k])
+		r.TMw = append(r.TMw, tm[k])
 		r.T = append(r.T, t[k])
 		r.W = append(r.W, w[k])
 		r.TBw = append(r.TBw, tb[k])
