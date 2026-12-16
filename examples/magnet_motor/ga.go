@@ -31,7 +31,7 @@ var space = evo.Space{
 
 // FromGenes decodes a gene vector.
 func FromGenes(x []float64) Design {
-	d := Default()
+	d := base
 	d.RB, d.LB, d.TB, d.GB = x[0], x[1], x[2], x[3]
 	d.PhiB = (x[4] - 1) * math.Pi / 180
 	d.CamDg, d.CamPsi = x[5]*d.GB, d.PhiB // widest when like poles face

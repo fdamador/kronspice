@@ -220,7 +220,53 @@ on parent commit `7f476d0`.
 | `go run ./examples/magnet_motor -sweep` | `results/sweeps.csv`, stdout in `run_output.txt` | ≈ 10 min |
 | `go run ./examples/magnet_motor -evolve -pop 24 -gens 12 -seed 1` | `results/front.csv` | ≈ 15 min |
 | `go run ./examples/magnet_motor -match` | `results/loadmatch.csv`, `loadmatch_angle.csv`, `loadmatch_output.txt` | ≈ 1 min |
-| `go test ./examples/magnet_motor` | the three acceptance tests below | ≈ 30 s |
+| `go run ./examples/magnet_motor -design examples/magnet_motor/design.csv -results r.csv` | one design file run, one results row | ≈ 5 s |
+| `go run ./examples/magnet_motor -template my_design.csv` | a fresh design file with the defaults | instant |
+| `go test ./examples/magnet_motor` | the acceptance tests below and the design-file tests | ≈ 30 s |
+
+**The design file (`design.csv`).** Every physical dimension and setting
+is one row: `name,value,unit,description`. Edit the value column only, in
+the row's unit (millimetres, µF, degrees; diameters, not radii). The rows
+cover the supply; the drive motor's electrical values (it is Hoffmann's
+motor, given by its inductances and resistances, not by dimensions) and
+inertia; generator A's ring diameter, stack length, magnet thickness, air
+gap, tooth width, cogging; the coils' turns, winding window, fill factor,
+end-turn length, wire resistivity and load; stage B fitted or not, its
+ring diameter, stack length, magnet thickness, spacing, phase and cam; the
+rotor build (back-iron thickness, shaft diameter, spoke count, width and
+thickness, all counted in the shaft inertia); the materials (remanence,
+recoil permeability, densities); and the time stepping. The template is
+the diagram's design and reproduces its run exactly. The pole count (12)
+is FDA's design and fixes the circuit, so it is not a row.
+
+A file is checked before it runs: every row must appear once, a value must
+be a number inside the range the error message states, whole numbers where
+they must be, and the geometry must fit (magnets and back iron outside the
+shaft, the cam never closing B's spacing, M² < Ls·Lr). Any failure names the
+line and runs nothing.
+
+With `-design`, `-sweep`, `-match` and `-evolve` start from the file's
+design instead of the default.
+
+**For an outside optimizer** (one program writes design files, this one
+simulates them): run the built program non-interactively,
+`go build -o magnet_motor ./examples/magnet_motor`, then
+`./magnet_motor -design d.csv -results r.csv`. The results file is a
+header and one row: `status`, the net mean torque of A and B
+(`TA_plus_TB_Nm`), the books residual and shaft drift as fractions of
+input, then every column of `sweeps.csv` (input V, A, W, kVA, PF, rpm,
+coil V, A, W, efficiency, every loss and the books). Exit codes:
+
+| Code | `status` | Meaning |
+|---|---|---|
+| 0 | `ok` | ran; books closed within 0.5 % of input, shaft settled within 1 % |
+| 2 | (no results file) | design file unusable; stderr names the rows |
+| 3 | `simulation_failed` | the transient did not run (the `error` column says why) |
+| 4 | `books_not_closed` or `shaft_not_settled` | ran, but the numbers fail the acceptance checks; do not score them |
+| 1 | | other errors (files, flags) |
+
+`go run` reports every non-zero code as 1, so use the built program when
+the code matters.
 
 **Declared values** (`params.go`; none fitted to the result):
 
@@ -234,7 +280,8 @@ on parent commit `7f476d0`.
 | A, declared fractions | coil inductance swing 10 % of mean; cogging 0.01 of the gap energy | declared, not measured |
 | Stage B (diagram) | radius 40 mm, length 30 mm, magnets 5 mm, spacing 10 mm, phase 0, no cam | declared; swept and evolved |
 | B sweep sizes | small 40/30/5 mm, medium 50/40/8 mm, large 60/50/12 mm (radius/length/magnet) | declared |
-| Steel back iron | 7850 kg/m³, counted in shaft inertia | declared |
+| Steel back iron | 7850 kg/m³, as thick as the magnets, counted in shaft inertia | declared |
+| Shaft, spokes | shaft 16 mm; spokes 0 (not counted) by default | declared; rows of `design.csv` |
 
 **Numerical aids, and why each one cannot make energy:**
 
@@ -324,7 +371,8 @@ and the coil load power, with B fitted and removed.
 | `params.go` | declared values; A's flux, coil L and R, cogging; B's energy W_B(g), cam, inertia |
 | `machine.go` | the three N elements on one shaft, the meters, the books and settle checks |
 | `ga.go` | NSGA-II problem |
-| `main.go` | sweeps, evolution, CSV |
+| `main.go` | sweeps, evolution, CSV, design-file runs and exit codes |
+| `design_csv.go`, `design.csv` | the design file: rows, units, ranges, checks; the template |
 | `results/` | `sweeps.csv`, `front.csv`, `run_output.txt` |
 | `match.go` | B set per load (matched, maximum), torque folded onto one pole pitch |
 | `viz/` | design diagram (and `draw_diagram.py`), typeset equations, charts, B's torque against angle (`torque_angle.py`) |
