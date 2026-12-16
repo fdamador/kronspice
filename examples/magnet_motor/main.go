@@ -7,6 +7,14 @@
 //
 //	go run ./examples/magnet_motor -sweep          # FDA's question: B size × spacing, phase, cam, load
 //	go run ./examples/magnet_motor -evolve         # NSGA-II: least input W, most coil W
+//	go run ./examples/magnet_motor -template design.csv               # write the design file
+//	go run ./examples/magnet_motor -design design.csv -results r.csv  # run one design file
+//
+// Exit codes of a -design run (for an outside optimizer): 0 run done and
+// books closed; 2 design file unusable (message names the rows); 3
+// simulation failed; 4 simulation ran but the energy books did not close
+// or the shaft had not settled (results written, status says which);
+// 1 any other error (files, flags).
 package main
 
 import (
@@ -63,31 +71,31 @@ var gaps = []float64{1e-3, 2e-3, 4e-3, 8e-3, 16e-3, 30e-3}
 
 func sweepCases() []Case {
 	var cs []Case
-	off := Default()
+	off := base
 	off.BOn = false
 	cs = append(cs, Case{Group: "size_gap", Name: "B off", D: off})
 	for _, s := range sizes {
 		for _, g := range gaps {
-			d := Default()
+			d := base
 			d.RB, d.LB, d.TB, d.GB = s.R, s.L, s.T, g
 			cs = append(cs, Case{Group: "size_gap", Name: fmt.Sprintf("%s, %.0f mm", s.Name, g*1e3), D: d})
 		}
 	}
 	for _, ph := range []float64{0, 10, 20, 30, 40, 50} {
-		d := Default()
+		d := base
 		d.RB, d.LB, d.TB, d.GB = 0.05, 0.04, 0.008, 4e-3
 		d.PhiB = ph * math.Pi / 180
 		cs = append(cs, Case{Group: "phase", Name: fmt.Sprintf("medium 4 mm, φB %.0f°", ph), D: d})
 	}
 	for _, cam := range []float64{0, 1e-3, 2e-3, 3e-3} {
-		d := Default()
+		d := base
 		d.RB, d.LB, d.TB, d.GB = 0.06, 0.05, 0.012, 4e-3
 		d.CamDg, d.CamPsi = cam, d.PhiB
 		cs = append(cs, Case{Group: "cam", Name: fmt.Sprintf("large 4 mm, cam ±%.0f mm", cam*1e3), D: d})
 	}
 	for _, rl := range []float64{300, 1000, 3000, 1e9} {
 		for _, on := range []bool{false, true} {
-			d := Default()
+			d := base
 			d.RL = rl
 			d.BOn = on
 			d.RB, d.LB, d.TB, d.GB = 0.06, 0.05, 0.012, 4e-3
@@ -168,7 +176,36 @@ func main() {
 	gens := flag.Int("gens", 12, "generations")
 	seed := flag.Uint64("seed", 1, "seed")
 	out := flag.String("out", "examples/magnet_motor/results", "output directory")
+	design := flag.String("design", "", "design file (CSV) to run; also the base of -sweep, -match, -evolve")
+	results := flag.String("results", "", "with -design: write the run's meters to this CSV (one row)")
+	template := flag.String("template", "", "write the default design file to this path and exit")
 	flag.Parse()
+	if *template != "" {
+		f, err := os.Create(*template)
+		if err == nil {
+			err = WriteDesign(f, Default(), DefaultRun())
+			if cerr := f.Close(); err == nil {
+				err = cerr
+			}
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	rs := DefaultRun()
+	if *design != "" {
+		d, r, err := LoadDesign(*design)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(2)
+		}
+		base, rs = d, r
+		if !*sweep && !*evolve && !*match {
+			os.Exit(runDesignFile(*design, d, r, *results))
+		}
+	}
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
@@ -181,14 +218,14 @@ func main() {
 		return
 	}
 	if !*sweep && !*evolve {
-		d := Default()
-		r, err := d.Run(context.Background(), DefaultRun())
+		d := base
+		r, err := d.Run(context.Background(), rs)
 		printCases([]Case{{Name: "default design (diagram)", D: d, R: r, Err: err}})
 		return
 	}
 	if *sweep {
 		cs := sweepCases()
-		runAll(cs, DefaultRun())
+		runAll(cs, rs)
 		for _, g := range []string{"size_gap", "phase", "cam", "load"} {
 			fmt.Printf("\n== %s ==\n", g)
 			var sub []Case
@@ -239,4 +276,70 @@ func main() {
 			fmt.Fprintln(os.Stderr, err)
 		}
 	}
+}
+
+// Status of a design-file run, as written in the results file.
+const (
+	StatusOK        = "ok"
+	StatusSimFailed = "simulation_failed"
+	StatusBooks     = "books_not_closed"
+	StatusDrift     = "shaft_not_settled"
+)
+
+// runDesignFile runs one design file, prints the meters, writes the
+// results row and returns the exit code.
+func runDesignFile(path string, d Design, rs RunSpec, results string) int {
+	r, err := d.Run(context.Background(), rs)
+	c := Case{Group: "design", Name: path, D: d, R: r, Err: err}
+	printCases([]Case{c})
+	status, code := StatusOK, 0
+	m := r.Meters
+	switch {
+	case err != nil:
+		status, code = StatusSimFailed, 3
+	case math.Abs(m.Residual) > TolResidual*m.Pin:
+		status, code = StatusBooks, 4
+	case math.Abs(m.Drift) > TolDrift*m.Pin:
+		status, code = StatusDrift, 4
+	}
+	if results != "" {
+		if werr := writeResults(results, c, status); werr != nil {
+			fmt.Fprintln(os.Stderr, werr)
+			return 1
+		}
+	}
+	if code != 0 {
+		fmt.Fprintf(os.Stderr, "status %s\n", status)
+	}
+	return code
+}
+
+// resultsHeader is the -results file: status, the run's meters (the
+// sweep columns) and the net mean torque of A and B together.
+func resultsHeader() []string {
+	return append([]string{"status", "TA_plus_TB_Nm", "residual_rel", "drift_rel"}, header...)
+}
+
+func writeResults(path string, c Case, status string) error {
+	m := c.R.Meters
+	f := func(x float64) string { return strconv.FormatFloat(x, 'g', 6, 64) }
+	rel := func(x float64) string {
+		if m.Pin == 0 {
+			return ""
+		}
+		return f(x / m.Pin)
+	}
+	fh, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	w := csv.NewWriter(fh)
+	_ = w.Write(resultsHeader())
+	_ = w.Write(append([]string{status, f(m.TA + m.TB), rel(m.Residual), rel(m.Drift)}, row(c)...))
+	w.Flush()
+	if err := w.Error(); err != nil {
+		fh.Close()
+		return err
+	}
+	return fh.Close()
 }

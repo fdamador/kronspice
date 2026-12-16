@@ -99,7 +99,7 @@ func runRetry(cs []Case) {
 func runMatch(out string) error {
 	var off []Case
 	for _, rl := range matchLoads {
-		d := Default()
+		d := base
 		d.RL, d.BOn = rl, false
 		off = append(off, Case{Group: "match", Name: fmt.Sprintf("load %g Ω, B off", rl), D: d})
 	}
