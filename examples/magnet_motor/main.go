@@ -163,6 +163,7 @@ func printCases(cs []Case) {
 func main() {
 	sweep := flag.Bool("sweep", false, "run the B size × spacing, phase, cam and load sweeps")
 	evolve := flag.Bool("evolve", false, "run NSGA-II (least input W, most coil W)")
+	match := flag.Bool("match", false, "B set per load to repel as hard as A drags (FDA), torque against angle")
 	pop := flag.Int("pop", 24, "population")
 	gens := flag.Int("gens", 12, "generations")
 	seed := flag.Uint64("seed", 1, "seed")
@@ -171,6 +172,13 @@ func main() {
 	if err := os.MkdirAll(*out, 0o755); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
+	}
+	if *match {
+		if err := runMatch(*out); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 	if !*sweep && !*evolve {
 		d := Default()
