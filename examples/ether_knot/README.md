@@ -144,6 +144,72 @@ pencil, `ring.py`) up to the time the first echo from the wall returns:
   for ℓ = 1 fm, 6.7×10²² Hz. The squashing-to-breathing ratio, about 3,
   needs no constant at all.
 
+## Stress: what pushes and what pulls
+
+```
+go run ./examples/ether_knot -stress examples/ether_knot/stress    # ~2 min, three grids in parallel
+python3 examples/ether_knot/viz/stress.py examples/ether_knot/stress/stress_b8_h0.07.csv examples/ether_knot/stress/stress.png
+```
+
+**The tensor** (`stress.go`). Strain is the field's configuration (the
+bending ∂n and the twist B_n), stiffness the constants κ2 and κ4, and
+stress the force the ether pushes back with:
+
+```
+T_ij = 2κ2 ∂_i n·∂_j n + 2κ4 Σ_l F_il F_jl − δ_ij e,     F_ij = n·(∂_i n × ∂_j n)   (pressure positive)
+```
+
+- The magnetic term alone is **Maxwell's magnetic stress** κ4(δ_ij|B|² −
+  2B_iB_j), with 1/2μ0 → κ4: pressure across the field lines, tension
+  along them, trace +e4. It pushes outward everywhere
+  (`TestStressParts`, on the knotted light itself, to 1e-9).
+- The stiffness term alone has trace −e2: it pulls inward everywhere.
+  This is the **Poincaré stress**. Poincaré (1906) had to add
+  non-electromagnetic stresses to hold a charged electron together against
+  its own field, and κ2 plays that role for the knot.
+- A static object must have ∂_i T_ij = 0 at every point and ∫T_ij d³x = 0
+  (von Laue's condition); the trace of the second is Derrick's virial.
+
+**Results** (box 8 ℓ; integrals divided by the energy E):
+
+| h (ℓ) | E | ∫T_zz | ∫(T_ρρ + T_φφ) | ∫T_ρz | ∫tr T | outward share ∫(tr T)₊ | force residual ρ ≥ 0.3 ℓ | ρ < 0.3 ℓ |
+|---|---|---|---|---|---|---|---|---|
+| 0.14 | 530.7 | +0.022 | +0.062 | 1e-18 | +0.084 | 0.251 | 0.067 | 0.87 |
+| 0.10 | 540.6 | +0.010 | +0.034 | 4e-18 | +0.044 | 0.224 | 0.036 | 0.68 |
+| 0.07 | 545.3 | +0.005 | +0.022 | 3e-17 | +0.028 | 0.213 | 0.013 | 0.67 |
+
+- **The stresses balance.** Every von Laue integral falls towards zero as
+  the grid is refined (∫T_zz as h²: 0.022 → 0.010 → 0.005), and the local
+  force ∂_i T_ij is 1.3 % of its separate terms at h = 0.07, falling as
+  h². The knot is held by its own stresses, with nothing from outside.
+- **Next to the axis** (ρ < 0.3 ℓ) the radial balance (T_ρρ − T_φφ)/ρ
+  is a small difference of large terms, and the grid's axis treatment does
+  not converge there (0.87 → 0.67). The radial integral 2π∫T_φφ dρdz,
+  which weights the axis heavily, falls only as h (−0.060, −0.045,
+  −0.032). Both are limits of the axisymmetric grid, recorded.
+- **The shape: a pushing core inside a pulling shell.** The pressure
+  p = tr T/3 is positive in an oblate core round the centre, peaking at
+  16.8 √(κ2κ4)/ℓ³ at the origin, and changes sign at 1.61 ℓ in the
+  equator plane and 1.17 ℓ on the axis. Beyond that the ether pulls
+  inward, weakly (−0.39 at most) but over a large volume. The core holds
+  0.21 of the energy in outward pressure and the shell balances it. The
+  magnetic part sits at the centre and the stiffness reaches further out
+  (`stress/stress.png`). The shear T_ρz has four lobes, odd in z.
+- **The same shape as the proton.** The proton's pressure, extracted from
+  deeply virtual Compton scattering (Burkert, Elouadrhiri & Girod,
+  *Nature* 557, 396, 2018), is repulsive in a core out to about 0.6 fm,
+  with a central value of about 10³⁵ Pa, and binding beyond, with
+  ∫p d³r = 0 (Polyakov 2003). The Skyrme model's nucleon has the same
+  form (Cebulla et al. 2007). A positive core in a negative shell is what
+  von Laue's condition requires of any object that a pushing field and a
+  pulling stiffness hold together, so the match is structural. It is not
+  evidence that the proton is an ether knot.
+- **Units.** Set to the proton (E = 938 MeV, so √(κ2κ4) = 1.71 MeV, and
+  the sign change at 0.6 fm, so ℓ = 0.37–0.51 fm between the equator and
+  the axis), the central pressure is 3–9×10³⁴ Pa, the order Burkert et al.
+  report. That uses up both constants, so, as with the knot's tone, it is
+  a scale and not a prediction.
+
 ## What this means
 
 A nonlinear ether of this kind does what linear Maxwell cannot: it holds
@@ -179,6 +245,8 @@ the electromagnetic field of `em/fdtd.go`.
 | `TestEtherCurvatureIsKnottedLight` | B_n of Rañada's map = −16 × his knotted B, at four points | 1e-6 |
 | `TestGradient` | analytic gradients of the 3-D and axisymmetric energies against finite differences | 1e-6; 1e-5 |
 | `TestAxiEqualsThreeD` | axisymmetric and 3-D energies of the same field (E4 converges as h²) | 1 %; 6 % |
+| `TestStressParts` | magnetic part = Maxwell's magnetic stress κ4(δ\|B\|² − 2BB), trace +e4; stiffness part trace −e2 (Rañada's map, three points) | 1e-9 |
+| `TestStressLaue` | coarse grid (h = 0.15): von Laue integrals small, local force residual (ρ ≥ 0.3 ℓ) ≤ 0.15 and below half the start's | 0.12; 0.15 |
 | `TestVibrations` | coarse grid: the two zero modes at ω² ≈ 0; a squashing push rings at ω ≈ 1.45 c/ℓ (zero crossings) | 0.02; 0.15 |
 | `TestEtherHoldsKnot` | coarse grid: both terms settle near the virial balance with a core ~ℓ; magnetic only spreads; stiffness only shrinks, then unties through the lattice | 0.2; ×1.1; ×0.9, 5 % |
 
@@ -188,6 +256,8 @@ the electromagnetic field of `em/fdtd.go`.
 |---|---|
 | `main.go` | the research summary, the 3-D grid (energy, gradient, preimage linking), the compact Hopf start, the run |
 | `axi.go` | the axisymmetric energy, gradient, relaxation, size measures, and the rebuild in 3-D |
+| `stress.go` | the stress tensor (`StressAt`, `Axi.Stress`), von Laue integrals and local force balance (`Laue`), the `-stress` run |
+| `stress/`, `stress_output.txt` | the `-stress` run: maps as CSV and `stress.png` (`viz/stress.py`) |
 | `modes.go` | the linearized motion: Hessian H and kinetic form K, zero-mode checks, the three strikes and the ringing (`Ring`) |
 | `ring.py`, `modes.py` | damped-cosine fit of the ringing (matrix pencil); lowest eigenmodes and their share near the knot (scipy) |
 | `vib/`, `vib_output.txt` | the ringing records of the `-ring` run and its analysis (`ops_*.txt` operators are left out of git) |
@@ -204,4 +274,8 @@ the electromagnetic field of `em/fdtd.go`.
 - ATLAS Collaboration, "Evidence for light-by-light scattering in heavy-ion collisions," *Nature Phys.* 13, 852 (2017).
 - G. H. Derrick, *J. Math. Phys.* 5, 1252 (1964); A. F. Rañada, *Lett. Math. Phys.* 18, 97 (1989).
 - Y. Hua, T. K. Sarkar, "Matrix pencil method for estimating parameters of exponentially damped/undamped sinusoids in noise," *IEEE Trans. ASSP* 38, 814 (1990).
+- V. D. Burkert, L. Elouadrhiri, F. X. Girod, "The pressure distribution inside the proton," *Nature* 557, 396–399 (2018), doi:10.1038/s41586-018-0060-z.
+- M. V. Polyakov, "Generalized parton distributions and strong forces inside nucleons and nuclei," *Phys. Lett. B* 555, 57 (2003), [hep-ph/0210165](https://arxiv.org/abs/hep-ph/0210165).
+- C. Cebulla, K. Goeke, J. Ossmann, P. Schweitzer, "The nucleon form factors of the energy momentum tensor in the Skyrme model," *Nucl. Phys. A* 794, 87 (2007), [hep-ph/0703025](https://arxiv.org/abs/hep-ph/0703025).
+- H. Poincaré, "Sur la dynamique de l'électron," *Rend. Circ. Mat. Palermo* 21, 129 (1906).
 - G. E. Volovik, *The Universe in a Helium Droplet* (Oxford, 2003) — the vacuum as a quantum fluid.
