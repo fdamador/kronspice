@@ -435,7 +435,10 @@ kronspice/
 ├── cmd/
 │   ├── kronspice/              # CLI: simulate a netlist, write CSV / raw output
 │   ├── evolve/                 # CLI: run a GA experiment from a YAML/JSON config
-│   └── cir2kicad/              # CLI: netlist → KiCad 8 schematic + results sheet (MNA and Kron torn solutions)
+│   ├── cir2kicad/              # CLI: netlist → KiCad 8 schematic + results sheet (MNA and Kron torn solutions)
+│   └── kronspice-mcp/          # MCP server on stdio for AI assistants (doc/mcp.md)
+├── simrun/                     # netlist → output.Document (every requested analysis, error class): shared by kronspice -json and the MCP server
+├── mcpserver/                  # thin MCP layer (stdlib JSON-RPC): simulate, check, list/run examples, evolve, KiCad export; structured results
 ├── kicad/                      # SPICE netlist → .kicad_sch: drawn wires to one rail per net (≤ 1000 elements) or net labels; Read checks connectivity from geometry
 ├── report/                     # results sheet: MNA vs Kron torn solution, links (torn branches) with current and voltage, power invariance
 ├── netlist/                    # SPICE netlist lexer, parser, .subckt expansion, .param

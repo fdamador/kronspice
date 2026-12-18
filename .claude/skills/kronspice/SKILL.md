@@ -9,6 +9,11 @@ kronspice is this repository's SPICE-compatible simulator (pure Go). Use
 the CLI for one-off simulations and the Go API inside programs. Everything
 below runs from the repository root.
 
+When the `kronspice` MCP server is connected (tools named
+`kronspice_simulate`, `kronspice_evolve`, …; `.mcp.json`, doc/mcp.md), call
+those tools instead of shelling out: they take the netlist as text and
+return the same JSON document as `-json`.
+
 ## Simulate a netlist
 
 1. Write a SPICE netlist: title line, elements, `.model` cards, analyses,
