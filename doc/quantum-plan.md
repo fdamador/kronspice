@@ -168,6 +168,32 @@ starts (CLAUDE.md §8, §9).
   (`qubit_charge_dispersion`, single-node qubits): the f01 swing with
   offset charge, approaching Koch's eq. 2.17 as E_J/E_C grows (0.78,
   0.85, 0.89 of it at 31, 62, 123).
+- **Q8 done** (2026-12-18, `quantum/optics`, `examples/quantum_optics`):
+  quantum optics as circuit parts. A truncated multi-mode Fock space with
+  dense operators; a linear optical network (beam splitters, phase
+  shifters, loss to a sink mode) composed as Kron's change of frame
+  U = Uₙ⋯U₁ and applied to photon-number states exactly by permanents
+  (Ryser); sources (Fock, coherent, two-mode squeezed vacuum, the type-II
+  SPDC polarization pair with its multi-pair terms, heralding); detectors
+  (photon counters and threshold detectors with efficiency and dark
+  counts, Bell-analyzer correlation). A general Lindblad solver (`Master`:
+  any H, jumps and drives, RK4, steady state from the Liouvillian, Alicki
+  heat per channel and the drive's work, ledger residual ≤ 1e-13). Lines
+  and cavities: Kron's λ/2 and λ/4 ladders quantized by `Quantize` (modes
+  equal the closed-form ladder dispersion to 1e-10, Σ V_zpf² = ⟨V²⟩), a
+  qubit at any node with ħg_k = q·V_zpf,k, and the multimode
+  Jaynes–Cummings Hamiltonian. Twins against QuTiP 5.4.0 (damped detuned
+  JC trajectory 6.6e-11 and steady state 1e-9; driven cavity 1e-9; SPDC
+  CHSH 1e-11; heralded photon 1e-10) and Qiskit 2.6.3 (Bell correlators
+  1e-13, dual-rail interferometer 1e-14), numbers from
+  `internal/golden/ref/quantum_optics_ref.py`. Found on the way: with
+  threshold detectors and coincidence post-selection the SPDC Bell test's
+  S rises above 2√2 as multi-pair emission grows (2.85 at r = 0.3), the
+  detection loophole, reproduced identically by QuTiP. Still to do:
+  frequency-resolved photons (time bins, dispersion), Gaussian-state
+  (covariance) methods for large squeezed networks, quantum trajectories
+  for big Hilbert spaces, and losses of a line taken from its own
+  resistors through `Losses`.
 
 ## 1. Where the project stands
 
