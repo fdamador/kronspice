@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 #
 # On a version tag (v*): run the checks, then publish
-#   - static binaries of kronspice and evolve for Linux, Windows and macOS
+#   - static binaries of kronspice, evolve and kronspice-mcp for Linux, Windows and macOS
 #     (amd64, arm64) on the GitHub release;
 #   - the runtime image   ghcr.io/<owner>/kronspice:<version>      (Dockerfile)
 #   - the tools image     ghcr.io/<owner>/kronspice-tools:<version> (race detector,
@@ -51,7 +51,7 @@ jobs:
           ext=""; [ "$GOOS" = windows ] && ext=".exe"
           dir="kronspice-${GITHUB_REF_NAME}-${GOOS}-${GOARCH}"
           mkdir -p "$dir"
-          for cmd in kronspice evolve; do
+          for cmd in kronspice evolve kronspice-mcp; do
             go build -trimpath -ldflags="-s -w -X main.version=${GITHUB_REF_NAME}" -o "$dir/$cmd$ext" "./cmd/$cmd"
           done
           cp LICENSE LICENSING.md COMMERCIAL-LICENSE.md README.md "$dir/"
