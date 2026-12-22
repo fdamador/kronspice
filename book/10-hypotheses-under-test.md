@@ -663,6 +663,23 @@ Langevin stack, and seven pairs in one water bath on three stacks, each
 with a hydrophone in an annulus and a photomultiplier at a quartz
 window.
 
+[don_smith_mrd](../examples/don_smith_mrd) builds Don Smith's
+Magnetic Resonance Power System: one transistor driving two coils on a
+magnetostrictive rod. As drawn, the emitter has no DC return and the
+circuit cannot oscillate. With an emitter resistor, end magnets, a
+two-half rod or a blocking-oscillator winding, the search finds
+oscillators on Terfenol-D, Samfenol, nickel and cobalt ferrite that turn
+2–32 % of the DC input into load power (best 36.6 W of 115 W). None
+reaches driven saturation; the magnet-biased designs sit near saturation
+but barely swing. The magnets do work in the window only because the
+circuit is still settling (the stored energy changes in the same window,
+by a matching amount in four of the six designs), at most 4.5 % of the
+DC input; a static magnet does no net work over steady cycles. The
+Earth's field and
+fair-weather current bring in at most a milliwatt, while the output
+changes they cause are paid by the supply. The bench test: true power at
+the DC input and the load over whole cycles, with and without magnets.
+
 ## 10.16 The bounds recorded so far
 
 | Entry | What was computed | Standard reading | Status |
@@ -683,6 +700,7 @@ window.
 | H10, [bearden_meg](../examples/bearden_meg) | MEG COP 0.002–0.16, knife edge 0.06–0.990; magnets supply ≤ 10⁻³ of the drive over whole cycles | transformer with permanent-magnet bias | untested, bench needed |
 | H25, [forward_casimir](../examples/forward_casimir) | 12 µJ/m² per Al stroke (Lifshitz 0.23 of ideal); close–reopen is a net loss | one-shot surface energy (Cole & Puthoff 1993) | one-shot, not continuous |
 | H53, [stanley_meyer](../examples/stanley_meyer) | gas 3–5 % of Faraday at the patent drive, painted cells none; no drive beats DC; pumped varactor 1.018 / 0.983, threshold only below 0.041 Ω, then paid by the pump | Faraday's law; parametric amplification | bounded |
+| H54, [don_smith_mrd](../examples/don_smith_mrd) | η 0.018–0.318 over 10 evolved designs; no driven saturation; magnets' work ≤ 4.5 % of the input, only while settling; Earth ≤ 1 mW in | transistor oscillator with a magnetostrictive load | bounded |
 | H47, [scalar_disc](../examples/scalar_disc) | S 1.1×10⁻¹² T, odd in Ω; S² force 10⁻³⁷–10⁻³³ m/s²; a 10⁻⁹ null bounds C_φ < 5×10³³ | S = 0 under charge conservation; GR weight | untested |
 | H48, `.ece` and [AIAS](../examples/AIAS) | torsion s·cω₀L and k0, kl0 equal ordinary resistors to 10⁻⁹; their power model-supplied; fronts at c | ω a frame quantity; a gain needs a declared source | untested |
 | H26, [Force-Free_Harmonic_Plasmoids](../examples/Force-Free_Harmonic_Plasmoids) | comb f_n = x_n·c/2πR; electrons at 1.4–12 c by his recipe; free lifetime τ_TE = R(kR)²/2c·x1²; seconds need 7–74 × sea-level density at 12 cm | cold-plasma standing wave; leaky sphere modes | untested; example and lifetime bounded |

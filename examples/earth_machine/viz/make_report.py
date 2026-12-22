@@ -20,6 +20,15 @@ def fig(name):
     return os.path.join(HERE, name)
 
 
+# The display equations are the paper's, typeset by viz/paper_equations.py
+# into viz/eq/eqNN.png (6.5 in wide at 300 dpi, number at the right).
+EQ_FRAC = 6.5 * 25.4 / 174.0  # image width / text width (A4 less 2 × 18 mm): body size
+
+
+def eq(r, n):
+    r.figure(fig(os.path.join("eq", "eq%02d.png" % n)), "", EQ_FRAC)
+
+
 def build(out):
     r = Report("examples/earth_machine", "The Earth as an electromagnetic machine",
                "Geodynamo, global atmospheric circuit and Schumann cavity as Kron networks "
@@ -49,6 +58,15 @@ def build(out):
         "7.2, 13.0, 18.9, 24.9, 30.9 Hz with no fitted electric height (measured 7.8, 14.3, 20.8, 27.3, 33.8 Hz).",
         "<b>Stacked disks do not reverse:</b> any self-coupling drains the speed difference A = ω<sub>1</sub> − ω<sub>2</sub> "
         "and the field locks to one polarity; no gap from 0.53 to 6 r<sub>o</sub> reverses.",
+        "<b>Solar wind:</b> a second, magnetospheric generator across the polar caps leaves V<sub>I</sub> unchanged, tilts the "
+        "polar air–earth current by up to ±24 % and pays its own 2 GW – 1.3 TW of Joule heat from the flow; the IMF and the "
+        "dipole only set the coupling.",
+        "<b>Kron's tensor machine equation</b> in the loop frame is Rikitake's system to 4×10<super>−15</super>; the homopolar "
+        "disk is non-holonomic (zero Christoffel symbols) and its speed tensor does no work.",
+        "<b>Dynamo networks:</b> all-to-all networks synchronize and lock; rings reverse. A declared slow drive gives "
+        "superchrons (longest/mean up to 337), but no network shows the field weakening before reversals.",
+        "<b>Magnets</b> start the machine and bias its polarity but supply no energy (3×10<super>−27</super> J); left on, "
+        "aiding magnets stop the reversals.",
         "<b>No layer powers another:</b> every drive study (paper107 variations a–e) closes its ledger; none adds energy.",
     ])
 
@@ -71,10 +89,36 @@ def build(out):
         ["shaft <i>i</i>", "mechanical node, inertia C (capacitor), drive torque G (current source on the mechanical channel)"],
         ["loop <i>i</i>", "disk path → R → field coil L (threads the other disk)"],
     ], [0.18, 0.82])
-    r.p("The equations are L dI<sub>1</sub>/dt = −R I<sub>1</sub> + M ω<sub>1</sub> I<sub>2</sub>, "
-        "L dI<sub>2</sub>/dt = −R I<sub>2</sub> + M ω<sub>2</sub> I<sub>1</sub>, C dω<sub>i</sub>/dt = G<sub>i</sub> − M I<sub>1</sub> I<sub>2</sub>. "
-        "With all constants 1 this is Rikitake's dimensionless system with μ = 1, A = 1. The linearization about the "
+    r.p("The loop and shaft equations are")
+    eq(r, 1)
+    r.p("With all constants 1 they are Rikitake's dimensionless system, with x = I<sub>1</sub>, y = I<sub>2</sub>, "
+        "z = ω<sub>1</sub> and the conserved speed difference A = ω<sub>1</sub> − ω<sub>2</sub>:")
+    eq(r, 2)
+    r.p("Here μ = 1, A = 1. The linearization about the "
         "equilibrium is (λ + 2)(λ² + k² + k<super>−2</super>): a neutral oscillation of period 4.20, the floor of the reversal intervals.")
+
+    r.h2("Kron's tensor machine equation")
+    r.p("Kron writes a machine as one system whose coordinates are the winding charges and the shaft angles "
+        "(Kron 1951, Epilogue eq. 9; Kron 1934), with resistance R, inductance L and one speed tensor G<super>s</super> per shaft:")
+    eq(r, 3)
+    r.p("The primitive network is the six branches the circuit holds, each on its own: disk 1 (radial path), coil 2, "
+        "disk 2, coil 1, R1, R2. L = diag(0, L, 0, L, 0, 0), R = diag(0, 0, 0, 0, R, R), and each speed tensor holds its "
+        "machine element's G at its own branches (G¹[disk 1][coil 2] = G²[disk 2][coil 1] = M). The loop currents "
+        "i′ = (I<sub>1</sub>, I<sub>2</sub>) give the branch currents through the connection tensor C; each coil winding "
+        "runs against its own loop:")
+    eq(r, 4)
+    r.p("The tensors transform as L′ = CᵀLC, R′ = CᵀRC, G′<super>s</super> = CᵀG<super>s</super>C (Kron 1939, Ch. IV):")
+    eq(r, 5)
+    r.p("With e = 0 on the loops and the drive torques on the shafts, the machine equation (3) in this frame is eq. (1). "
+        "It agrees with the direct equations to 4×10<super>−15</super> over seven machines (the four cases, feedback K, the "
+        "stacked couplings, the modulated drive) and 50 states; integrated, it follows the kronspice circuit to "
+        "1.4×10<super>−4</super> for t ≤ 10. In the full frame x = (q<sub>1</sub>, q<sub>2</sub>, θ<sub>1</sub>, θ<sub>2</sub>):")
+    eq(r, 6)
+    r.p("The metric is constant, because a homopolar disk's brushes stand still while the copper turns, so the Christoffel "
+        "symbols are zero: the disk is Kron's non-holonomic machine and the whole coupling sits in the speed object Γ. "
+        "Γ does no work of its own (ẋ<super>α</super>Γ<sub>βγ,α</sub>ẋ<super>β</super>ẋ<super>γ</super> = 0 to "
+        "4×10<super>−15</super>); power only passes from the shafts to the loops, and the ledger is")
+    eq(r, 7)
     r.h2("Four cases")
     r.table([
         ["case", "reversals", "intervals (min / mean / max)", "CV", "energy residual (trace)", "engine ledger"],
@@ -189,10 +233,55 @@ def build(out):
              "the positive space charge below height z: half lies below 1.42 km. (c) V<sub>I</sub> after the storms "
              "switch on: kronspice transient against the exact ladder sum.", 1.0)
 
+    r.h2("The solar wind: the circuit's second generator")
+    r.p("The solar wind is the global circuit's magnetospheric generator (Rycroft, Israelsson &amp; Price 2000; Tinsley 2000). "
+        "It is a conducting plasma flowing through the interplanetary magnetic field (IMF); like the copper of a homopolar disk "
+        "it sees a motional field −v×B, and the field lines the dipole opens to it map that potential onto the polar caps as a "
+        "dawn–dusk drop Φ. The energy is the flow's kinetic energy, so the generator is booked on the <b>Mechanical</b> channel "
+        "(plasma flow); the storms stay on Thermal. Earth's dipole sets the obstacle: the magnetopause stands where the compressed "
+        "dipole pressure balances the ram pressure (Chapman &amp; Ferraro 1931; k = 0.88, Spreiter et al. 1966), and the polar cap "
+        "is the dipole flux beyond it (B<sub>0</sub> = 31.2 µT; a declared approximation, since the open flux also grows with "
+        "southward IMF):")
+    eq(r, 8)
+    r.p("The IMF sets the potential, by the empirical fit of Boyle, Reiff &amp; Hairston (1997), with v in km/s, B in nT and θ "
+        "the clock angle (180° due southward): viscous interaction plus reconnection. u is the average of the linear dawn–dusk "
+        "potential over half a cap:")
+    eq(r, 9)
+    r.p("In the circuit the ladder is split into a low-latitude column and the dawn and dusk halves of both caps. Each half's top "
+        "is held at V<sub>I</sub> − u (dawn) or V<sub>I</sub> + u (dusk) by a source of the generator, and the Pedersen sheet is one resistor between the two tops, "
+        "sized to the uniform cap's Joule heat (Σ<sub>P</sub> = 5 S declared, 10 S in the storm):")
+    eq(r, 10)
+    r.table([
+        ["wind (declared): v, n, B, clock", "R<sub>mp</sub> / R<sub>E</sub>", "θ<sub>c</sub>", "Φ [kV]",
+         "polar J dawn / dusk", "Joule P<sub>J</sub>", "Akasofu ε", "kinetic power"],
+        ["quiet: 400 km/s, 5 cm<super>−3</super>, 5 nT, 90°", "10.47", "18.0°", "36.7", "0.969 / 1.031", "10.6 GW", "49.7 GW", "3.7 TW"],
+        ["quiet, IMF northward (0°)", "10.47", "18.0°", "16.0", "0.986 / 1.014", "2.0 GW", "0", "3.7 TW"],
+        ["IMF southward: 450 km/s, 5 cm<super>−3</super>, 10 nT, 180°", "10.06", "18.4°", "137.2", "0.883 / 1.117", "148 GW", "895 GW", "4.9 TW"],
+        ["storm: 700 km/s, 20 cm<super>−3</super>, 20 nT, 180°, Σ<sub>P</sub> 10 S", "6.89", "22.4°", "283.0", "0.760 / 1.240", "1.26 TW", "5.57 TW", "34.8 TW"],
+    ], [0.27, 0.09, 0.07, 0.07, 0.14, 0.12, 0.12, 0.12])
+    r.bullets([
+        "<b>The global V<sub>I</sub> does not move</b> (249.84 kV with or without the wind): the dawn and dusk halves shift by "
+        "±u and average out. The polar air–earth current tilts by ±u/V<sub>I</sub>, in the sense reported at high latitudes "
+        "(Tinsley &amp; Heelis 1993; Corney et al. 2003).",
+        "<b>Every joule comes from the flow.</b> The Mechanical-channel inflow equals the Pedersen heat plus the extra fair-weather "
+        "heat in the caps (2u²/R, 0.18 MW southward) to 2×10<super>−10</super>; the storms still supply V<sub>I</sub>·I = 254.9 MW; "
+        "the ledger closes. Joule heat is 0.05–4 % of the kinetic power and, with a southward IMF component, 0.17–0.23 of "
+        "Akasofu's ε (Perreault &amp; Akasofu 1978), which counts reconnection only.",
+        "<b>The field gates, the flow pays.</b> At the same quiet wind, turning the IMF from north to south raises Φ from 16 to "
+        "74.5 kV and the Joule heat from 2.0 to 43.6 GW, with 3.7 TW of kinetic power on hand either way.",
+        "<b>Weaker dipole</b> (a layer-1 reversal, southward case, Φ scaled with R<sub>mp</sub>, declared): at ×0.5, 0.2, 0.05 the "
+        "magnetopause moves to 7.99, 5.89, 3.71 R<sub>E</sub>, the caps widen to 20.7°, 24.3°, 31.3°, and the Joule heat falls to "
+        "93, 51, 20 GW: the smaller obstacle intercepts less wind.",
+        "Boyle's fit does not saturate; measured cross-cap potentials level off near 200–250 kV in strong storms (Siscoe et al. "
+        "2002), so the 283 kV storm value is an upper estimate.",
+    ])
+
     r.h1("Layer 3 — the Earth–ionosphere cavity")
-    r.p("The shell between ground and ionosphere is a line in colatitude (Madden &amp; Thompson 1965): V = E<sub>r</sub>·h, "
-        "I = H<sub>φ</sub>·2πa·sinθ, L′ = μ<sub>0</sub>h/(2πa sinθ), C′ = ε<sub>0</sub>·2πa sinθ/h, so the telegrapher's "
-        "equations become Legendre's with f<sub>n</sub> = c/(2πa)·√(n(n+1)). The ladder has 181 bands of 1°; a 1 A AC "
+    r.p("The shell between ground and ionosphere is a line in colatitude (Madden &amp; Thompson 1965) with V = E<sub>r</sub>·h "
+        "and I = H<sub>φ</sub>·2πa·sinθ. Its per-unit-length inductance and capacitance turn the telegrapher's "
+        "equations into Legendre's, with resonances f<sub>n</sub>:")
+    eq(r, 11)
+    r.p("The ladder has 181 bands of 1°; a 1 A AC "
         "current source into the pole band stands for a vertical lightning stroke.")
     r.table([
         ["n", "perfect ladder [Hz]", "Legendre [Hz]", "rel.", "constant height: f [Hz], Q", "two-height: f [Hz], Q", "measured [Hz]", "two-height / measured"],
@@ -288,6 +377,88 @@ def build(out):
              "station spectrum; new lines (2f<sub>1</sub>−f<sub>2</sub>, 2f<sub>2</sub>−f<sub>1</sub>, 3f<sub>1</sub>, …) appear "
              "only with the nonlinear ionosphere.", 0.65)
 
+    r.h1("Layer 8 — dynamo networks")
+    r.p("Rikitake's two disks generalized to N disk dynamos, aimed at the two features of the polarity record the two-disk "
+        "machine misses: superchrons and a weakening of the field before reversals (Valet, Meynadier &amp; Guyodo 2005). "
+        "Disk k turns in the field B<sub>k</sub> of other loops' coils, on a <b>ring</b> (disk k in coil k−1, F<sub>k,k−1</sub> = 1) "
+        "or <b>all-to-all</b> (every other coil, F<sub>kj</sub> = 1/(N−1)):")
+    eq(r, 12)
+    r.p("The dipole is the mean loop current D. At N = 2 both topologies are Rikitake's machine bit for bit. The kronspice "
+        "networks (each disk a machine element, G[0][j] = −M·F<sub>kj</sub>) follow RK4 to 3–8×10<super>−3</super> for t ≤ 10, with "
+        "ledger mismatches of 2×10<super>−6</super> to 2×10<super>−5</super> J. Both topologies are circulant, so Fortescue's "
+        "symmetrical components split the linearized network about its symmetric steady state into N blocks of 2×2. Mode m's "
+        "growth rate λ obeys")
+    eq(r, 13)
+    r.p("Mode 0 is one self-excited (Bullard) disk, a centre at ±1.414i. On all-to-all networks the modes m ≠ 0 decay "
+        "(−0.50 to −0.67 for N = 3–8): the disks synchronize and the polarity locks. On rings they grow (+0.085 to +0.155) "
+        "and the field reverses, except at N = 3 (a non-reversing attractor). Anything that pulls the disks together locks "
+        "the field, as in the stacked design and task 4c.")
+    r.table([
+        ["network (RK4, t = 20 000)", "reversals", "mean chron", "CV", "longest / mean", "transition / mean", "|D| before / overall"],
+        ["N = 2 (Rikitake)", "1396", "14.2", "1.00", "5.6", "0.22", "0.94"],
+        ["ring N = 4", "2198", "9.1", "0.75", "6.0", "0.22", "0.95"],
+        ["ring N = 5", "1892", "10.5", "0.95", "10.7", "0.26", "1.00"],
+        ["ring N = 8", "2996", "6.6", "1.03", "11.6", "0.25", "0.98"],
+        ["ring N = 4, G<sub>k</sub> = 1 + 0.5 cos(2πk/4)", "507", "38.7", "1.27", "8.8", "0.043", "0.88"],
+    ], [0.30, 0.11, 0.11, 0.08, 0.12, 0.13, 0.15])
+    r.bullets([
+        "Chron lengths are never exponential (bootstrap p = 0.003, the floor). The unequal drive brings transitions down to 4 % "
+        "of a chron, the short-transition, long-chron shape of Glatzmaier &amp; Roberts (1995) and of the record.",
+        "No weakening before reversals: the last swing is ≥ 1 of the median and the mean field over the 10 units before a "
+        "reversal is 0.88–1.00 of the overall mean.",
+        "<b>Superchrons from a slow drive</b> (declared): G<sub>k</sub>(1 + a sin 2πt/P) with P ≫ a chron. The heterogeneous "
+        "ring at a = 0.5–0.7, P = 10 000–30 000 gives longest/mean 65–337, always centred on a drive minimum and lasting "
+        "about the low half-cycle; Rikitake reaches 23, the N = 5 ring 43. The superchron is set by the forcing, and its "
+        "field is 0.60–0.74 of the mean |D|, against the strong Cretaceous field (Tarduno et al. 2001).",
+    ])
+    r.figure(fig("fig11_networks.png"),
+             "Figure 13. Dynamo networks. (a) Largest growth rate of the modes m ≠ 0 against N: rings grow, all-to-all decays. "
+             "(b) Dipole D of three networks. (c) Ring N = 4 with drives 1 ± 0.5 under a declared slow forcing: the longest "
+             "chrons sit at the drive minima. (d) Chron survival against an exponential. (e) Chron length against the phase "
+             "of the drive cycle.", 1.0)
+
+    r.h1("Layer 9 — NdFeB magnets under the disks")
+    r.p("Can permanent magnets under the disks start the dynamo and amplify it, turning with the disks? A magnet adds a fixed "
+        "field through its disk and enters exactly as a coil carrying a fixed current Mag<sub>i</sub> (in units of the field one "
+        "unit of coil current makes at the disk):")
+    eq(r, 14)
+    r.p("In the circuit the magnet is an Amperian DC source threading a sense winding of the disk's machine element; in Kron's "
+        "tensors the magnets are two more primitive branches carrying impressed currents (Kron 1939, Ch. XVI), whose rows of the "
+        "speed tensor are zero. kronspice vs RK4 agree to 0.0094 for t ≤ 10, and the tensors equal the direct equations to round-off. "
+        "A laboratory N42 disc (Ø50 × 10 mm, B<sub>r</sub> 1.32 T, declared) 2 mm under a copper disk at 3000 rpm gives 25 mV at the "
+        "magnet's edge and 14 mV at a 50 mm rim (return flux).")
+    r.table([
+        ["case (RK4 to t = 5000)", "reversals", "time in magnet's polarity", "A = ω<sub>1</sub> − ω<sub>2</sub> at the end"],
+        ["no magnet, from I = 0", "never starts", "—", "1"],
+        ["Mag 1×10<super>−4</super>, left on", "382", "0.47", "1.01"],
+        ["Mag 0.01, left on", "19, then none", "0.98", "0.000"],
+        ["Mag ≥ 0.03, left on", "0", "1.00", "0.000"],
+        ["opposed ±0.01 / ±0.1 / ±1, left on", "565 / 549 / 1452 (CV 1.48 / 1.38 / 0.33)", "0.50–0.66", "swings ±1 / ±7 / ±3"],
+        ["Mag 0.1, slid away at t = 5", "384", "0.50", "0.75"],
+        ["Mag 0.1, slid away at t = 25 / 100", "0", "1.00", "0.23 / 0.003"],
+        ["opposed ±1, slid away at t = 5 / 25 / 100", "1129 / 1439 / 1554", "0.50", "−0.56 / −2.49 / −2.78"],
+    ], [0.34, 0.26, 0.18, 0.22])
+    r.bullets([
+        "<b>Starting.</b> At I = 0 the machine is at an equilibrium and never starts. Any magnet starts it (t = 4.4 at Mag 10<super>−4</super>, "
+        "0.5 at Mag 1). The machine's current is 10–10<super>4</super> times the magnet's equivalent current, all paid by the "
+        "shaft drives: drive in 366.8 = heat 365.6 + Δstored 1.22 (Mag 0.1, t = 200, residual 2×10<super>−6</super>); the magnets' "
+        "sources deliver 3×10<super>−27</super> J.",
+        "<b>Reversals.</b> Aiding magnets left in place lock the polarity: their back torques M·I<sub>i</sub>·Mag<sub>i</sub> break "
+        "the conservation of A, which drains to 0.",
+        "<b>Opposed magnets</b> push A back and forth instead: reversals 1.6–4× more often; weak pairs add fast flips "
+        "(down to 0.21 against the free floor 3.45, CV 1.4–1.5), a strong pair makes a clock (CV 0.33). Neither moves the "
+        "model toward the irregular record.",
+        "<b>A weak, brief starter</b>, slid away before A drains, leaves Rikitake's reversals intact.",
+        "<b>Stationary and co-rotating magnets</b> give identical traces: the EMF comes from the disk's motion relative to the "
+        "circuit (Faraday 1832; Feynman Lectures II §17-2); the magnet's rotation adds only inertia.",
+    ])
+    r.p("Standard prediction beside it: permanent magnets supply field, not energy. A magnet in a self-excited dynamo is a "
+        "seed, as remanence is in real dynamos, and a polarity bias.")
+    r.figure(fig("fig12_magnets.png"),
+             "Figure 14. Magnets under the disks. (a) Start from I = 0. (b) Reversals in t = 5000 against magnet coupling, "
+             "aiding and opposed, left in place. (c) The speed difference A. (d) Reversals after a starter magnet is slid "
+             "away at t_off. (e) What the starter leaves: reversals against the final A.", 1.0)
+
     r.h1("Ledger and validation")
     r.bullets([
         "Rikitake case 1: drive in 2581 = heat 2578 + Δstored 3.078 (residual 0.00047, 1.8×10<super>−5</super> %); engine "
@@ -298,6 +469,11 @@ def build(out):
         "storm-path ledgers 1–5×10<super>−7</super>.",
         "Cavity: perfect ladder vs Legendre ≤ 4×10<super>−4</super>, second order in band width; AC ledger residual ≤ 0 "
         "in every sweep; linked network DC ledger 2×10<super>−9</super>.",
+        "Solar wind: Pedersen heat circuit vs (π/2)Σ<sub>P</sub>Φ² to 10<super>−9</super>; wind inflow = the heat it causes to "
+        "2×10<super>−10</super>; V<sub>I</sub> unchanged to the ladder's 10<super>−5</super> round-off.",
+        "Kron's tensors vs direct equations 4×10<super>−15</super> (with magnet branches: round-off); speed object workless to 4×10<super>−15</super>.",
+        "Dynamo networks: kronspice vs RK4 3–8×10<super>−3</super> (t ≤ 10), ledger 2×10<super>−6</super>–2×10<super>−5</super> J; "
+        "Magnets: kronspice vs RK4 0.0094 (t ≤ 10), ledger residual 2×10<super>−6</super>.",
     ])
 
     r.h1("Limits of the model")
@@ -315,9 +491,11 @@ def build(out):
 
     r.h1("Reproducing the results")
     r.code("go run ./examples/earth_machine                 # everything (several minutes)\n"
-           "go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit, 3 cavity,\n"
+           "go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit + solar wind, 3 cavity,\n"
            "                                                # 4 layer-1 studies, 5 the links, 6 stacked,\n"
-           "                                                # 7 nonlinear ionosphere\n"
+           "                                                # 7 nonlinear ionosphere, 8 dynamo networks,\n"
+           "                                                # 9 magnets\n"
+           "python examples/earth_machine/viz/paper_equations.py examples/earth_machine/viz/eq  # eq01-eq14.png\n"
            "go run ./examples/earth_machine -data viz/data  # figure data (CSV), then: python viz/plot_layers.py\n"
            "go test ./examples/earth_machine\n"
            "python examples/earth_machine/viz/make_report.py examples/earth_machine/earth_machine_report.pdf")

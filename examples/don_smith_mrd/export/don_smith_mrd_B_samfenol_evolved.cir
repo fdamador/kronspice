@@ -1,0 +1,21 @@
+* don_smith_mrd linear twin
+.model debo D(BV=7 IBV=0.001 IS=1e-20)
+.model qsmith NPN(BF=40 BR=3 CJC=5e-10 CJE=1.5e-09 IKF=8 IS=1e-11 MJC=0 MJE=0)
+V1 1 0 DC 99.29842 PWL(0 0 1e-05 99.29842)
+L2 1 n2 0.0001388485
+R2 n2 c 3.649066
+L9 n9 e 1.565032e-05
+R9 n9 x 0.005377449
+K1 l2 l9 0.2765149
+Q3 c b e qsmith
+R4 1 b 470
+R6 b 0 36000
+C5 b x 6.8e-06
+R5LEAK b x 1.470588e+07
+RE x 0 2.4
+C10 c o 1e-05
+R10LEAK c o 1e+07
+RL o 0 75
+DZBE b e debo
+.tran 0.2u 2m uic
+.end
