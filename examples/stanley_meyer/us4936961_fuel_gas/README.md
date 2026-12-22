@@ -63,23 +63,25 @@ beside the ceiling 0.1176 L/kJ (1.481 V per electron). Output:
    generations). The genes are drive voltage, frequency, duty, limiter,
    water conductivity, cell type and varactor on or off. The objectives
    are gas per joule, gas rate and cavitation. The best design reaches
-   0.84 of the ceiling at 5.9 V, 61 kHz, 90 % duty, in nearly pure water,
-   with the varactor on. It makes 0.84 mL/h. The front leaves high voltage:
-   every design above 0.2 of the ceiling runs below 7 V, and the 180–190 V
-   designs give 0.3–1 % of it. No design passes the ceiling, and no bubble
-   reaches Rmax/R0 = 2.
+   0.85 of the ceiling at 5.8 V, 18 kHz, 90 % duty, in water of
+   0.023 S/m, with the varactor on. It makes 0.42 mL/h. The front leaves
+   high voltage: every design above 0.2 of the ceiling runs below 7 V, and
+   the 167–190 V designs give 0.3–0.8 % of it. No design passes the
+   ceiling, and no bubble reaches Rmax/R0 = 2. (Before the step-controller
+   fix of 2026-12-01 the same search, on a different step sequence, ended
+   at 0.84 at 5.9 V and 61 kHz: the low-voltage corner of the front is
+   flat, and the point the search settles on depends on the run.)
 
 Standard prediction (beside every row): gas follows Faraday's law; at least
 1.229 V per electron is needed, and 1.481 V without heat from outside. Every
 run is below the ceiling, and every joule is in a named ledger element
-(ledger residual ≤ 1.4×10⁻² in the worst row, 10⁻⁴ typical).
+(ledger residual ≤ 2.2×10⁻³ in the worst row, 10⁻⁴ typical).
 
-## Engine issue found
+## Engine issue found and fixed
 
-The bare cell with the varactor in distilled water stops with "timestep
-too small" at a pulse corner (t = 100.001 µs). It happens when `MaxStep`
-equals the pulse's 1 µs rise time; 0.97 and 1.03 of that step run.
-`common.Run.Measure` retries with a step that is not a multiple of the
-edge, then with backward Euler, and marks the result. In Part 2 that one
-row is still reported as an error. The cause in the step controller is
-still to be found.
+The bare cell with the varactor in distilled water used to stop with
+"timestep too small", put down at first to `MaxStep` equal to the pulse's
+1 µs rise time. The cause was a sliver step before a knot of the
+piecewise-linear charge law, fixed in `analysis.Tran` on 2026-12-01 (see
+the [parent README](../README.md#engine-issue-found-and-fixed)). Every
+row of Part 2 now completes.

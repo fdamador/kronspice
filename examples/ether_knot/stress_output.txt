@@ -1,0 +1,7 @@
+ether_knot stress tensor: T_ij = 2κ2 ∂_i n·∂_j n + 2κ4 Σ_l F_il F_jl − δ_ij e (pressure positive)
+magnetic part = Maxwell's magnetic stress (trace +e4, outward); stiffness part trace −e2 (inward)
+static solution: ∂_i T_ij = 0 everywhere and ∫T_ij d³x = 0 (von Laue). Integrals divided by E.
+   h (ℓ) | steps | E | ∫T_zz | ∫(T_ρρ+T_φφ) | ∫T_ρz | 2π∫T_φφ dρdz | ∫tr T = (E4−E2) | ∫(tr T)>0 | force residual ρ≥0.3 | ρ<0.3
+    0.14 |   4000 | 530.74 | +0.0220 | +0.0618 | -1.1e-18 | -0.0597 | +0.0838 | 0.2505 | 0.0670 | 0.865
+     0.1 |   4000 | 540.55 | +0.0104 | +0.0337 | +4.3e-18 | -0.0447 | +0.0440 | 0.2238 | 0.0355 | 0.681
+    0.07 |   6000 | 545.29 | +0.0053 | +0.0222 | -3.0e-17 | -0.0321 | +0.0275 | 0.2130 | 0.0131 | 0.668
