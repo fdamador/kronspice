@@ -18,7 +18,7 @@ Machine: A Kron-Network Approach" (Claude Docs, link in CLAUDE.md).
 
 ```
 go run ./examples/earth_machine                 # everything (several minutes)
-go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit, 3 cavity, 4 layer-1 studies, 5 the links, 6 stacked, 7 nonlinear ionosphere
+go run ./examples/earth_machine -layer N        # 1 geodynamo, 2 global circuit, 3 cavity, 4 layer-1 studies, 5 the links, 6 stacked, 7 nonlinear ionosphere, 8 dynamo networks
 go run ./examples/earth_machine -data viz/data  # figure data (CSV), then: python viz/plot_layers.py
 go test ./examples/earth_machine
 ```
@@ -26,14 +26,20 @@ go test ./examples/earth_machine
 | File | Contents |
 |---|---|
 | `main.go` | layer 1: the Rikitake machine (circuit + RK4 twin), four cases, the `-layer` switch |
+| `kron_tensor.go` | layer 1 in Kron's tensors: primitive network, connection tensor, transformed machine equation, twin and workless checks (printed at the start of `-layer 1`) |
+| `magnet.go` | layer 9: NdFeB magnets under the disks (start, bias, starter magnets slid away, stationary vs co-rotating), NdFeB flux from Amperian loops; `-layer 9`, output `run_output_magnets.txt` |
 | `studies.go` | layer-1 studies: convergence, the (μ, A) plane, and the paper107 variations |
 | `atmosphere.go`, `atmosphere2.go` | layer 2 and its refinements (two-scale profile, land/ocean, storm generators) |
+| `solarwind.go` | layer 2 with the solar wind: magnetospheric generator across the polar caps, IMF → Φ, dipole → magnetopause and cap (`-layer 2`, `run_output_solarwind.txt`) |
 | `cavity.go`, `cavity2.go` | layer 3 and the frequency-dependent (two-height) ionosphere |
 | `coupled.go` | the links: one network for layers 2 and 3, dynamo → conductivity, one ledger |
 | `stacked.go` | the stacked design: couplings from the geometry, coil-inductor circuit, gap and torque studies |
+| `network.go` | layer 8: N-disk dynamo networks (ring, all-to-all) in kronspice with RK4 twins, symmetrical components of the steady state, reversal statistics, unequal and slowly varying drives; output in `run_output_network.txt` |
 | `ionosphere_nl.go` | layer 7: a nonlinear (electron-heated) ionosphere in the cavity, two transmitters, mixing products; figure `viz/ionosphere_nl.png` |
 | `figdata.go`, `viz/plot_layers.py` | figure data and figures 4–8 (300 dpi) |
 | `viz/plot_fluid.py`, `viz/plot_stacked.py` | Fig. 9 (the machine as two eddies) and Fig. 10 (the stacked design) |
+| `netfig.go`, `viz/plot_network.py` | Fig. 11 (dynamo networks): `go run ./examples/earth_machine -netdata examples/earth_machine/viz/data` (about 20 s), then the script |
+| `magfig.go`, `viz/plot_magnets.py` | Fig. 12 (magnets): `go run ./examples/earth_machine -magdata examples/earth_machine/viz/data` (about 2 min), then the script |
 
 ![Equivalent circuit](viz/fig0_rikitake_circuit.png)
 
@@ -47,6 +53,68 @@ go test ./examples/earth_machine
 
 `L dI₁/dt = −R I₁ + M ω₁ I₂`, `L dI₂/dt = −R I₂ + M ω₂ I₁`, `C dωᵢ/dt = Gᵢ − M I₁ I₂`.
 With all constants 1 this is Rikitake's dimensionless system with μ = 1, A = 1.
+
+### Kron's tensor machine equation (`kron_tensor.go`)
+
+Kron writes a machine as one system whose coordinates are the winding
+charges and the shaft angles (Kron 1951, Epilogue eq. 9; Kron 1934):
+
+```
+e_a = R_ab·i^b + L_ab·di^b/dt + Σ_s ω_s·G^s_ab·i^b        winding rows
+T_s = J_s·dω_s/dt − i^a·G^s_ab·i^b                        shaft rows
+```
+
+**Primitive network.** The six branches the circuit holds, each on its
+own: disk 1 (radial path), coil 2, disk 2, coil 1, R1, R2. Inductance
+`L = diag(0, L, 0, L, 0, 0)`, resistance `R = diag(0, 0, 0, 0, R, R)`.
+There is one speed tensor per shaft. Each holds that machine element's
+`G` at its own branches: `G¹[disk 1][coil 2] = M` and
+`G²[disk 2][coil 1] = M`. With the feedback coil there is also
+`−K·M` on each disk's diagonal.
+
+**Connection tensor.** The loop currents `i′ = (I₁, I₂)` give the branch
+currents `i = C·i′`. Each coil winding runs against its own loop, as in
+the circuit:
+
+```
+        I₁  I₂
+disk 1 [ 1   0]
+coil 2 [ 0  −1]
+disk 2 [ 0   1]
+coil 1 [−1   0]
+R1     [ 1   0]
+R2     [ 0   1]
+```
+
+**Transformed machine.** The tensors transform as `L′ = CᵀLC`,
+`R′ = CᵀRC` and `G′ˢ = CᵀGˢC` (Kron 1939, Ch. IV):
+
+```
+L′ = [[L, 0], [0, L]]   R′ = [[R, 0], [0, R]]
+G′¹ = [[0, −M], [0, 0]]   G′² = [[0, 0], [−M, 0]]
+```
+
+Put into the machine equation (with `e = 0` on the loops and the drive
+torques `Gₛ` on the shafts), these give Rikitake's equations above. They
+agree with the direct equations to 4e-15, over seven machines and 50
+states. The seven are the four cases, feedback `K`, the stacked couplings
+`KS` and `KM`, and the modulated drive. Integrated, Kron's equation
+follows the kronspice circuit to 1.4e-4 for t ≤ 10.
+
+**Full frame `x = (q₁, q₂, θ₁, θ₂)`.** The equation becomes
+`e_α = R_αβ ẋ^β + g_αβ ẍ^β + Γ_βγ,α ẋ^β ẋ^γ`, where:
+
+- the metric is `g = diag(L′, C, C)`;
+- the speed object is `Γ_{s b, a} = G′ˢ_ab` and `Γ_{a b, s} = −G′ˢ_ab`.
+
+The metric is constant: a homopolar disk's inductances do not depend on
+its angle, because its brushes stand still while the copper turns. Its
+Christoffel symbols are therefore zero (`kron.Christoffel`). The disk is
+Kron's non-holonomic machine: the whole electromechanical coupling sits
+in the speed tensor. That coupling does no work of its own, since
+`ẋ^α Γ_βγ,α ẋ^β ẋ^γ = Σₛ ωₛ i′ᵀG′ˢi′ − Σₛ ωₛ i′ᵀG′ˢi′ = 0` (4e-15). Power
+only passes from the shafts to the loops, and the ledger is
+`d/dt(½ẋᵀgẋ) = e·ẋ − ẋᵀRẋ`.
 
 ## Results (`run_output.txt`)
 
@@ -73,7 +141,8 @@ With all constants 1 this is Rikitake's dimensionless system with μ = 1, A = 1.
 
 Dimensionless; no claim about reversal times in years. Rikitake does not give
 superchrons or the field weakening seen before real reversals (Layer 1
-studies, below). The engine's ledger used to book a start-up mismatch of
+studies, below); larger networks give superchrons only under a slow declared
+drive, and still no weakening (Layer 8, below). The engine's ledger used to book a start-up mismatch of
 −3.75×10⁴ J from the UIC point (inconsistent winding ICs routed through the
 reference resistors at t = 0); `analysis/tran.go` now leaves the imposed point
 out of the integral (`TestUICImposedPointNotIntegrated`), and the engine's
@@ -201,6 +270,90 @@ Declared, illustrative inputs; the three global anchors still calibrate.
 
 ![Global circuit](viz/fig4_global_circuit.png)
 
+### Layer 2 with the solar wind (`solarwind.go`)
+
+The solar wind is the global circuit's second generator, the
+magnetospheric one (Rycroft, Israelsson & Price 2000, Fig. 1; Tinsley,
+*Space Sci. Rev.* 94, 231, 2000). It is a conducting plasma flowing through
+the interplanetary magnetic field (IMF). Like the copper of a homopolar
+disk, it sees a motional field −v×B and drives current, and the field lines
+the dipole opens to it map that potential onto the polar caps as a
+dawn–dusk drop Φ. The energy is the flow's kinetic energy, so the generator
+is booked on the **Mechanical** channel (plasma flow). The storms stay on
+Thermal.
+
+The two magnetic fields set the coupling:
+
+- **Earth's dipole** sets the obstacle. The magnetopause stands at
+  R_mp/R_E = (2B0²/(μ0·k·ρv²))^(1/6) (Chapman & Ferraro 1931; k = 0.88,
+  Spreiter et al. 1966). The polar cap is the dipole flux beyond it,
+  sin²θc = R_E/R_mp (a declared approximation: the open flux also grows with
+  southward IMF).
+- **The IMF** sets the potential, by the fit of Boyle, Reiff & Hairston
+  (*JGR* 102, 111, 1997): Φ = 1e-4·v² + 11.7·B·sin³(θ/2) kV, with v in km/s,
+  B in nT and θ the clock angle. The first term is viscous interaction, the
+  second reconnection.
+
+**Circuit.** The layer-2 ladder is split into a low-latitude column and the
+dawn and dusk halves of both caps. Each half's top is held at V_I ∓ u by a
+source of the generator, where u = 2Φ/(3π) is the average of a linear
+dawn–dusk potential over a half-cap. The Pedersen sheet is a resistor
+R_P = 32/(9π³Σ_P) between the two tops, which gives the uniform cap's Joule
+heat (π/2)·Σ_P·Φ² for both hemispheres. Σ_P = 5 S, or 10 S in the storm
+case, is declared.
+
+| case (declared) | v [km/s], n [cm⁻³], B [nT], clock | R_mp [R_E] | θc | Φ [kV] | polar J dawn / dusk | Joule [GW] | ε [GW] | kinetic [GW] |
+|---|---|---|---|---|---|---|---|---|
+| quiet, IMF dawn–dusk | 400, 5, 5, 90° | 10.47 | 18.0° | 36.7 | 0.969 / 1.031 | 10.6 | 49.7 | 3739 |
+| quiet, IMF northward | 400, 5, 5, 0° | 10.47 | 18.0° | 16.0 | 0.986 / 1.014 | 2.0 | 0 | 3739 |
+| IMF southward | 450, 5, 10, 180° | 10.06 | 18.4° | 137.2 | 0.883 / 1.117 | 148 | 895 | 4922 |
+| storm (CME), Σ_P 10 S | 700, 20, 20, 180° | 6.89 | 22.4° | 283.0 | 0.760 / 1.240 | 1258 | 5569 | 34775 |
+
+- **The global V_I is unchanged**: 249.83–249.84 kV with or without the wind.
+  The dawn and dusk halves shift by ±u, so the overhead potential averages
+  out. What the wind changes is the polar air–earth current, by ±u/V_I
+  (±3 % quiet, ±12 % southward, ±24 % in the storm), in the sense reported at
+  high latitudes (Tinsley & Heelis 1993; Corney et al. 2003).
+- **Every joule comes from the flow.** The Mechanical-channel inflow equals
+  the Pedersen heat plus the extra fair-weather heat it causes in the caps
+  (2u²/R, 0.18 MW southward), to 2e-10. The storms still supply
+  V_I·I = 254.9 MW, and the engine ledger closes.
+  - Joule heat is 0.05–4 % of the wind's kinetic power through the
+    magnetopause.
+  - With a southward IMF component, Joule heat is 0.17–0.23 of Akasofu's ε
+    (Perreault & Akasofu 1978).
+  - ε counts reconnection only, so it is 0 for a northward IMF, where the
+    viscous term still gives 2 GW.
+- **The field gates; the flow pays.** At the same quiet wind (400 km/s,
+  5 cm⁻³, 5 nT), turning the IMF from north to south raises Φ from 16 to
+  74.5 kV and the Joule heat from 2.0 to 43.6 GW (×22). The kinetic power on
+  hand, 3.7 TW, is the same.
+- **Dipole weakened** (layer 1's field during a reversal, southward case; Φ
+  scaled with R_mp, declared):
+
+  | dipole | R_mp [R_E] | θc | Φ [kV] | Joule [GW] |
+  |---|---|---|---|---|
+  | ×1 | 10.06 | 18.4° | 137.2 | 148 |
+  | ×0.5 | 7.99 | 20.7° | 108.9 | 93 |
+  | ×0.2 | 5.89 | 24.3° | 80.3 | 51 |
+  | ×0.05 | 3.71 | 31.3° | 50.6 | 20 |
+
+  The caps grow and spread the wind's potential over more of the globe, but
+  a smaller obstacle intercepts less of the wind.
+
+**Limits.**
+
+- Boyle's fit does not saturate. Measured cross-cap potentials level off
+  near 200–250 kV in strong storms (Siscoe et al., *JGR* 107, 2002), so the
+  283 kV storm value is an upper estimate.
+- The caps are uniform, with one conductance and the layer-2 profile; the
+  real auroral oval carries most of the Pedersen current.
+- The dipole scaling of Φ is declared.
+
+Standard prediction: magnetic fields supply no energy here either. The
+IMF's orientation and the dipole's strength decide how much of the wind's
+flow couples in, and the ledger books it to the flow.
+
 ## Layer 1 studies (`studies.go`)
 
 **Convergence (task 2).** Counts at a fixed time depend on the integrator;
@@ -327,3 +480,217 @@ The ledger closes to 3e-5 in both runs.
 height. Natural Schumann fields are far smaller, and real ELF transmitters
 stay in the linear regime. At ELF the cavity is linear in practice; heating
 the ionosphere takes HF power (HAARP, EISCAT).
+
+## Layer 9 — NdFeB magnets under the disks (`magnet.go`)
+
+The question: can permanent magnets under the disks start the dynamo and
+amplify it, with the magnets turning with the disks?
+
+**Model.** A magnet adds a fixed field through its disk. It enters exactly
+as a coil carrying a fixed current `Mag` would: speed EMF `M·ωᵢ·Magᵢ` in the
+loop and back torque `M·Iᵢ·Magᵢ` on the shaft. `Mag` is measured in units of
+the field one unit of coil current makes at the disk.
+
+- **Circuit.** The magnet is an Amperian current, a DC source, threading a
+  sense winding of the disk's machine element. The magnet's own machine
+  element sits on the disk's shaft (co-rotating) or on a frame held still.
+- **Kron's tensors.** The magnets are two more primitive branches carrying
+  impressed currents (Kron 1939, Ch. XVI). Their rows of the speed tensor
+  are zero: an axisymmetric magnet turning about its axis changes no
+  linkage.
+
+**Laboratory magnet.** Take an N42 disc magnet (Ø50 × 10 mm, Br 1.32 T,
+declared) 2 mm under a copper disk at 3000 rpm.
+
+- The flux, summed from Amperian loops with Maxwell's coaxial-circle mutual
+  inductance, matches the exact on-axis field (0.233 T) to 1e-3.
+- The EMF is 25 mV with the brush at the magnet's edge (25 mm). It is
+  14 mV at a 50 mm rim, because the return flux cancels part of it.
+
+Results (`run_output_magnets.txt`, RK4 to t = 5000):
+
+| Case | Reversals | Time in magnet's polarity | A = ω₁ − ω₂ at the end |
+|---|---|---|---|
+| No magnet, from I = 0 | never starts | — | 1 |
+| Mag 1e-4, left on | 382 | 0.47 | 1.01 |
+| Mag 0.001, left on | 331 | 0.53 | 0.88 |
+| Mag 0.01, left on | 19, then none | 0.98 | 0.000 |
+| Mag ≥ 0.03, left on | 0 | 1.00 | 0.000 |
+| Opposed magnets ±0.01 / ±0.1 / ±1, left on | 565 / 549 / 1452 (CV 1.48 / 1.38 / 0.33) | 0.50–0.66 | swings over ±1 / ±7 / ±3 |
+| Mag 0.1, slid away at t = 5 | 384 | 0.50 | 0.75 |
+| Mag 0.1, slid away at t = 25 / 100 | 0 | 1.00 | 0.23 / 0.003 |
+| Mag 1, slid away at t = 5 | 0 | 1.00 | 0.004 |
+| Opposed ±0.1, slid away at t = 5 / 25 / 100 | 298 / 1133 / 313 | 0.50 | 0.26 / −0.48 / 0.22 |
+| Opposed ±1, slid away at t = 5 / 25 / 100 | 1129 / 1439 / 1554 | 0.50 | −0.56 / −2.49 / −2.78 |
+
+- **Starting.** At zero current Rikitake's machine is at an equilibrium and
+  never starts: a real dynamo needs remanence or a stray field. Any magnet
+  starts it, by t = 4.4 at Mag 1e-4 and by t = 0.5 at Mag 1. The start
+  costs the magnets nothing.
+- **Amplification.** The machine's own current (|I| ≈ 1) is 10–10⁴ times
+  the magnet's equivalent current. That is the dynamo's gain, and the shaft
+  drives pay for all of it. Over the circuit run (Mag 0.1, t = 200): drive in
+  366.8 = heat 365.6 + Δstored 1.22, residual 2e-6. The magnets' sources
+  deliver 3e-27 J.
+- **Reversals.** Aiding magnets left in place stop the reversals.
+  - The reason is not the bias as such. Their back torques `M·Iᵢ·Magᵢ`
+    break the conservation of A = ω₁ − ω₂.
+  - A drains to 0, and the machine locks onto the magnets' polarity. The
+    stacked design (above) and the aiding feedback coil (task 4c) lock the
+    same way.
+  - At Mag 0.01 this takes 19 reversals; from 0.03 up there are none.
+- **Opposed magnets** (one on each disk, opposite signs). Each favours a
+  different polarity, so neither wins. The machine keeps reversing, left on
+  or slid away, but it is no longer Rikitake's machine:
+  - Their back torques push A back and forth instead of draining it. A
+    swings over about ±1 at ±0.01, ±7 at ±0.1 and ±11 at ±0.3, so the disks
+    speed up and slow down by large amounts.
+  - Reversals come 1.6–4× more often (mean interval 8.8–3.4 against 14.4).
+  - Weak and moderate opposed magnets (±0.01–0.3) make the reversals *less*
+    regular: CV 1.4–1.5 against Rikitake's 1.0, longest interval up to 12×
+    the mean.
+    - Many of the new events are fast flips, as short as 0.21. The free
+      machine's shortest interval is 3.45, set by its 4.2 oscillation
+      period. These flips happen when the field is weak and the magnets pull
+      I₁ through zero, so they are not full reversals.
+  - A strong pair (±1) makes them clock-like: CV 0.33, longest 1.4× the
+    mean, interval 3.4.
+  - Slid away, an opposed starter leaves A at a scrambled value (−2.8 to
+    +0.26 here, sign included), not at 0. The machine keeps reversing (298–1554
+    reversals in t = 5000), but as a Rikitake machine with that new A, so its
+    statistics depend on when the magnets left. A negative A means disk 2
+    now runs faster than disk 1.
+  - The polarity record of the Earth is irregular, with no clock and
+    superchrons. Opposed magnets do not move the model toward it: weak pairs
+    add fast flips, strong pairs make a clock.
+- **Loosely coupled starter magnet.** Here the magnet starts the machine and
+  is then slid away, its coupling falling as e^(−(t−t_off)/1).
+  - After that, A is conserved again at whatever the magnet left.
+  - Withdrawn before A drains (a weak magnet, or an early removal), it
+    leaves Rikitake's reversals intact: Mag 0.01 at any t_off, Mag 0.1 at
+    t = 5.
+  - Left longer, the machine stays near its equilibrium, where even plain
+    Rikitake never reverses (started within ~0.2 of it: 0 reversals; 0.3
+    off: 18).
+  - So the best starter is weak and brief: enough to seed the field, gone
+    before it drains A.
+- **Stationary vs co-rotating magnets.** The traces are identical (max
+  |ΔI₁| = 0). A co-rotating magnet of inertia 0.5 equals stationary magnets
+  on shafts of inertia 1.5, bit for bit. The EMF comes from the disk's motion
+  relative to the circuit, not relative to the magnet (Faraday's co-rotating
+  magnet, 1832; Feynman Lectures II §17-2). The magnet's rotation adds only
+  inertia.
+- **Twins.** kronspice vs RK4 agree to 0.0094 for t ≤ 10. Kron's tensors
+  with magnet branches equal the direct equations to round-off. The magnets'
+  rows do no work.
+
+Standard prediction beside it: permanent magnets supply field, not energy.
+
+![Magnets under the disks](viz/fig12_magnets.png)
+A magnet in a self-excited dynamo is a seed (as remanence is in real
+dynamos) and a polarity bias. Every joule in the loops comes from the shaft
+drives.
+
+## Layer 8 — dynamo networks (`network.go`)
+
+Rikitake's two disks generalized to N disk dynamos, toward the two features
+of the polarity record the two-disk machine misses: superchrons (the
+Cretaceous Normal Superchron lasted ~40 Myr against a mean chron of a few
+hundred kyr) and a weakening of the field before reversals (Valet,
+Meynadier & Guyodo, *Nature* 435, 802, 2005). Glatzmaier & Roberts'
+self-consistent dynamo (*Nature* 377, 203, 1995) is the benchmark for a
+dynamo of many degrees of freedom: a reversal is a short transition between
+long chrons, the dipole dropping through it.
+
+```
+go run ./examples/earth_machine -layer 8        # ≈ 2 minutes; output in run_output_network.txt
+```
+
+**The networks.** Disk k turns in the field of other loops' coils:
+
+- **ring:** disk k in coil k−1;
+- **all-to-all:** disk k in every other coil, each at M/(N−1).
+
+The machine equations are L İk = −Rk·Ik + M·ωk·Bk and C ω̇k = Gk − M·Ik·Bk,
+with Bk the field disk k sees. The dipole is the mean loop current D. At
+N = 2 both topologies are Rikitake's machine: RK4 is bit-identical to
+`main.go`'s. In kronspice each disk is a machine element (as in
+`stacked.go`): its radial path and the coils it turns in are 1 nH windings
+with G[0][j] = −M·Fkj, and each coil's L is an inductor in its own loop.
+
+**Twins.** The kronspice networks follow RK4 to 3–8×10⁻³ over t ≤ 10 (the
+trapezoidal error at dt = 0.01; chaos separates them later), with ledger
+mismatches of 2×10⁻⁶ to 2×10⁻⁵ J (N = 2–5).
+
+**Why some networks lock.** Both topologies are circulant, so Fortescue's
+symmetrical components (Kron's tool for polyphase machines) split the
+linearized network about its symmetric steady state (Ik = 1, ωk = 1) into N
+blocks of 2×2. Mode 0, all disks alike, is one self-excited (Bullard) disk:
+a centre at ±1.414i. The other modes make the disks differ, and decide
+everything:
+
+| | largest growth of the modes m ≠ 0 | long runs (t = 20 000) |
+|---|---|---|
+| all-to-all, N = 3–8 | −0.50 to −0.67 (decay) | the disks synchronize onto one Bullard disk; polarity locked |
+| ring, N = 3–8 | +0.085 to +0.155 (grow) | reversals, except N = 3 (a non-reversing attractor, D rms 1.12) |
+
+The modes are checked as eigenpairs of the finite-difference Jacobian
+(`TestNetModesAreEigenpairs`). The same mechanism locks the stacked design
+and the aiding feedback coil (task 4c): anything that pulls the disks
+together locks the field.
+
+**Statistics** (RK4, h = 0.005, t = 20 000; D's sign with a 5 % floor):
+
+| network | reversals | mean chron | CV | longest / mean | transition / mean | last swing / median | mean \|D\| before / overall |
+|---|---|---|---|---|---|---|---|
+| N = 2 (Rikitake) | 1396 | 14.2 | 1.00 | 5.6 | 0.22 | 1.20 | 0.94 |
+| ring N = 4 | 2198 | 9.1 | 0.75 | 6.0 | 0.22 | 1.19 | 0.95 |
+| ring N = 5 | 1892 | 10.5 | 0.95 | 10.7 | 0.26 | 1.01 | 1.00 |
+| ring N = 8 | 2996 | 6.6 | 1.03 | 11.6 | 0.25 | 0.99 | 0.98 |
+| ring N = 4, Gk = 1 + 0.5 cos(2πk/4) | 507 | 38.7 | 1.27 | 8.8 | 0.043 | 1.40 | 0.88 |
+
+The chron lengths are never exponential: the bootstrap p is 0.003, the
+smallest the test can give. The one exception, ring N = 6 with δ 0.3, is a
+transient that locks by t ≈ 1,200 (85 chrons of mean 13), and the run flags it. "Transition" is the time
+|D| stays below half its RMS. The unequal drive brings transitions down to
+4 % of a chron, the short-transition, long-chron shape of Glatzmaier &
+Roberts and of the record (transitions of a few kyr, Clement, *Nature* 428,
+637, 2004, against chrons of a few hundred kyr). Neither the last swing
+(≥ 1) nor the mean field over the 10 time units before a reversal (0.88–1.00)
+shows the record's weakening. Within a chron the field is weaker the longer
+the chron (rank correlation of mid-chron |D| with length −0.4 to −0.8).
+
+**Superchrons from a slow drive.** Glatzmaier, Coe, Hongre & Roberts
+(*Nature* 401, 885, 1999) tie the reversal rate to the core–mantle boundary,
+which changes over tens of Myr. Its stand-in here is a declared, not
+measured, slow modulation of every drive, Gk·(1 + a·sin(2πt/P)), with P far
+longer than a chron (t = 180 000):
+
+| network | a | P | longest / mean | reversals at high / low drive | longest chron at | its mid-chron \|D\| / mean |
+|---|---|---|---|---|---|---|
+| N = 2 (Rikitake) | 0.5 | 30 000 | 23 | 8594 / 5790 | drive minimum | 0.91 |
+| ring N = 5 | 0.5 | 30 000 | 43 | 10612 / 7058 | drive minimum | 0.53 |
+| ring N = 4, δ 0.5 | 0.2 | 10 000 | 9 | 2937 / 2110 | — | 1.01 |
+| ring N = 4, δ 0.5 | 0.5 | 10 000 | 65 | 4633 / 1149 | drive minimum | 0.74 |
+| ring N = 4, δ 0.5 | 0.5 | 30 000 | 175 | 4865 / 1155 | drive minimum | 0.74 |
+| ring N = 4, δ 0.5 | 0.7 | 30 000 | 337 | 5836 / 783 | drive minimum | 0.60 |
+
+The heterogeneous ring under a deep, slow modulation gives chrons of
+100–340 times the mean, the record's superchron ratio. It holds one
+polarity through every drive minimum: each 180 000-unit run has six
+superchrons, one per minimum and centred on it (163–175 mean chrons at
+a = 0.5, 318–337 at a = 0.7), four of one polarity and two of the other,
+and each lasts about the low-drive half-cycle (Fig. 11c, e). So the
+superchron is set by the declared forcing and its period, not made by the
+network. Its field is weaker than average (0.60–0.74 of the mean |D|), where
+Tarduno, Cottrell & Smirnov (*Science* 291, 1779, 2001) report a strong
+field in the Cretaceous superchron.
+
+![Dynamo networks](viz/fig11_networks.png)
+
+**Standard prediction beside it.** These are low-order models. A real
+dynamo has the dipole as one mode of a turbulent field, and Glatzmaier &
+Roberts' reversal comes out of the full MHD equations. The disk networks
+reproduce the short transition between long chrons and, under a slow
+boundary drive, the superchron. They miss the weakening before reversals
+and the strong superchron field.

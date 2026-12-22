@@ -169,7 +169,7 @@ at f0 at eight phases and the full ledger
   order rate (the growth is the small difference m/4 − 1/2Q, so 7 % of it
   is 0.3 % of 1/2Q). So the null in Meyer's tank is the physics, not the
   engine. Four limits of the engine turned up, and none of them makes a
-  gain. The first two are now fixed:
+  gain. The first two and the fourth are now fixed:
   1. *Fixed: the nonlinear capacitor took only a piecewise-linear charge
      curve.* Every joint the film crossed cost the step control short
      steps: 8,700 steps per period against a cap of 200 with a 2000-point
@@ -196,10 +196,17 @@ at f0 at eight phases and the full ledger
   3. Backward Euler is unusable here. Its numerical damping gives
      1.112 / 1.046, both phases "amplifying". Trapezoidal integration is
      required.
-  4. A UIC start fails ("singular matrix") on series capacitors with a
-     high-impedance return, because the 1e9 S capacitor pin meets a
-     1e-5 S path. The runs instead switch the pump on over 20 periods
-     with a raised-cosine ramp.
+  4. *Fixed: a UIC start failed ("singular matrix") on the cell.* Both
+     chokes are open at the UIC point (they carry their initial current),
+     so the film and the double layer in series have no DC path to
+     ground and their common-mode voltage is undefined there. With a weak
+     return instead of none, the 1e9 S capacitor pins left a 1e-5 S pivot
+     in a 2e9 S column. `analysis.Tran` now retries such a start with the
+     capacitor voltages imposed exactly (supernodes) and, if the point is
+     still undetermined, a 1e-9 gauge shunt; nothing after t = 0 depends
+     on the gauge (`analysis/uic.go`, `TestUIC*`, 2026-12-01). The runs
+     keep the 20-period raised-cosine switch-on, which is how a real pump
+     starts.
 
 ## E3. Sonoluminescence and cavitation
 
@@ -278,7 +285,7 @@ Every route, as volts per electron and as a fraction of the 1.481 V
 ceiling, is listed at the end of [run_output.txt](run_output.txt). Best
 case: 1.596 V (0.93) for DC or the buck with precious-metal catalysts in
 KOH. The Meyer patent drive gets 0.03–0.05, and the genetic search's best
-design 0.84.
+design 0.85.
 
 Standard prediction: every route is bounded by 1.229 V per electron. A
 catalyst, chemical or electrical, can only remove loss. Everything above
@@ -323,6 +330,7 @@ the drawings are `../viz/circuit_bifilar.png`.
 Engine limits met: with the strand capacitance the UIC start (double
 layers pre-charged) fails to converge for the aiding pair, so those runs
 start from the operating point (the two starts agree within 0.1 % at 200
-cycles on the separate chokes); one run stalls at the first pulse with 100
-steps per period, one step equal to the rise time (the issue in "Engine
-issue found"), and runs at 128.
+cycles on the separate chokes). One run used to stall at the first pulse
+with 100 steps per period and ran at 128; since the step-controller fix
+(parent README, "Engine issue found and fixed") it runs at 100 like the
+rest.
