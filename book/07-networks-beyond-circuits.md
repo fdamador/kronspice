@@ -461,6 +461,25 @@ to them fits anything, random numbers included. That is an inference from the
 tables, and it says nothing either way about the physical claims of register
 entry H20. Two columns and the full three-dimensional cell remain unreproduced.
 
+## The Riemann zeros as resonances
+
+Kron's eigenvalue networks can hold any spectrum, the nontrivial zeros of the
+Riemann zeta function included. [zeta_resonance](../examples/zeta_resonance)
+computes the zeros from Hardy's Z(t), matching Odlyzko's tables to 1.4×10⁻¹⁴.
+It then builds an LC ladder that rings at the first 50 by a Lanczos inverse
+step, and kronspice's AC analysis finds all 50 again. The same construction
+carries any list of numbers, so the ladder encodes the zeros without
+explaining them and says nothing about the Riemann hypothesis.
+
+What a circuit does say is about spacings. The zeros follow the statistics of
+complex Hermitian random matrices (GUE), the class without time-reversal
+symmetry. Random networks of L and C are reciprocal and land in the real
+symmetric class (GOE, ⟨r̃⟩ = 0.519 against 0.531). With gyrators they move to
+GUE (0.614 against 0.600), beside the zeros (0.617). A circuit whose
+resonances behaved like the zeros would need non-reciprocal elements: the
+circuit form of the Berry–Keating remark that a Hilbert–Pólya operator cannot
+be time-reversal invariant.
+
 ## Sources
 
 - G. Kron, *Tensor Analysis of Networks*, Wiley, 1939, Ch. V p. 133 —
@@ -492,4 +511,8 @@ entry H20. Two columns and the full three-dimensional cell remain unreproduced.
   7, 11799, 2016 — the measured bands in §7.4.
 - D. R. Bates, K. Ledsham, A. L. Stewart, *Phil. Trans. R. Soc. A* 246,
   215, 1953; J. M. Peek, *J. Chem. Phys.* 43, 3004, 1965 — exact H₂⁺.
+- H. L. Montgomery, *Proc. Symp. Pure Math.* 24, 181, 1973; A. M. Odlyzko,
+  *Math. Comp.* 48, 273, 1987; M. V. Berry, J. P. Keating, *SIAM Rev.* 41,
+  236, 1999; Y. Y. Atas et al., *PRL* 110, 084101, 2013 — the zeros' GUE
+  statistics and the spacing ratio.
 - [doc/domains.md](../doc/domains.md), [doc/chemistry-plan.md](../doc/chemistry-plan.md).

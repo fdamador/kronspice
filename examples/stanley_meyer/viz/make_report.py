@@ -40,7 +40,7 @@ def build(out):
         "voltage peak. No frequency from 1 kHz to 1 MHz raises gas per joule above a fifth of the ceiling.",
         "<b>Molecule and cavitation</b>: the cell field stretches the O–H bond by 3×10<super>−14</super> of its energy; "
         "electrostriction reaches 2.5×10<super>−8</super> of the cavitation threshold.",
-        "<b>Genetic search</b>: the best design reaches 0.84 of the ceiling, at 5.9 V. Evolution leaves high voltage.",
+        "<b>Genetic search</b>: the best design reaches 0.85 of the ceiling, at 5.8 V. Evolution leaves high voltage.",
         "<b>Expansion</b>: electrode catalysts bring DC to 1.596 V per electron (0.93 of the ceiling). No drive circuit "
         "beats DC at equal gas; an inductor comes within 0.5 %; pulses cost 6–70× more; Meyer's diode 1.4–1.6×.",
         "<b>Varactor at its strongest bias, pumped at 2f</b>: +1.9 % gain on a signal for 139 W of pump in Meyer's tank, "
@@ -70,7 +70,7 @@ def build(out):
         ["5", "Hold behind the diode", "the water empties the field in ε/σ; coats hold charge but make no gas"],
         ["6", "Kron's H2O network", "bend 4.8×10<super>13</super> Hz; 1.7×10<super>−12</super> Å per V/m; 3×10<super>−14</super> of the bond"],
         ["7", "Cavitation", "electrostriction ≤ 0.76 Pa; Rmax/R0 ≤ 1.0002 (inertial needs 2)"],
-        ["8", "NSGA-II", "best 0.84 of the ceiling at 5.9 V, 61 kHz; 180–190 V designs 0.3–1 %"],
+        ["8", "NSGA-II", "best 0.85 of the ceiling at 5.8 V, 18 kHz; 167–190 V designs 0.3–0.8 %"],
     ], [0.07, 0.28, 0.65])
     r.figure(fig("hvlc.png"), "Figure 1. Gas per joule over the Faraday ceiling against drive amplitude, for each "
              "series limiter, in distilled and tap water. Higher voltage and more limiting both lower the yield.")
@@ -239,10 +239,14 @@ def build(out):
              "bifilar with both ends joined; the chokes as one bifilar pair, aiding and bucking, with the "
              "strand-to-strand capacitance (dashed).")
 
-    r.h1("Engine issue found")
-    r.p("With MaxStep exactly equal to a pulse's rise time, a varactor run can stall at a pulse corner with "
-        "\"timestep too small\" while 0.97 and 1.03 of that step run. common.Run.Measure retries with other steps and "
-        "then backward Euler and marks the result. The cause in the step controller is still to be found.")
+    r.h1("Engine issue found and fixed")
+    r.p("Runs stalled with \"timestep too small\" where 0.97 or 1.03 of the step ran. The stall was at a knot of the "
+        "cell's piecewise-linear charge law, not at a pulse corner: a step cut to land on the knot ended about "
+        "5×10⁻¹³ s short of it when another element proposed a slightly shorter step, and Newton cycled across the "
+        "kink on the sliver step that followed. analysis.Tran now splits a remaining distance shorter than a tenth "
+        "of a step into two equal steps (2026-12-01). Every such stall is gone and values moved by about 0.1 %. What "
+        "remains is ordinary stiffness at the diode's turn-off; common.Run.Measure retries with 50 Newton "
+        "iterations per step, other steps, then backward Euler, and marks the result.")
 
     r.h1("How to run")
     r.code("go run ./examples/stanley_meyer/us4936961_fuel_gas [-quick] [-evolve]\n"

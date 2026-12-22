@@ -5,8 +5,8 @@
 python examples/ether_knot/viz/make_report.py examples/ether_knot/ether_knot_report.pdf
 
 Numbers come from examples/ether_knot/run_output.txt (relaxation, controls,
-3-D check), examples/ether_knot/vib_output.txt (vibrations) and README.md
-(eigenmode box study, tests). The example has no figures. Layout from
+3-D check), examples/ether_knot/vib_output.txt (vibrations), stress_output.txt (stress) and README.md
+(eigenmode box study, tests). The stress section's figure is stress/stress.png (viz/stress.py). Layout from
 internal/pdfreport/kronreport.py.
 """
 import os
@@ -41,6 +41,10 @@ def build(out):
         "1.003 → 5.125 ℓ, energy 311.713 → 0.087); the stiffness alone shrinks it until it unties through the grid.",
         "<b>The knot has a tone:</b> struck, it rings by squashing at ω ≈ 1.36–1.42 c/ℓ with Q ≈ 6–7; breathing is "
         "broad (ω ≈ 0.43–0.50 c/ℓ, Q ≈ 2) and twisting hardly rings (Q ≈ 1–2).",
+        "<b>Held by its own stresses:</b> the magnetic term pushes outward (Maxwell's magnetic stress), the stiffness "
+        "pulls inward (a Poincaré stress); von Laue's integrals vanish as h² and the local force balances to 1.3 %. "
+        "The pressure is a pushing core (sign change at 1.61 ℓ equator, 1.17 ℓ axis) inside a pulling shell, the "
+        "shape of the proton's measured pressure (structural, not evidence).",
         "<b>Gap to the literature recorded:</b> Battye &amp; Sutcliffe's 100³ lattice gave E = 504 (spacing not "
         "stated), 8 % below this run.",
         "<b>Not fixed by the model:</b> κ2 and κ4; no measured ether stiffness sets them, so size, energy and "
@@ -160,6 +164,59 @@ def build(out):
         "constant at all.",
     ])
 
+    r.h2("5. Stress: what pushes and what pulls")
+    r.p("Strain is the field's configuration (the bending ∂n and the twist B<sub>n</sub>), stiffness the constants "
+        "κ2 and κ4, and stress the force the ether pushes back with. With pressure counted positive:")
+    r.code("T_ij = 2κ2 ∂_i n·∂_j n + 2κ4 Σ_l F_il F_jl − δ_ij e,     F_ij = n·(∂_i n × ∂_j n)")
+    r.bullets([
+        "The magnetic term alone is <b>Maxwell's magnetic stress</b> κ4(δ<sub>ij</sub>|B|² − 2B<sub>i</sub>B<sub>j</sub>), "
+        "with 1/2μ<sub>0</sub> → κ4: pressure across the field lines, tension along them, trace +e4. It pushes "
+        "outward everywhere (checked on the knotted light itself to 10<super>−9</super>).",
+        "The stiffness term alone has trace −e2: it pulls inward everywhere. This is the <b>Poincaré stress</b>: "
+        "Poincaré (1906) had to add non-electromagnetic stresses to hold a charged electron together against its "
+        "own field, and κ2 plays that role for the knot.",
+        "A static object must have ∂<sub>i</sub>T<sub>ij</sub> = 0 at every point and ∫T<sub>ij</sub> d³x = 0 "
+        "(von Laue's condition); the trace of the second is Derrick's virial.",
+    ])
+    r.table([
+        ["h (ℓ)", "E", "∫T<sub>zz</sub>", "∫(T<sub>ρρ</sub>+T<sub>φφ</sub>)", "∫tr T", "outward share",
+         "force resid. ρ ≥ 0.3 ℓ", "ρ < 0.3 ℓ"],
+        ["0.14", "530.7", "+0.022", "+0.062", "+0.084", "0.251", "0.067", "0.87"],
+        ["0.10", "540.6", "+0.010", "+0.034", "+0.044", "0.224", "0.036", "0.68"],
+        ["<b>0.07</b>", "<b>545.3</b>", "<b>+0.005</b>", "<b>+0.022</b>", "<b>+0.028</b>", "<b>0.213</b>",
+         "<b>0.013</b>", "0.67"],
+    ], [0.09, 0.1, 0.1, 0.15, 0.1, 0.13, 0.19, 0.14])
+    r.small("Box 8 ℓ; integrals divided by E. ∫T<sub>ρz</sub> is zero to 10<super>−17</super> (z ↔ −z symmetry). "
+            "Force residual: rms of ∂<sub>i</sub>T<sub>ij</sub> over the rms of its separate terms. "
+            "stress_output.txt.")
+    r.bullets([
+        "<b>The stresses balance.</b> Every von Laue integral falls towards zero as the grid is refined "
+        "(∫T<sub>zz</sub> as h²), and the local force is 1.3 % of its terms at h = 0.07, falling as h². The knot "
+        "is held by its own stresses, with nothing from outside.",
+        "<b>Next to the axis</b> (ρ &lt; 0.3 ℓ) the radial balance (T<sub>ρρ</sub> − T<sub>φφ</sub>)/ρ is a small "
+        "difference of large terms, and the grid's axis treatment does not converge there (0.87 → 0.67); the "
+        "integral 2π∫T<sub>φφ</sub> dρdz, which weights the axis heavily, falls only as h (−0.060, −0.045, "
+        "−0.032). Both are limits of the axisymmetric grid.",
+    ])
+    r.figure(os.path.join(HERE, "..", "stress", "stress.png"),
+             "Stress of the relaxed knot (h = 0.07 ℓ) on the (ρ, z) half-plane. Black line: p = 0. Red pushes "
+             "outward, blue pulls inward.")
+    r.bullets([
+        "<b>A pushing core inside a pulling shell.</b> The pressure p = tr T/3 is positive in an oblate core, peaking "
+        "at 16.8 √(κ2κ4)/ℓ³ at the origin, and changes sign at 1.61 ℓ in the equator plane and 1.17 ℓ on the axis. "
+        "Beyond, the ether pulls inward, weakly (−0.39 at most) but over a large volume. The core holds 0.21 of the "
+        "energy in outward pressure and the shell balances it. The shear T<sub>ρz</sub> has four lobes, odd in z.",
+        "<b>The same shape as the proton.</b> The proton's pressure, extracted from deeply virtual Compton "
+        "scattering (Burkert, Elouadrhiri &amp; Girod, Nature 557, 396, 2018), is repulsive in a core out to about "
+        "0.6 fm, about 10<super>35</super> Pa at the centre, and binding beyond, with ∫p d³r = 0 (Polyakov 2003); the "
+        "Skyrme nucleon has the same form (Cebulla et al. 2007). Von Laue's condition requires this shape of any "
+        "object that a pushing field and a pulling stiffness hold together, so the match is structural, not "
+        "evidence that the proton is an ether knot.",
+        "<b>Units.</b> Set to the proton (E = 938 MeV, so √(κ2κ4) = 1.71 MeV; sign change at 0.6 fm, so ℓ = "
+        "0.37–0.51 fm between equator and axis), the central pressure is 3–9×10<super>34</super> Pa, the order "
+        "Burkert et al. report. That uses up both constants: a scale, not a prediction.",
+    ])
+
     r.h1("Validation")
     r.table([
         ["test", "checks", "held to"],
@@ -170,6 +227,10 @@ def build(out):
         ["TestAxiEqualsThreeD", "axisymmetric and 3-D energies of the same field (E4 converges as h²)", "1 %; 6 %"],
         ["TestVibrations", "coarse grid: two zero modes at ω² ≈ 0; a squashing push rings at ω ≈ 1.45 c/ℓ "
          "(zero crossings)", "0.02; 0.15"],
+        ["TestStressParts", "magnetic part = Maxwell's magnetic stress, trace +e4; stiffness part trace −e2 "
+         "(Rañada's map, three points)", "10<super>−9</super>"],
+        ["TestStressLaue", "coarse grid (h = 0.15): von Laue integrals small; force residual (ρ ≥ 0.3 ℓ) ≤ 0.15 and "
+         "below half the start's", "0.12; 0.15"],
         ["TestEtherHoldsKnot", "coarse grid: both terms near the virial balance with a core ~ℓ; magnetic only spreads; "
          "stiffness only shrinks, then unties", "0.2; ×1.1; ×0.9, 5 %"],
     ], [0.3, 0.52, 0.18])
@@ -201,12 +262,17 @@ def build(out):
            "go run ./examples/ether_knot -ring examples/ether_knot/vib     # vibrations, ~8 min on 2 cores\n"
            "python3 examples/ether_knot/ring.py examples/ether_knot/vib/ring_*.json\n"
            "python3 examples/ether_knot/modes.py examples/ether_knot/vib/ops_b16_h0.15.txt\n"
+           "go run ./examples/ether_knot -stress examples/ether_knot/stress     # stress, ~2 min\n"
+           "python examples/ether_knot/viz/stress.py examples/ether_knot/stress/stress_b8_h0.07.csv "
+           "examples/ether_knot/stress/stress.png\n"
            "python examples/ether_knot/viz/make_report.py examples/ether_knot/ether_knot_report.pdf")
     r.small("Sources: Faddeev &amp; Niemi, Nature 387, 58 (1997); Battye &amp; Sutcliffe, PRL 81, 4798 (1998); Babaev, "
             "Faddeev &amp; Niemi, PRB 65, 100512 (2002); Kleckner, Kauffman &amp; Irvine, Nature Phys. 12, 650 (2016); "
             "Kiessling, arXiv:1107.2333; ATLAS, Nature Phys. 13, 852 (2017); Derrick, J. Math. Phys. 5, 1252 (1964); "
             "Rañada, Lett. Math. Phys. 18, 97 (1989); Hua &amp; Sarkar, IEEE Trans. ASSP 38, 814 (1990); Volovik, The "
-            "Universe in a Helium Droplet (2003).")
+            "Universe in a Helium Droplet (2003); Burkert, Elouadrhiri &amp; Girod, Nature 557, 396 (2018); Polyakov, PLB "
+            "555, 57 (2003); Cebulla, Goeke, Ossmann &amp; Schweitzer, Nucl. Phys. A 794, 87 (2007); Poincaré, Rend. "
+            "Circ. Mat. Palermo 21, 129 (1906).")
     r.build(out)
 
 
