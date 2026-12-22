@@ -69,7 +69,7 @@ absolute 0.1418 L/kJ at 1.229 V needs heat from the surroundings).
 | Frequency, 1–100 kHz | flat 5–50 kHz; no frequency raises gas per joule |
 | Kron's water-molecule resonance (1595 cm⁻¹) | the cell's field stretches the bond by 1.7×10⁻¹² Å per V/m: 3×10⁻¹⁴ of the bond energy |
 | Cavitation | electrostriction ≤ 0.76 Pa, 2.5×10⁻⁸ of the −30 MPa threshold; no bubble reaches R_max = 2R0 |
-| NSGA-II over drive, varactor, water, coat, frequency | best 0.84 of the ceiling, at 5.9 V; evolution leaves high voltage |
+| NSGA-II over drive, varactor, water, coat, frequency | best 0.85 of the ceiling, at 5.8 V; evolution leaves high voltage |
 | Voltage control (US 4,798,661) | every knob acts only through the Faradaic current; the limiter takes 72–94 % of the input in tap water |
 | Step charging, gating, thermal release (US 5,149,407) | first pulse ≈ 2× the step then settles; gating throttles; the thermal loop's COP ≤ 1, = 1 for an ideal cell |
 | VIC, resonance scan, PLL (WO 92/07861) | voltage bounded by Q and the diode; the generator current is not least at the voltage peak |
@@ -79,11 +79,33 @@ Standard prediction: gas follows Faraday's law, ≥ 1.229 V per electron,
 whatever the waveform. Every run is below the ceiling and every joule is in
 a named element of the ledger.
 
-## Engine issue found
+## Engine issue found and fixed
 
-With `MaxStep` exactly equal to a pulse's rise time (100 points per period
-at 10 kHz with 1 µs edges), a varactor run can stall at a pulse corner
-with "timestep too small" while 0.97 and 1.03 of that step run.
-`common.Run.Measure` retries with steps that are not a multiple of the
-edge, then with backward Euler, and marks the result (`Retried`,
-`BackwardEuler`). The cause in the step controller is still to be found.
+Runs could stall with "timestep too small" that 0.97 or 1.03 of the step
+got through. They were first put down to `MaxStep` equal to the pulse's
+rise time, but the stall was at a knot of the water cell's
+piecewise-linear charge law, not at a pulse corner. The law cuts a step to
+land on its knot and registers the landing time as a breakpoint. When
+another element's error estimate proposed a slightly shorter step, the step
+ended about 5×10⁻¹³ s short of the knot. The sliver step onto the knot then
+made C/h dominate, and Newton cycled across the kink until the step fell
+below `MinStep`. `analysis.Tran` now splits a remaining distance shorter
+than a tenth of a step into two equal steps (2026-12-01; regression test
+`TestTranNoSliverBeforeBreakpoint`). Every stall of the full-size
+US 4,936,961 runs that came from this is gone. The previously failing
+bare-cell distilled-water run with the varactor now completes, and the
+ledger mismatch of the Al-oxide tap-water varactor run fell from 1.4×10⁻² to
+4.6×10⁻⁴. Steps change wherever such slivers occurred, so tabulated values
+moved by about 0.1 % (`run_output.txt` and `data/` regenerated). The
+genetic search ends on another point of its flat low-voltage corner, 0.85
+of the ceiling at 5.8 V (0.84 at 5.9 V before).
+
+What remains is ordinary stiffness, not a step-controller fault. The
+diode's hard turn-off with current in the toroid and chokes can need more
+than SPICE's 10 Newton iterations per step. The trapezoidal rule can also
+ring on L1 and L2 there until the step collapses, and whether a run gets
+through then depends on its step sequence. Gear integration, which SPICE
+uses for such circuits, is not in kronspice yet. `common.Run.Measure`
+retries with 50 iterations per step at the same step, then with 0.97 and
+1.03 of the step, then with backward Euler, and marks the result
+(`Retried`, `BackwardEuler`).

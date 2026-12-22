@@ -1,0 +1,33 @@
+Riemann zeta zeros as circuit resonances (kronspice)
+
+Part 1. The zeros, from Hardy's Z(t) = e^{iθ(t)} ζ(½ + it)
+  2469 zeros with 10 < t < 3000; first ten against Odlyzko's tables: worst |Δt| = 1.4e-14
+  N(100) = 29 (29), N(1000) = 649 (649); N(T) − (θ(T)/π + 1) at T = 3000: +0.353 (S(T), |S| < 1 here)
+    ρ_1 = ½ + 14.134725141735i
+    ρ_2 = ½ + 21.022039638772i
+    ρ_3 = ½ + 25.010857580146i
+    ρ_4 = ½ + 30.424876125860i
+    ρ_5 = ½ + 32.935061587739i
+
+Part 2. An LC ladder whose resonances are the first 50 zeros
+  Lanczos inverse step: Jacobi matrix a_1..a_50 = 87.629, 78.389, … ; b = 35.990, 34.243, …
+  shift 1; C = 1 µF per node; series L 2.78e-05–0.000184 H, ground L 1.08e-05–0.000109 H; resonances 19579.8–60418.5 Hz, Q = 1e6
+  the network's own matrix (Sturm bisection) gives the zeros back to 2.8e-14
+  kronspice AC (driving point n1, 1 A): 50 resonances found, mapped back to heights within 4.9e-09 of the zeros
+  control: the same construction carries an arbitrary list of 50 reals to 2.8e-14; the ladder holds any
+  spectrum, so it encodes the zeros without explaining them, and says nothing about the hypothesis
+
+Part 3. Spacing statistics: zeros, reciprocal networks, networks with gyrators
+  mean spacing ratio ⟨r̃⟩ (Atas et al. 2013): Poisson 0.3863, GOE 0.5307, GUE 0.5996
+  zeros, t < 1000: ⟨r̃⟩ = 0.6156 ± 0.0081 (649 zeros)
+  zeros, 1000 < t < 3000: ⟨r̃⟩ = 0.6178 ± 0.0052 (1820 zeros)
+  zeros, all 2468 spacings unfolded by θ(t)/π: Kolmogorov–Smirnov distance to Poisson 0.315, GOE 0.108, GUE 0.040
+  (GUE is nearest but not exact: low zeros differ from the GUE limit by finite-height corrections
+   that vanish only slowly; E. Bogomolny et al., J. Phys. A 39, 10743, 2006)
+  12 random networks of 200 nodes, reciprocal L, C: ⟨r̃⟩ = 0.5191 ± 0.0067 (1416 ratios, central 60% of each spectrum)
+  12 random networks of 200 nodes, L, C + gyrators (g up to 3·ω̄C): ⟨r̃⟩ = 0.6137 ± 0.0060 (1416 ratios, central 60% of each spectrum)
+  twin check: a 6-node network with gyrators, kronspice AC peaks vs the Hermitian matrix's frequencies: 1.9e-09
+
+Standard reading: a lossless reciprocal circuit has GOE statistics, a non-reciprocal one GUE; the zeros
+have GUE statistics, so a circuit whose resonances behaved like the zeros would need gyrators (broken
+time-reversal symmetry). That restates the Berry–Keating remark; it proves nothing about the zeros.

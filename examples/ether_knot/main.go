@@ -489,7 +489,14 @@ func gaussLinking(a, b [][3]float64) float64 {
 
 func main() {
 	ring := flag.String("ring", "", "instead of the main run: strike the knot (box 24 ℓ and 16 ℓ, h 0.15 and 0.1), write ring_b*_h*.json and ops_*.txt here for ring.py and modes.py")
+	stress := flag.String("stress", "", "instead of the main run: the relaxed knot's stress tensor (von Laue integrals and force balance vs grid), maps written here as stress_b*_h*.csv")
 	flag.Parse()
+	if *stress != "" {
+		if err := runStress(*stress); err != nil {
+			fmt.Println("error:", err)
+		}
+		return
+	}
 	if *ring != "" {
 		if err := runRing(*ring); err != nil {
 			fmt.Println("error:", err)
