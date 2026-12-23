@@ -7,7 +7,7 @@
 Numbers come from examples/pais_cavity/run_output.txt (the program's output),
 README.md, doc/pais-us10144532-comparison.md (the patent's claims and figures)
 and export/pais_ring_4emitters_results.md (torn against full solve). The
-example has no figures. Layout from internal/pdfreport/kronreport.py.
+figure is viz/thrust_diagram.py's. Layout from internal/pdfreport/kronreport.py.
 """
 import os
 import sys
@@ -140,6 +140,37 @@ def build(out):
         ["thrust", "—", "zero net time-averaged force on a closed cavity; beaming all 1 MW out gives P/c = 3.34 mN"],
     ], [0.2, 0.28, 0.52])
 
+    r.h1("The ship as an electric and a magnetic charge (hypothetical)")
+    r.p("<b>Hypothetical mode (H2), off by default</b> (<i>-dyon</i>, dyon.go, run_output_dyon.txt). A 20 T magnet sits at "
+        "the centre of the 2 m disc, the hull is at −1 MV, and the whole 10 t ship is one particle with "
+        "q = −152.7 µC and q<sub>m</sub> = −5.002×10<super>6</super> A·m in an external field: force "
+        "q(E + v×B) + q<sub>m</sub>(B − v×E/c²), power qE·v + q<sub>m</sub>B·v. No magnetic charge has been observed; a real "
+        "magnet has two opposite poles and a net q<sub>m</sub> of 0. The model counts the lower pole alone, and the same "
+        "coil with both poles is the standard prediction. All values are declared.")
+    r.table([
+        ["question", "one pole counted (hypothetical)", "real magnet (standard)"],
+        ["push from the ship's own magnet", "100 MN on q<sub>m</sub>, 100 MN back on the windings; net "
+         "10<super>−14</super> of either", "0"],
+        ["lift in the Earth's field (weight 98.07 kN)", "216.6 N from q<sub>m</sub>, 0.015 N from q",
+         "at most 4.7×10<super>−5</super> N; torque up to 100 N·m"],
+        ["hover height above an identical opposed magnet on the ground", "2.731 m; slides off sideways",
+         "2.219 m; also unstable (Earnshaw)"],
+        ["one 400 km orbit", "1.34 GJ swing, net 2×10<super>−15</super> of it", "—"],
+        ["current left in a superconducting ring after passing through", "327.1 kA", "0.7 A of a 21.8 kA peak "
+         "(0 to numerical error)"],
+    ], [0.34, 0.36, 0.30])
+    r.p("The on-board magnet cannot push the ship: only a field whose source is elsewhere does, and that source takes the "
+        "reaction. The stored field energy adds 2.4×10<super>−10</super> kg, so inertial mass is not reduced. The ring is the "
+        "bench test (Cabrera 1982): a net q<sub>m</sub> leaves the current μ<sub>0</sub>q<sub>m</sub>/L.")
+
+    r.h2("Pushing it with an external E field (thrust.go)")
+    r.p("Holding 10 t against the Sun at 1 AU takes 59.3 N, and 1 g takes 98.07 kN. By qE at 1 MV that needs "
+        "3.9×10<super>5</super> and 6.4×10<super>8</super> V/m along the push, at any speed. By the hypothetical "
+        "−q<sub>m</sub>v×E/c² at 30 km/s it needs 3.6×10<super>7</super> and 5.9×10<super>10</super> V/m across the push, "
+        "and that force only steers. The solar wind offers about 2 mV/m: 3×10<super>−7</super> N on q. The pushes up, "
+        "down, left and right are drawn below, with both charges taken positive.")
+    r.figure(os.path.join(HERE, "thrust_diagram.png"), "External E for a 1 g push. Top: qE. Bottom: the hypothetical "
+             "magnetic-charge term, with the ship moving toward the reader.")
     r.h1("Twin tests and ledger")
     r.table([
         ["check", "result"],
@@ -172,6 +203,7 @@ def build(out):
 
     r.h1("Reproducing the results")
     r.code("go run ./examples/pais_cavity\n"
+           "go run ./examples/pais_cavity -dyon   # hypothetical: the ship as q and q_m\n"
            "go test ./examples/pais_cavity\n"
            "KRONSPICE_EXPORT=1 go test ./examples/pais_cavity -run TestExport   # export/ sheet for case A")
     r.build(out)

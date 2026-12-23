@@ -40,13 +40,16 @@
 // is the twin.
 //
 //	go run ./examples/pais_cavity
+//	go run ./examples/pais_cavity -dyon   # hypothetical: dyon.go
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"math"
 	"math/cmplx"
+	"os"
 	"strings"
 
 	"github.com/fdamador/kronspice/analysis"
@@ -342,6 +345,21 @@ func Debye(theta float64) float64 { return kB * theta / hP }
 
 func main() {
 	log.SetFlags(0)
+	dyon := flag.Bool("dyon", false, "hypothetical: the ship as an electric and magnetic charge with a magnet at the disc's centre (dyon.go)")
+	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
+	flag.Parse()
+	if *thrust {
+		if err := writeThrust(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if *dyon {
+		if err := runDyon(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	g := Default
 	f := g.Freq()
 	fmt.Printf("US 10,144,532 B2 annular cavity — Kron (Happ two-level) analysis\n")

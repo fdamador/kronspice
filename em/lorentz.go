@@ -56,6 +56,34 @@ func LorentzGA(f, q ga.G3) (force [3]float64, power float64) {
 	return [3]float64{m[ga.G3E1], m[ga.G3E2], m[ga.G3E3]}, SpeedOfLight * m[ga.G3S]
 }
 
+// SourceQ is the charge multivector obtained by integrating Maxwell's
+// source J over a particle, Q = ε∫J dV, with J = (∇ + ∂t/c)F as in Joot's
+// Definition 3.2:
+//
+//	Q = q(1 − v/c) + I·(q_m/c)·(1 − v_m/c),
+//
+// q_m in A·m as in MagneticQ. A magnetic part is hypothetical (duality.go).
+func SourceQ(q, qm float64, v, vm [3]float64) ga.G3 {
+	neg := func(u [3]float64) [3]float64 { return [3]float64{-u[0], -u[1], -u[2]} }
+	return ElectricQ(q, neg(v)).Add(MagneticQ(qm, neg(vm)))
+}
+
+// LorentzTensor is the Lorentz law as it follows from the energy–momentum
+// tensor T(a) = (ε/2)F·a·F† evaluated at ∇ − ∂t/c and integrated over a
+// particle Q = SourceQ in an external field F (one whose sources are not
+// the particle's own):
+//
+//	(1/c)dT/dt = ⟨F·Q̂⟩₀,₁ = ½(F·Q̂ + Q̄·F†),
+//
+// Q̂ the grade involution and Q̄ = Q̂† the Clifford conjugate. Grade 1 is
+// q(E + v×B) + q_m(B − v_m×E/c²) [N], c × grade 0 is qE·v + q_mB·v_m [W].
+// It equals LorentzGA, whose Q carries the opposite velocity sign.
+func LorentzTensor(f, q ga.G3) (force [3]float64, power float64) {
+	qh := q.GradeInvolution()
+	m := f.Mul(qh).Add(qh.Reverse().Mul(f.Reverse())).Scale(0.5)
+	return [3]float64{m[ga.G3E1], m[ga.G3E2], m[ga.G3E3]}, SpeedOfLight * m[ga.G3S]
+}
+
 // LorentzVector is q(E + v×B) and q E·v.
 func LorentzVector(q float64, v, e, b [3]float64) ([3]float64, float64) {
 	vb := cross(v, b)
