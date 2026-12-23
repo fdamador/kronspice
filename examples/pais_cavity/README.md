@@ -368,6 +368,32 @@ foot and the hull, cut into 13 switched segments S-4…S-16. kronspice AC sweeps
   +4 %; reswitching alone keeps 211 to 260 from −1 to +4 % but only 58 to 235
   further down, where the steps are coarser than the peak.
 
+### A plasma ball as the load (`-plasmaball`)
+
+![plasma ball](viz/plasmaball_diagram.png)
+
+Argon at 1 atm, 20 cm across, in a bulb at the top, heated through one coil round
+it (168 turns, 13 cm radius, 0.99 nF in parallel) that makes it look like the
+column's 19.06 kΩ. Conductivity from Saha's equation and electron collisions
+(7.0 kS/m at 15,000 K; about 6.6 in deVoto, Stanford SUIAA 217, 1965), the coil's
+coupling from the sphere's polarizability, temperature from absorbed less lost
+power. Ball size, gas gap, coil Q and light loss (2×10⁸ W/m³ at 10,000 K) are declared.
+
+- **E×B stays up** once lit: 0 to 40 kW at the deck, mean 19.9 kW at 27.6 kV; the
+  reflected wave is at most 2.7 % through ±40 % changes of the wall loss, with no
+  control. The light loss rises so steeply with temperature that the ball holds
+  its own temperature (8,110 to 8,234 K) and with it its resistance (277 to 287 Ω).
+- Warming up from 6,500 K takes about 30 ms, during which part of the wave
+  reflects and the flow reverses for part of each cycle.
+- Below 6,013 K the ball goes out; heating it there takes at least 3.2 kJ. The lit
+  ball survives a 69 ms interruption.
+- Wired straight to the top it is a short circuit (< 0.01 Ω): −35 to +36 kW, mean 0.3.
+- Five times more or less light changes the design (145 to 182 turns, 7,657 to
+  8,764 K), not the result.
+
+The ball is one uniform temperature and does not move or change size; the coil's
+field is taken as uniform over it. Its power leaves as heat and light.
+
 ## Files
 
 | File | What it holds |
@@ -385,6 +411,7 @@ foot and the hull, cut into 13 switched segments S-4…S-16. kronspice AC sweeps
 | `teslaswap.go`, `teslaswap_test.go`, `viz/teslaswap_diagram.*` | primary and load interchangeable, cabin shielded (`run_output_teslaswap.txt`) |
 | `teslafield.go`, `teslafield_test.go`, `viz/teslafield_diagram.py` | the column's magnetic field and the floor plates' electric field (`run_output_teslafield.txt`) |
 | `teslalayers.go`, `teslalayers_test.go`, `viz/teslalayers_diagram.*` | three switched quartz layers: frequency spectrum and tuning while running (`run_output_teslalayers.txt`) |
+| `plasmaball.go`, `plasmaball_test.go`, `viz/plasmaball_diagram.*` | a 20 kW argon plasma ball as the load at the top (`run_output_plasmaball.txt`) |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
