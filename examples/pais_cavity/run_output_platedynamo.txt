@@ -1,0 +1,40 @@
+The top floor plate as Tesla's unipolar disc: aluminium 5 mm, 11.8 m across, 1476 kg; contacts 1 µΩ each
+  best spiral 0.718 turns; loop 17.76 µΩ, 2.192 µH, 0.7067 µV per A and rad/s
+  arms leading outward: starts itself above 25.13 rad/s = 239.9 rpm, rim 148.2 m/s; arms trailing (or turned the other way): never
+  an uncut disc of 6061-T6 yields at a rim speed of 496 m/s
+  sea-level air would take 278 kW from a smooth plate at that speed
+
+starting speed against the spiral
+  0.10 turns:  878.1 rpm, rim 542.5 m/s
+  0.20 turns:  464.1 rpm, rim 286.7 m/s
+  0.30 turns:  337.3 rpm, rim 208.4 m/s
+  0.50 turns:  255.8 rpm, rim 158.1 m/s
+  0.75 turns:  240.2 rpm, rim 148.4 m/s
+  1.00 turns:  253.2 rpm, rim 156.5 m/s
+  2.00 turns:  377.3 rpm, rim 233.1 m/s
+  3.00 turns:    530 rpm, rim 327.5 m/s
+against the metal (best spiral each time)
+     1 mm,    295 kg: 0.65 turns,   1086 rpm, rim 671.1 m/s, air 1.91e+04 kW
+     2 mm,    591 kg: 0.668 turns,  557.9 rpm, rim 344.7 m/s, air 2.95e+03 kW
+     5 mm,   1476 kg: 0.718 turns,  239.9 rpm, rim 148.2 m/s, air 278 kW
+    10 mm,   2953 kg: 0.795 turns,  132.8 rpm, rim 82.05 m/s, air 53 kW
+    20 mm,   5905 kg: 0.929 turns,  77.65 rpm, rim 47.98 m/s, air 11.8 kW
+two plates turning opposite ways, joined at the rims: 0.536 turns, 89.48 rpm, rim 55.29 m/s
+
+steady field at the starting speed, set by the shaft power (all of it ends as heat in the loop)
+       1 kW: 7.504 kA, 0.133 V; axis field 2.1 mT at the plate's middle (0.1 m up), 0.602 mT at the coil's foot, 0.195 mT at the deck; torque 39.8 N·m
+      20 kW: 33.56 kA, 0.596 V; axis field 9.39 mT at the plate's middle (0.1 m up), 2.69 mT at the coil's foot, 0.873 mT at the deck; torque 796 N·m
+     100 kW: 75.04 kA, 1.33 V; axis field 21 mT at the plate's middle (0.1 m up), 6.02 mT at the coil's foot, 1.95 mT at the deck; torque 3980 N·m
+    1000 kW: 237.3 kA, 4.21 V; axis field 66.4 mT at the plate's middle (0.1 m up), 19 mT at the coil's foot, 6.17 mT at the deck; torque 3.98e+04 N·m
+  the Tesla coil's own axial field: 0.302 mT peak at 75.68 kHz; the field circling it, which carries E×B up, 0.29 µT at 1 m
+  magnetic moment 8.93e+05 A·m²: Earth's field turns it with up to 44.7 N·m and pulls it with 2.1e-05 N
+
+the start needs a push: Earth's field gives 21.9 mV at the starting speed; two metal–graphite brushes drop about 0.6 V, so carbon brushes need a coil or a battery to start it
+arms trailing at 1.1 × that speed: 645 A from Earth's field, no growth
+
+from rest in kronspice (motor torque falls to zero at 263.9 rpm; inertia 2.57e+04 kg·m², 8.11 MJ at speed; motor peak 60.5 kW)
+  highest current 37.96 kA after 212 s; at 400 s 37.87 kA, 232.4 rpm, motor 25.47 kW; books -1.8e-08
+  arms trailing: 642.6 A at the end, 262 rpm
+
+E×B: the steady field above the plate has no part circling the column, so the upward flow does not change
+  crossed with the coil's E it swings power round the column, 1.03e+07 W/m² peak at 1 m, mean zero

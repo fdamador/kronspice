@@ -364,6 +364,8 @@ func main() {
 	wideFloor := flag.Bool("widefloor", false, "print the two-ball ship with the quartz layers over its whole underside (widefloor.go)")
 	spiralFloor := flag.Bool("spiralfloor", false, "print the study of floor plates cut into spiral arms (spiralfloor.go)")
 	spiralFloorJSON := flag.Bool("spiralfloor-json", false, "print it as JSON for viz/spiral_floor.py")
+	plateDynamo := flag.Bool("platedynamo", false, "print the study of the top floor plate as Tesla's unipolar dynamo (platedynamo.go)")
+	plateDynamoJSON := flag.Bool("platedynamo-json", false, "print it as JSON for viz/plate_dynamo.py")
 	wideFloorJSON := flag.Bool("widefloor-json", false, "print its change-over and spectra as JSON for viz/ship_cutaway.py")
 	plasmaBallJSON := flag.Bool("plasmaball-json", false, "print its runs as JSON for viz/plasmaball_diagram.py")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
@@ -382,6 +384,16 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
+		return
+	}
+	if *plateDynamo || *plateDynamoJSON {
+		f := writePlateDynamo
+		if *plateDynamoJSON {
+			f = writePlateDynamoJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *spiralFloor || *spiralFloorJSON {
