@@ -236,6 +236,9 @@ is I·L×B: with a 5 m column at 20,000 A, 3 N in low Earth orbit, 42 N close to
 Jupiter, and in the Sun's field 0.036 N at 0.1 AU and 0.0005 N at 1 AU; the
 hull at 1 MV gets 3×10⁻⁷ N from the solar wind's E = −v×B (2 mV/m). TSS-1R drew
 about 1 A from the plasma (`examples/tether`), which gives 0.00015 N here.
+The force is square to the current, so an upright column pushes the ship sideways
+and never lifts it; lift needs a level east–west current across the equator's
+northward B (the ship on its side, or contacts at its rim).
 The ship weighs 98,000 N. Field values are typical ones, declared in
 `fieldpush.go`.
 
