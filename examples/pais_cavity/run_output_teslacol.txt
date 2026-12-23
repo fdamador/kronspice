@@ -1,0 +1,15 @@
+Tesla transformer as the centre column: 1000 turns on a 0.25 m radius, 5 m tall, hull radius 2 m
+  line 9.716 mH/m, 26.75 pF/m; natural impedance 19.06 kΩ; wave speed 1.96e+06 m/s; quarter wave at 98.07 kHz
+  floor: 24 plates, 1 m² per gap, 20 mm apart, 10.18 nF = 158.5 Ω at the resonance, 98.59 kHz
+
+open top (ordinary Tesla coil, standing wave)
+  current: bottom 52.47 A, top 0.4143 A peak; voltage: bottom 3.953 kV, top 999.9 kV peak
+  half way up: V and I -89.9° apart; upward power runs from -13.1 to 13.14 MW, mean 0.01848 MW
+  on the floor plates: 8.319 kV peak, 0.416 MV/m in the gaps
+  mean power fed in at the bottom 0.1031 MW; force on the ship ±0.000573 N at 197.2 kHz, mean 0 (steady field momentum 1.73e-12 N·s)
+
+top loaded with the natural impedance (travelling wave)
+  current: bottom 52.47 A, top 52.27 A peak; voltage: bottom 1000 kV, top 996.1 kV peak
+  half way up: V and I -0.1° apart; upward power runs from -7.804e-05 to 52.26 MW, mean 26.13 MW
+  on the floor plates: 8.319 kV peak, 0.416 MV/m in the gaps
+  mean power fed in at the bottom 26.24 MW; force on the ship ±0.00114 N at 197.2 kHz, mean 0 (steady field momentum 1.45e-09 N·s)

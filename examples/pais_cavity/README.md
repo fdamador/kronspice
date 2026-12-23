@@ -274,6 +274,24 @@ from top to bottom that returns in the hull.
   The field momentum is V·I·L/c² = 1.1×10⁻⁶ N·s (5 m): one kick at switch-on,
   undone at switch-off, no steady force.
 
+## A Tesla transformer as the centre column (`-teslacol`)
+
+![Tesla column](viz/teslacol_diagram.png)
+
+The secondary (1000 turns, 0.25 m radius, 5 m, Q 200, declared) stands on the
+floor's plates: every second plate on the coil, the others on the hull (24
+plates, 10.2 nF, 158 Ω against the coil's 19.1 kΩ). kronspice solves it as a
+100-section ladder at its 98.6 kHz resonance, 1 MV peak.
+
+- Open top: V and I are a quarter cycle apart, so the upward flow V·I half way
+  up swings ±13.1 MW with a mean of 0.018 MW (the winding's loss).
+- Top loaded with the natural impedance: V and I in step, flow 0 to 52 MW, mean
+  26 MW, never reversed. The whole winding, foot included, is then at 1 MV.
+- The plates carry the 52 A back to the hull at 8.3 kV; between flat plates E×B
+  runs sideways, so they add no upward part.
+- The force on the ship is −dG/dt: ±0.6 mN open, ±1.1 mN loaded, mean zero.
+- Left out: the top terminal's capacitance, end effects, coupling to the primary.
+
 ## Files
 
 | File | What it holds |
@@ -287,6 +305,7 @@ from top to bottom that returns in the hull.
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
+| `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
