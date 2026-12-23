@@ -1,0 +1,28 @@
+Magnetic field of the column, peak, at 52.47 A
+  below the deck (200 turns/m): along the axis inside 13.19 mT, coming back outside -0.2093 mT
+    r 0.25 m: circling 41.98 µT; E×B runs round the column 4.99 times as strongly as up
+    r 0.50 m: circling 20.99 µT; E×B runs round the column 9.97 times as strongly as up
+    r 1.00 m: circling 10.49 µT; E×B runs round the column 19.9 times as strongly as up
+    r 1.50 m: circling 6.997 µT; E×B runs round the column 29.9 times as strongly as up
+    r 2.00 m: circling 5.247 µT; E×B runs round the column 39.9 times as strongly as up
+  in the sleeve (290 turns/m): along the axis inside 19.09 mT, coming back outside -2.387 mT
+    r 0.25 m: circling 41.98 µT; E×B runs round the column 56.9 times as strongly as up
+    r 0.50 m: circling 20.99 µT; E×B runs round the column 114 times as strongly as up
+    r 0.75 m: circling 13.99 µT; E×B runs round the column 171 times as strongly as up
+  Biot–Savart over all 1000 turns, no hull, half way up: inside 13.12 mT along, -0.041 µT circling;
+    at 0.5 m circling 20.59 µT (a straight 5 m wire with the same current 20.58 µT), along -61.5 µT
+
+Electric field of the floor plates (24 plates, 12.1 kV peak, a quarter cycle from the column's voltage)
+  in the gaps 0.605 MV/m, straight up and down
+  height -0.40 m: strongest outside the winding, plates 2.03e+04 V/m, column 1.06e+06 V/m, ratio 1.9e-02
+  height +0.00 m: strongest outside the winding, plates 3.8e+04 V/m, column 6.89e+06 V/m, ratio 5.5e-03
+  height +0.50 m: strongest outside the winding, plates 2.94e+03 V/m, column 2.26e+06 V/m, ratio 1.3e-03
+  height +1.25 m: strongest outside the winding, plates 557 V/m, column 2.1e+06 V/m, ratio 2.7e-04
+  upward power through a level surface, column / plates:
+    height 0.02 m: 26.24 MW / 0 W (swing 0 W)
+    height 0.50 m: 26.24 MW / 0 W (swing 0 W)
+    height 1.25 m: 26.24 MW / 0 W (swing 0 W)
+    height 2.40 m: 26.24 MW / 0 W (swing 0 W)
+    height 4.00 m: 26.24 MW / 0 W (swing 0 W)
+  in and out of the gaps sideways: ±0.3174 MW, mean 0 (0.012 of the upward flow)
+  the column's own field below its foot, half way down to the top plate: r 0.5 m 0.835 MV/m, 63° from level; r 1.0 m 0.329 MV/m, 60° from level; r 1.5 m 0.13 MV/m, 52° from level
