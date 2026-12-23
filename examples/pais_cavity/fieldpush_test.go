@@ -16,8 +16,7 @@ func TestFieldPush(t *testing.T) {
 	if got := PoleGradientForce(i*math.Pi*a*a, b, r); math.Abs(got/loop-1) > 1e-12 {
 		t.Errorf("gradient force %g, loop integral %g", got, loop)
 	}
-	// Published: about 9.08 µN/m² on a perfect sail at 1 AU.
-	if s := SailForce(1, 1); math.Abs(s/9.08e-6-1) > 1e-3 {
-		t.Errorf("sail pressure %g", s)
+	if b := SunB(1); math.Abs(b/bSun1AU-1) > 1e-12 {
+		t.Errorf("field at 1 AU %g", b)
 	}
 }

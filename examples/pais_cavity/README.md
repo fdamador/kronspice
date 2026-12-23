@@ -228,10 +228,26 @@ included.
 Those fields are steady, so an oscillating drive averages to zero against them
 and the drive must be steady. A steady ship then feels only
 q(E + v×B) + ∇(m·B). The toroid keeps its field inside, so it gets 0; the
-0.1 T rod gets 7×10⁻⁸ N over Earth's pole. A 10 km wire at 10 A gets 3 N in low
-Earth orbit and 42 N close to Jupiter (I·L×B; its circuit closes through the
-plasma already in space), and a 1 km² mirror 9 N from sunlight at 1 AU. The
-ship weighs 98,000 N. Field values are typical ones, declared in `fieldpush.go`.
+0.1 T rod gets 7×10⁻⁸ N over Earth's pole. A wire inside the ship whose current
+also returns inside is a closed loop: its pushes cancel in a uniform field and
+only the gradient is left (about 4×10⁻⁶ N at 20 kA). If the current leaves
+at the column's ends and returns through the plasma already in space, the force
+is I·L×B: with a 5 m column at 20,000 A, 3 N in low Earth orbit, 42 N close to
+Jupiter, and in the Sun's field 0.036 N at 0.1 AU and 0.0005 N at 1 AU; the
+hull at 1 MV gets 3×10⁻⁷ N from the solar wind's E = −v×B (2 mV/m). TSS-1R drew
+about 1 A from the plasma (`examples/tether`), which gives 0.00015 N here.
+The ship weighs 98,000 N. Field values are typical ones, declared in
+`fieldpush.go`.
+
+## The domed craft matched to the two designs
+
+![craft layout](viz/craft_layout.png)
+
+From a cutaway the user supplied (not kept here): a centre column, a ring coil
+and a floor of stacked wedge plates. With the ring wound round the axis and the
+plates flat, E×B only circles the column. Rewinding the ring as a toroid with
+the column at high voltage, or standing the floor plates on edge, gives the
+upward E×B of the sections above; the mean force in vacuum stays zero.
 
 ## Files
 
@@ -246,6 +262,7 @@ ship weighs 98,000 N. Field values are typical ones, declared in `fieldpush.go`.
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
+| `viz/craft_layout.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
