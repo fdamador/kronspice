@@ -101,3 +101,73 @@ for x, c, s in ((0.14, CE, "E, electric field"), (0.32, CB, "B, magnetic field")
     fig.text(x, 0.02, "▬ " + s, color=c, fontsize=13, weight="bold", ha="center")
 fig.text(0.81, 0.02, "⊙ toward you   ⊗ away from you", fontsize=12.5, ha="center")
 fig.savefig(os.path.join(here, "teslacol_diagram.svg")); fig.savefig(os.path.join(here, "teslacol_diagram.png"), dpi=110)
+
+
+# Second figure: where the load goes, with the cabin shielded.
+def shielded(ax, title, sub, foot, top_source, flow):
+    """foot: load at the bottom (else at the top); flow: 'up', 'down' or 'both'."""
+    ax.set_xlim(-3.6, 3.6); ax.set_ylim(-0.25, 4.75); ax.set_aspect("equal"); ax.axis("off")
+    ax.set_title(title, fontsize=15, weight="bold", pad=26)
+    ax.text(0, 4.83, sub, fontsize=12, ha="center")
+    ax.add_patch(Polygon([(-3.3, 0), (3.3, 0), (2.3, 2.6), (1.6, 2.75), (1.35, 3.6), (0.75, 4.2), (0, 4.4),
+                          (-0.75, 4.2), (-1.35, 3.6), (-1.6, 2.75), (-2.3, 2.6)], fc="#f7f8f9", ec=INK, lw=2.4))
+    for s in (-1, 1):  # cabin, its metal floor and the sleeve round the column
+        ax.add_patch(Polygon([(s * 0.55, 2.62), (s * 2.2, 2.62), (s * 1.6, 2.75), (s * 1.35, 3.6), (s * 0.75, 4.2),
+                              (s * 0.55, 4.25)], fc="#fdf3d0", ec="none", zorder=3))
+        ax.plot([s * 2.28, s * 0.55, s * 0.55], [2.62, 2.62, 4.25], c="#5d6d7e", lw=4.5, zorder=6, solid_joinstyle="miter")
+        ax.add_patch(Circle((s * 0.98, 3.4), 0.12, fc=INK, zorder=7))
+        ax.plot([s * 0.98, s * 0.98, s * 1.22], [3.25, 2.95, 2.92], c=INK, lw=5, zorder=7, solid_capstyle="round")
+        for k in range(5):
+            y = 0.1 + 0.11 * k
+            w = 3.3 - y / 2.6
+            if k % 2 == 0:
+                ax.plot([s * 0.75, s * w], [y, y], c=INK, lw=2, zorder=4)
+            else:
+                ax.plot([0, s * (w - 0.3)], [y, y], c=CI, lw=2.4, zorder=4)
+    lo, hi = 1.15, 3.55
+    ax.plot([0, 0], [0.21, lo], c=CI, lw=3, zorder=5)
+    z = np.linspace(0, 1, 900)
+    ax.plot(0.22 * np.sin(2 * np.pi * 17 * z), lo + (hi - lo) * z, c=CI, lw=1.6, zorder=5)
+
+    def load(y):
+        ax.add_patch(Rectangle((-0.3, y - 0.14), 0.6, 0.28, fc="#dff2e6", ec=INK, lw=1.8, zorder=8))
+        ax.text(0, y, "load", fontsize=11, weight="bold", ha="center", va="center", zorder=9)
+    if foot:
+        load(0.83)
+        ax.add_patch(plt.matplotlib.patches.Ellipse((0, hi + 0.07), 0.7, 0.18, fc="#f2c9c3", ec=INK, lw=1.6, zorder=7))
+    else:
+        load(3.75)
+        ax.plot([0, 0], [3.89, 4.38], c=INK, lw=2, zorder=5)
+    ys = (3.05, 3.2, 3.35) if top_source else (1.2, 1.33, 1.46)
+    for s in (-1, 1):
+        for y in ys:
+            ax.add_patch(Circle((s * 0.4, y), 0.05, fc=CI, ec=INK, lw=0.8, zorder=7))
+        for y in (1.62, 2.38):
+            arrow(ax, s * 0.33, y, s * 1.1, y, CE)
+        out = (s < 0) if flow != "down" else (s > 0)
+        sym(ax, s * 0.75, 2.0, CB, out)
+        if flow == "both":
+            arrow(ax, s * 1.6, 1.0, s * 1.6, 2.4, CS, 4, 24, st="<|-|>")
+        else:
+            a, b = (1.0, 2.4) if flow == "up" else (2.4, 1.0)
+            arrow(ax, s * 1.6, a, s * 1.6, b, CS, 7, 30)
+    ax.text(1.05, 1.42, "E", color=CE, fontsize=14, weight="bold", ha="center", va="center")
+    ax.text(1.06, 2.0, "B", color=CB, fontsize=14, weight="bold", ha="center", va="center")
+
+
+fig = plt.figure(figsize=(19, 9.6))
+fig.suptitle("Where the load goes, with the pilots shielded", fontsize=20, weight="bold", y=0.985)
+for n, (key, title, sub, foot, src, flow, note, c) in enumerate((
+        ("foot", "Load at the bottom", "primary at the bottom too", True, False, "both", "up, then down: averages to almost nothing", CE),
+        ("down", "Load at the bottom", "primary moved to the top", True, True, "down", "always down", CE),
+        ("partial", "Load at the top", "volts high at the top, amps high at the bottom", False, False, "up", "mostly up: averages 2.6 MW up", CS))):
+    x = 0.005 + 0.333 * n
+    shielded(fig.add_axes([x, 0.4, 0.32, 0.46]), title, sub, foot, src, flow)
+    ax = fig.add_axes([x + 0.05, 0.13, 0.255, 0.2])
+    graph(ax, data[key], note, c)
+    ax.set_ylim(-58, 30); ax.set_yticks([-50, -25, 0, 25])
+for x, c, s in ((0.1, CE, "E, electric field"), (0.23, CB, "B, magnetic field"), (0.33, CS, "E×B"),
+                (0.42, CI, "coil and its plates"), (0.57, "#5d6d7e", "metal shield round the cabin")):
+    fig.text(x, 0.025, "▬ " + s, color=c, fontsize=13, weight="bold", ha="center")
+fig.text(0.8, 0.025, "⊙ toward you   ⊗ away from you", fontsize=12.5, ha="center")
+fig.savefig(os.path.join(here, "teslacol_load.svg")); fig.savefig(os.path.join(here, "teslacol_load.png"), dpi=105)

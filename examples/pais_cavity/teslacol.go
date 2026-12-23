@@ -86,17 +86,30 @@ type ColumnWave struct {
 	VPlates float64 // peak voltage across the floor plates [V]
 }
 
-// Solve runs the column as a ladder in kronspice, driven at the bottom between
-// the plates and the winding, with load [Ω] from its top to the hull (0: open), scaled to VPeak.
-func (t TeslaColumn) Solve(load float64) (ColumnWave, error) {
+// ColumnDrive says where the column is fed and loaded.
+type ColumnDrive struct {
+	TopLoad  float64 // from the top to the hull [Ω]; 0: open
+	FootLoad float64 // between the foot and the plates [Ω]; 0: none
+	FromTop  bool    // fed between the top and the hull instead of at the foot
+}
+
+// Solve runs the column as a ladder in kronspice at Freq, scaled to VPeak.
+// Fed at the foot, the primary's induced voltage is in series there.
+func (t TeslaColumn) Solve(d ColumnDrive) (ColumnWave, error) {
 	l, c, _, _ := t.Line()
 	f := t.Freq()
 	dz := t.Len / float64(t.N)
 	r := 2 * math.Pi * f * l / t.Q
 	b := circuit.NewBuilder("Tesla transformer as the centre column")
-	// The primary's induced voltage, in series between the plates and the
-	// winding; RB, the plates' leakage (declared), fixes the DC level.
-	b.Add(circuit.Element{Name: "V1", Kind: circuit.VoltageSource, ACMag: 1}, "n0", "pl")
+	// RB, the plates' leakage (declared), fixes the DC level.
+	foot := "n0"
+	if !d.FromTop {
+		foot = "ft"
+		b.Add(circuit.Element{Name: "V1", Kind: circuit.VoltageSource, ACMag: 1}, "n0", foot)
+	} else {
+		b.Add(circuit.Element{Name: "V1", Kind: circuit.VoltageSource, ACMag: 1}, fmt.Sprintf("n%d", t.N), "0")
+	}
+	b.Resistor("RF", foot, "pl", math.Max(d.FootLoad, 1e-6))
 	b.Capacitor("CB", "pl", "0", t.CPlates())
 	b.Resistor("RB", "pl", "0", 1e9)
 	for k := 0; k < t.N; k++ {
@@ -109,8 +122,8 @@ func (t TeslaColumn) Solve(load float64) (ColumnWave, error) {
 		b.Inductor(fmt.Sprintf("L%d", k), m, e, l*dz)
 		b.Capacitor(fmt.Sprintf("C%d", k), e, "0", cs)
 	}
-	if load > 0 {
-		b.Resistor("RL", fmt.Sprintf("n%d", t.N), "0", load)
+	if d.TopLoad > 0 {
+		b.Resistor("RL", fmt.Sprintf("n%d", t.N), "0", d.TopLoad)
 	}
 	ck, err := b.Build()
 	if err != nil {
@@ -162,17 +175,38 @@ func (w ColumnWave) Momentum() (mean, swing float64) {
 	return mean / (pcC * pcC), cmplx.Abs(osc) / (pcC * pcC)
 }
 
+type columnCase struct {
+	key, name string
+	d         ColumnDrive
+}
+
+func columnCases(z0 float64) []columnCase {
+	return []columnCase{
+		{"open", "open top (ordinary Tesla coil, standing wave)", ColumnDrive{}},
+		{"matched", "top loaded with the natural impedance (travelling wave)", ColumnDrive{TopLoad: z0}},
+		{"partial", "top loaded with ten times the natural impedance (between the two)", ColumnDrive{TopLoad: 10 * z0}},
+		{"foot", "load of 1 kΩ at the bottom, primary at the bottom, open top", ColumnDrive{FootLoad: 1e3}},
+		{"down", "load of the natural impedance at the bottom, fed from the top", ColumnDrive{FootLoad: z0, FromTop: true}},
+	}
+}
+
+// topPower is the power [W] in the top load, from the voltage of the last section.
+func topPower(w ColumnWave, d ColumnDrive) float64 {
+	if d.TopLoad == 0 {
+		return 0
+	}
+	v := cmplx.Abs(w.V[len(w.V)-1])
+	return v * v / (2 * d.TopLoad)
+}
+
 func writeTeslaCol(out io.Writer) error {
 	t := DefaultTeslaColumn()
 	l, c, z0, v := t.Line()
 	fmt.Fprintf(out, "Tesla transformer as the centre column: %.0f turns on a %.2f m radius, %.0f m tall, hull radius %.0f m\n", t.Turns, t.A, t.Len, t.Hull)
 	fmt.Fprintf(out, "  line %.4g mH/m, %.4g pF/m; natural impedance %.4g kΩ; wave speed %.3g m/s; quarter wave at %.4g kHz\n", l*1e3, c*1e12, z0/1e3, v, v/(4*t.Len)/1e3)
 	fmt.Fprintf(out, "  floor: %d plates, %.3g m² per gap, %.0f mm apart, %.4g nF = %.4g Ω at the resonance, %.4g kHz\n", t.Plates, t.PlateArea, t.PlateGap*1e3, t.CPlates()*1e9, 1/(2*math.Pi*t.Freq()*t.CPlates()), t.Freq()/1e3)
-	for _, r := range []struct {
-		name string
-		load float64
-	}{{"open top (ordinary Tesla coil, standing wave)", 0}, {"top loaded with the natural impedance (travelling wave)", z0}} {
-		w, err := t.Solve(r.load)
+	for _, r := range columnCases(z0) {
+		w, err := t.Solve(r.d)
 		if err != nil {
 			return err
 		}
@@ -185,7 +219,9 @@ func writeTeslaCol(out io.Writer) error {
 		fmt.Fprintf(out, "  half way up: V and I %.1f° apart; upward power runs from %.4g to %.4g MW, mean %.4g MW\n", ph, (m-s)/1e6, (m+s)/1e6, m/1e6)
 		fmt.Fprintf(out, "  on the floor plates: %.4g kV peak, %.3g MV/m in the gaps\n", w.VPlates/1e3, w.VPlates/t.PlateGap/1e6)
 		p0, _ := w.Flow(0)
-		fmt.Fprintf(out, "  mean power fed in at the bottom %.4g MW; force on the ship ±%.3g N at %.4g kHz, mean 0 (steady field momentum %.3g N·s)\n", p0/1e6, 4*math.Pi*w.F*gs, 2*w.F/1e3, g)
+		i0 := cmplx.Abs(w.I[0])
+		fmt.Fprintf(out, "  taken by a load at the top %.4g MW, at the foot %.4g MW\n", topPower(w, r.d)/1e6, i0*i0*r.d.FootLoad/2/1e6)
+		fmt.Fprintf(out, "  mean power up the column at its foot %.4g MW; force on the ship ±%.3g N at %.4g kHz, mean 0 (steady field momentum %.3g N·s)\n", p0/1e6, 4*math.Pi*w.F*gs, 2*w.F/1e3, g)
 	}
 	return nil
 }
@@ -195,8 +231,8 @@ func writeTeslaColJSON(out io.Writer) error {
 	t := DefaultTeslaColumn()
 	_, _, z0, _ := t.Line()
 	doc := map[string]any{}
-	for name, load := range map[string]float64{"open": 0, "matched": z0} {
-		w, err := t.Solve(load)
+	for _, r := range columnCases(z0) {
+		w, err := t.Solve(r.d)
 		if err != nil {
 			return err
 		}
@@ -206,7 +242,7 @@ func writeTeslaColJSON(out io.Writer) error {
 			}
 			return a
 		}
-		doc[name] = map[string]any{"v": pair(w.V), "i": pair(w.I)}
+		doc[r.key] = map[string]any{"v": pair(w.V), "i": pair(w.I)}
 	}
 	return json.NewEncoder(out).Encode(doc)
 }

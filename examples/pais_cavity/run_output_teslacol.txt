@@ -6,10 +6,33 @@ open top (ordinary Tesla coil, standing wave)
   current: bottom 52.47 A, top 0.4143 A peak; voltage: bottom 3.953 kV, top 999.9 kV peak
   half way up: V and I -89.9° apart; upward power runs from -13.1 to 13.14 MW, mean 0.01848 MW
   on the floor plates: 8.319 kV peak, 0.416 MV/m in the gaps
-  mean power fed in at the bottom 0.1031 MW; force on the ship ±0.000573 N at 197.2 kHz, mean 0 (steady field momentum 1.73e-12 N·s)
+  taken by a load at the top 0 MW, at the foot 0 MW
+  mean power up the column at its foot 0.1031 MW; force on the ship ±0.000573 N at 197.2 kHz, mean 0 (steady field momentum 1.73e-12 N·s)
 
 top loaded with the natural impedance (travelling wave)
   current: bottom 52.47 A, top 52.27 A peak; voltage: bottom 1000 kV, top 996.1 kV peak
   half way up: V and I -0.1° apart; upward power runs from -7.804e-05 to 52.26 MW, mean 26.13 MW
   on the floor plates: 8.319 kV peak, 0.416 MV/m in the gaps
-  mean power fed in at the bottom 26.24 MW; force on the ship ±0.00114 N at 197.2 kHz, mean 0 (steady field momentum 1.45e-09 N·s)
+  taken by a load at the top 26.03 MW, at the foot 0 MW
+  mean power up the column at its foot 26.24 MW; force on the ship ±0.00114 N at 197.2 kHz, mean 0 (steady field momentum 1.45e-09 N·s)
+
+top loaded with ten times the natural impedance (between the two)
+  current: bottom 52.5 A, top 5.264 A peak; voltage: bottom 103.9 kV, top 999.9 kV peak
+  half way up: V and I -78.5° apart; upward power runs from -10.62 to 15.9 MW, mean 2.643 MW
+  on the floor plates: 8.323 kV peak, 0.416 MV/m in the gaps
+  taken by a load at the top 2.623 MW, at the foot 0 MW
+  mean power up the column at its foot 2.728 MW; force on the ship ±0.000579 N at 197.2 kHz, mean 0 (steady field momentum 1.48e-10 N·s)
+
+load of 1 kΩ at the bottom, primary at the bottom, open top
+  current: bottom 52.47 A, top 0.4143 A peak; voltage: bottom 3.953 kV, top 999.9 kV peak
+  half way up: V and I -89.9° apart; upward power runs from -13.1 to 13.14 MW, mean 0.01848 MW
+  on the floor plates: 8.319 kV peak, 0.416 MV/m in the gaps
+  taken by a load at the top 0 MW, at the foot 1.377 MW
+  mean power up the column at its foot 0.1031 MW; force on the ship ±0.000573 N at 197.2 kHz, mean 0 (steady field momentum 1.73e-12 N·s)
+
+load of the natural impedance at the bottom, fed from the top
+  current: bottom 52.27 A, top 52.48 A peak; voltage: bottom 996.1 kV, top 1000 kV peak
+  half way up: V and I 179.9° apart; upward power runs from -52.27 to 8.707e-05 MW, mean -26.14 MW
+  on the floor plates: 8.287 kV peak, 0.414 MV/m in the gaps
+  taken by a load at the top 0 MW, at the foot 26.03 MW
+  mean power up the column at its foot -26.03 MW; force on the ship ±0.00114 N at 197.2 kHz, mean 0 (steady field momentum -1.45e-09 N·s)
