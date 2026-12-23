@@ -348,6 +348,26 @@ column-to-hull voltage at each height, and moves ±0.32 MW sideways in and
 out of the gaps, mean 0, against 26 MW up. Laplace's equation on a 10 mm
 grid. Report: `tesla_column_report.pdf`.
 
+### Tuning with switched quartz layers (`-teslalayers`)
+
+![spectrum](viz/teslalayers_diagram.png)
+
+Three quartz layers of different values (1 m² × 10 mm, 2 m² × 24.3 mm,
+3 m² × 50 mm: 3.98, 3.28, 2.39 nF; declared) side by side between the coil's
+foot and the hull, cut into 13 switched segments S-4…S-16. kronspice AC sweeps:
+
+- open top: peaks at 68, 204, 339, 474 kHz (odd quarter waves); the switches move
+  the first from 68.35 kHz (all) to 80.03 kHz (S-15 alone), as
+  Z₀cot θ + 1/(ωC) = 0 gives; the peak is about 0.35 kHz wide;
+- matched load at the top: no peak, so nothing to tune (0.995 to 0.997 V/V);
+- less capacitance means more voltage on it: 12.7 kV with all, 279 kV on S-15;
+- AT-cut crystal instead of fused quartz: the middle layer's own resonance splits
+  the peak in two (declared crystal Q 10⁴);
+- the coil's own frequency drifting: 1 % cuts the step-up from 211 to about 60 if
+  nothing is done; a primary that follows the coil keeps 222 to 253 from −8 to
+  +4 %; reswitching alone keeps 211 to 260 from −1 to +4 % but only 58 to 235
+  further down, where the steps are coarser than the peak.
+
 ## Files
 
 | File | What it holds |
@@ -364,6 +384,7 @@ grid. Report: `tesla_column_report.pdf`.
 | `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*`, `viz/teslacol_load.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
 | `teslaswap.go`, `teslaswap_test.go`, `viz/teslaswap_diagram.*` | primary and load interchangeable, cabin shielded (`run_output_teslaswap.txt`) |
 | `teslafield.go`, `teslafield_test.go`, `viz/teslafield_diagram.py` | the column's magnetic field and the floor plates' electric field (`run_output_teslafield.txt`) |
+| `teslalayers.go`, `teslalayers_test.go`, `viz/teslalayers_diagram.*` | three switched quartz layers: frequency spectrum and tuning while running (`run_output_teslalayers.txt`) |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
