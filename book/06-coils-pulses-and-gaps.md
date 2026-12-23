@@ -15,7 +15,9 @@ first experiment, [pulsed_bifilar](../examples/pulsed_bifilar),
 [water_lamp](../examples/water_lamp), and the two spark-gap diode
 studies [sparkgap_diode](../examples/sparkgap_diode) and
 [sparkgap_diodebridge](../examples/sparkgap_diodebridge); gaps filled
-with gas under pressure are [magnetic_gas](../examples/magnetic_gas).
+with gas under pressure are [magnetic_gas](../examples/magnetic_gas), and
+[bifilar_ladder](../examples/bifilar_ladder) resolves the bifilar coil
+turn by turn.
 
 ## 6.1 Tesla's comparison, and what a coil really does
 
@@ -464,13 +466,55 @@ electric-field port, from whatever lights and quenches the plasma. Raising
 the pressure barely tunes the gap (C rises less than 2 % from 1 atm to
 500 psi); the plasma does the tuning.
 
-## 6.9 What to keep
+## 6.9 The bifilar coil, turn by turn
+
+`pulsed_bifilar` cuts each coil into twenty sections.
+[bifilar_ladder](../examples/bifilar_ladder) goes down to the single turn,
+on a coil small enough to draw: 10 + 10 turns of 1 mm copper at a 1.4 mm
+pitch. Every turn is an inductor with its own skin-effect resistance, every
+node between turns has a capacitor to ground, neighbouring turns of the two
+strands are joined by capacitors, and a K element couples every pair of
+turns, 190 for twenty turns. It is Kron's 1945 Schrödinger ladder (§7.5)
+without its shunt inductors, carried on two strands. Placing the turns
+along a cone's surface makes one angle cover the tube (0°), the 45° cone
+and the flat spiral (90°).
+
+Each coil's netlist runs in the command-line tool. The first maximum of
+|Z| across the terminals is
+
+| Shape | Inductance | Bifilar | Ordinary | Ratio |
+|---|---|---|---|---|
+| Tube | 19.0 µH | 4.42 MHz | 29.2 MHz | 6.6 |
+| Cone 45° | 31.0 µH | 2.95 MHz | 25.1 MHz | 8.5 |
+| Flat spiral | 36.3 µH | 2.60 MHz | 20.4 MHz | 7.8 |
+
+The two windings of a shape have the same wire and the same inductance.
+The bifilar one resonates lower because neighbouring turns belong to
+different strands and stand about half the coil's voltage apart, so the
+capacitance between them stores far more: Tesla's point, seen in the
+frequency. In its first three natural modes each strand holds a quarter, a
+half and three quarters of a wavelength, at 4.41, 49.7 and 95.7 MHz in the
+tube. The waves travel at 0.09 c in the first and 0.52 to 0.67 c in the
+next two, so one velocity cannot place them all.
+
+Two checks bound what the ladder can say. Its inductance is 2.5 % below
+Nagaoka's current sheet, the size of the round-wire correction. Its ordinary
+tube, though, resonates at 29.2 MHz where Medhurst's measured
+self-capacitance gives 23.0 MHz. That is §6.1's caveat again: the ladder has
+capacitance only between neighbours and to ground, and an ordinary coil's
+comes mostly from the field between distant turns. The bifilar results lean
+on the strand capacitance, which the ladder does hold, but no published
+measurement of this coil is known, so an impedance sweep of a wound one is
+the test still to make.
+
+## 6.10 What to keep
 
 - Tesla's 250,000× is an idealized ratio of turn-to-turn energies,
   reproduced exactly and never reported as a coil's energy gain.
 - Turn-to-turn capacitance models do not predict a coil's resonance; the
   helical-line and coupled-line models do, and the sectioned coil is the
-  honest form.
+  honest form. A per-turn ladder with neighbour capacitance alone puts an
+  ordinary coil's resonance 27 % high.
 - One-sign pulses build a coil up only when a harmonic of the pulse rate
   lands on a mode, and the build-up is paid for by the source, mostly as
   heat in the primary circuit.
@@ -499,6 +543,8 @@ go run ./examples/sparkgap_diodebridge
 go run ./examples/b3_transformer
 go run ./examples/three_coil_sync -quick                # the full GA runs take ~25 min each
 go run ./examples/magnetic_gas                          # a few seconds
+go run ./examples/bifilar_ladder                        # about a minute
+go run ./cmd/kronspice examples/bifilar_ladder/viz/tube_bifilar.cir
 ```
 
 ## Sources
@@ -513,6 +559,8 @@ go run ./examples/magnetic_gas                          # a few seconds
   Tokyo* 27, 1, 1909; F. W. Grover, *Inductance Calculations*, 1946;
   F. E. Terman, *Radio Engineers' Handbook*, 1943; J. C. Maxwell,
   *Treatise*, Vol. II, Art. 701.
+- G. Kron, "Electric circuit models of the Schrödinger equation," *Phys.
+  Rev.* 67, 39, 1945 (the ladder of §6.9).
 - C. R. Paul, *Analysis of Multiconductor Transmission Lines*, 2nd ed.,
   2008; C. P. Steinmetz, *Elementary Lectures on Electric Discharges,
   Waves and Impulses*, 1911 (§3e, §3g).

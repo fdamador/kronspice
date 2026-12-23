@@ -346,8 +346,13 @@ func Debye(theta float64) float64 { return kB * theta / hP }
 func main() {
 	log.SetFlags(0)
 	dyon := flag.Bool("dyon", false, "hypothetical: the ship as an electric and magnetic charge with a magnet at the disc's centre (dyon.go)")
+	poleCoil := flag.Bool("polecoil", false, "print a charged pole with a coil round it: E×B, field momentum and net force (polecoil.go)")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
 	flag.Parse()
+	if *poleCoil {
+		writePoleCoil(os.Stdout)
+		return
+	}
 	if *thrust {
 		if err := writeThrust(os.Stdout); err != nil {
 			log.Fatal(err)

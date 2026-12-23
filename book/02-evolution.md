@@ -6,14 +6,16 @@ each one, and the best survive to be varied again. The engine was built
 for that job (CLAUDE.md §4): it simulates in memory with no files or
 processes per candidate, returns a typed error for every way a generated
 circuit can be broken instead of stalling, and runs candidates in
-parallel with nothing shared. This chapter follows that loop through four
+parallel with nothing shared. This chapter follows that loop through five
 examples: a transistor stage whose eight standard values are evolved
 ([amplifier_gain](../examples/amplifier_gain)), a filter grown from an
 empty fixture ([filter_topology](../examples/filter_topology)), a MOS
 stage evolved on three objectives at once
 ([mos_amplifier_pareto](../examples/mos_amplifier_pareto)), and the same
 loop run with Kron's diakoptics so that only the mutated part of a
-circuit is re-solved ([torn_ga](../examples/torn_ga)).
+circuit is re-solved ([torn_ga](../examples/torn_ga)). A last one grows a
+quantum circuit, a superconducting qubit
+([transmon_topology](../examples/transmon_topology)).
 
 ## 2.1 Run it: the amplifier before and after
 
@@ -332,7 +334,57 @@ and the node-pair rows, which doc/M9b.md lists as the next thing to
 cache. So MNA is the default and tearing is opt-in, chosen when the
 fixed part of a problem is large and its factorization fills in.
 
-## 2.7 What to keep
+## 2.7 Growing a qubit
+
+The loop does not care what the simulator measures.
+[transmon_topology](../examples/transmon_topology) scores its candidates on
+their quantum energy levels instead of a gain or a waveform. The embryo is a
+single superconducting island with its environment and a junction model:
+
+```
+RENV q 0 1g
+.model jjq jj(icrit=30n cap=2f)
+```
+
+Evolution may add capacitors and Josephson junctions, the junction's gene
+being its area. Three objectives read the candidate's spectrum
+(`evo/quantum.go`): the transition frequency f01 should be 5 GHz; the
+anharmonicity α, the difference between the second transition and the first,
+should be −250 MHz, so that a drive tuned to the first leaves the second
+alone; and the lifetime T1 set by the 1 GΩ resistor should be at least 50 µs.
+One node of capacitors and junctions is solved exactly in the charge basis,
+anything larger by black-box quantization.
+
+Seed 1, population 120 for 60 generations, made 7,082 evaluations in 80 s on
+this machine and grew four parts:
+
+```
+C_g1 0 q 81.56f
+J_g2 q 0 jjq 0.5007
+J_g3 q 0 jjq 0.5368
+C_g4 q 0 3.170f
+```
+
+| | Target | Evolved |
+|---|---|---|
+| f01 | 5 GHz | 5.0192 GHz |
+| α | −250 MHz | −249.9 MHz |
+| T1 | ≥ 50 µs | 86.8 µs |
+
+The two junctions in parallel act as one, and with their own capacitance the
+island holds 86.8 fF. That makes the Josephson energy 69 times the charging
+energy (15.458 GHz against 0.2231 GHz), which is the transmon of Koch et al.
+(2007): a large capacitor makes the levels insensitive to stray charge at
+the price of a small anharmonicity. T1 is simply RC, 1 GΩ × 86.8 fF. The
+independent package scqubits, given the same energies, returns the same f01
+to 8×10⁻¹⁵ and the same α to 2×10⁻¹³ (`quantum.TestScqubitsTwin`).
+
+The design is not minimal. One junction and one capacitor would do the same
+job, but the weight on parts is small (0.001 each) and this seed's last
+improvement came at generation 46 of 60. The resistor is a declared loss, so
+T1 is a consequence of the 1 GΩ chosen, not a prediction for a real chip.
+
+## 2.8 What to keep
 
 - A gene is an element value or a model parameter on a log scale,
   snapped to a standard series at decode; the E-series grid, not the
@@ -344,6 +396,8 @@ fixed part of a problem is large and its factorization fills in.
 - A topology genome needs pruning of dead parts and a parsimony term;
   given both, four standard parts reproduce a textbook elliptic filter
   from nothing.
+- The objective can be anything the engine computes, a quantum spectrum
+  included; the loop around it does not change.
 - When objectives conflict, keep the front, not a weighted winner, and
   express requirements as constraints.
 - Tearing wins against not tearing by an order of magnitude; against
@@ -357,6 +411,7 @@ go run ./cmd/evolve -config examples/amplifier_gain/config.json          # ≈ 1
 go run ./cmd/evolve -config examples/filter_topology/config.json         # ≈ 10 s to the four-part design
 go run ./cmd/evolve -config examples/amplifier_topology/config.json      # ≈ 50 s: a 20 dB amplifier from an empty embryo
 go run ./cmd/evolve -config examples/mos_amplifier_pareto/config.json    # ≈ 3 s, writes front.csv and front/
+go run ./cmd/evolve -config examples/transmon_topology/config.json       # ≈ 80 s: a transmon from an empty island
 go run ./examples/torn_ga                                                # ≈ 30 s, three solvers, same best
 go run ./cmd/kronspice -json runs/<run>/best.cir                         # re-simulate any result
 ```
@@ -387,8 +442,11 @@ opens in ngspice, LTspice and QSpice as it is.
   mathematical approach," *Quart. Appl. Math.* 41, 265–272, 1983;
   J. P. Roth, "An application of algebraic topology: Kron's method of
   tearing," *Quart. Appl. Math.* 17, 1959.
+- J. Koch et al., "Charge-insensitive qubit design derived from the Cooper
+  pair box," *Phys. Rev. A* 76, 042319, 2007 (the transmon).
 - J. R. Gilbert, T. Peierls, "Sparse partial pivoting in time proportional
   to arithmetic operations," *SIAM J. Sci. Stat. Comput.* 9, 862, 1988.
 - [doc/M5.md](../doc/M5.md), [doc/M7.md](../doc/M7.md),
   [doc/M8.md](../doc/M8.md), [doc/M9.md](../doc/M9.md),
-  [doc/M9b.md](../doc/M9b.md): the milestone reports behind each example.
+  [doc/M9b.md](../doc/M9b.md), [doc/quantum-plan.md](../doc/quantum-plan.md)
+  (stage Q7): the milestone reports behind each example.
