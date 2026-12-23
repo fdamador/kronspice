@@ -221,6 +221,18 @@ least 5.5 MW of jet power (actuator disc); on carried gas at 10 km/s, 490 MW
 and 9.8 kg/s; by light alone, 29 TW. Making and heating the plasma is not
 included.
 
+## Pushing on the planets' and the Sun's fields, no gas (`-fieldpush`)
+
+![push on outside fields](viz/fieldpush_diagram.png)
+
+Those fields are steady, so an oscillating drive averages to zero against them
+and the drive must be steady. A steady ship then feels only
+q(E + v×B) + ∇(m·B). The toroid keeps its field inside, so it gets 0; the
+0.1 T rod gets 7×10⁻⁸ N over Earth's pole. A 10 km wire at 10 A gets 3 N in low
+Earth orbit and 42 N close to Jupiter (I·L×B; its circuit closes through the
+plasma already in space), and a 1 km² mirror 9 N from sunlight at 1 AU. The
+ship weighs 98,000 N. Field values are typical ones, declared in `fieldpush.go`.
+
 ## Files
 
 | File | What it holds |
@@ -233,6 +245,7 @@ included.
 | `polecoil.go`, `polecoil_test.go`, `viz/polecoil_diagram.*` | charged pole with a coil round it: E×B, momentum balance, radiation (`run_output_polecoil.txt`) |
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
+| `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
