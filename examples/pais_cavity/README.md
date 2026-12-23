@@ -292,6 +292,21 @@ plates, 10.2 nF, 158 Ω against the coil's 19.1 kΩ). kronspice solves it as a
 - The force on the ship is −dG/dt: ±0.6 mN open, ±1.1 mN loaded, mean zero.
 - Left out: the top terminal's capacitance, end effects, coupling to the primary.
 
+Where the load goes, with a metal cabin floor and a sleeve round the column
+shielding the crew:
+
+![where the load goes](viz/teslacol_load.png)
+
+- Load at the bottom beside the primary (1 kΩ, 1.38 MW): it takes its power
+  straight from the primary; the column above still reverses, mean 0.018 MW.
+- Load at the bottom, fed from the top: the mirror image, always down, −26 MW.
+- Voltage high at the top and current high at the bottom is the standing wave,
+  so it reverses; in step means equal voltage all along. A top load of 10·Z0 is
+  between: 104 kV at the foot, 1 MV at the top, 52 A to 5 A, −10.6 to 15.9 MW,
+  mean 2.6 MW up.
+- The runs leave the sleeve out. At 0.6 m radius it limits a smooth 0.25 m
+  column in air (3 MV/m) to 3·10⁶·a·ln(b/a) ≈ 660 kV.
+
 ## Files
 
 | File | What it holds |
@@ -305,7 +320,7 @@ plates, 10.2 nF, 158 Ω against the coil's 19.1 kΩ). kronspice solves it as a
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
-| `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
+| `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*`, `viz/teslacol_load.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
