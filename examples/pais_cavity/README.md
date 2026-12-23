@@ -394,6 +394,48 @@ power. Ball size, gas gap, coil Q and light loss (2×10⁸ W/m³ at 10,000 K) ar
 The ball is one uniform temperature and does not move or change size; the coil's
 field is taken as uniform over it. Its power leaves as heat and light.
 
+## The whole craft, and what lifts it (`-craft`)
+
+User request, 2026-12-22: the hull with passengers, every dimension, capacitor and
+turn count, and a circuit evolution of what makes the craft fly or float.
+
+![The whole craft](viz/craft_diagram.png)
+
+**The primary is now a real coil** (`primary.go`), coupled to each of the secondary's
+100 sections by coaxial-circle mutuals and evolved for least loss: 17 turns of 20 mm
+tube, 60 cm across, 1.20 m tall, 82.5 nF in series, 492 V and 83 A peak. It gives the
+ball its 20 kW for 20.45 kW of input, with E×B one-way above it (reverse 0.01 % of the
+mean); the books close to 4e-11. Its radius and tube sit at the limits set for them.
+
+**The column does not lift the craft.** Its average force on the hull is zero; the ball's
+20 kW sent down as light would push 6.5×10⁻⁵ N, and a wind of ions under the whole hull
+at most 1.1 kN, against a weight of 82.5 kN. So the evolution (NSGA-II, population 100,
+240 generations, fixed seed) sizes two systems that push on something outside, with
+the battery that feeds both. Pad power and width are the objectives; weight closes
+round every part. The drawing shows the design nearest the best of both.
+
+| | Float 10 cm over an aluminium pad | Fly |
+|---|---|---|
+| pushes on | eddy currents in the pad | air |
+| part | 178-turn ring, 1.86 m mean diameter, 1,120 A at 20 Hz, 2.24 mF | 9 ducted fans, 1.94 m |
+| power | 806 kW (coil 516, pad 189, shield 101) | 3.0 MW in hover |
+| time | 35 min on the battery, 10 on the cooling water | 10 min |
+
+- Weight 8,415 kg: 2,429 fixed, battery 3,180, fans 1,680, coil 423, its capacitor 354,
+  shield 207, water 142. This replaces the 10 t assumed before.
+- Pad power by height: 480 kW at 2 cm, 1.5 MW at 20 cm, 49 MW at 1 m. The coil floats the
+  craft; it cannot fly it.
+- The coil's frequency (20 Hz) and current density (9.7 of 10 A/mm²) press against the limits.
+- The lift pulses at 40 Hz between zero and twice the weight, ±0.16 mm on a stiff craft;
+  the coil needs a soft mount or a second coil a quarter cycle later.
+- Field at the cabin floor 0.074 mT, under the ICNIRP public limit of 0.2 mT.
+
+**Not modeled:** sideways drift over the pad, which needs control (nothing holds the craft
+in place); the hull wall near the pad coil; pad and shield edges (both taken as infinite
+sheets); pad heating (189 kW); climbing, wind and a failed fan; removing the ball's 20 kW
+of heat. Tilt is an estimate, each arc of the ring taken as a spring. All mass and
+efficiency factors are declared at the top of `craft.go`; none comes from a product.
+
 ## Files
 
 | File | What it holds |
@@ -412,6 +454,7 @@ field is taken as uniform over it. Its power leaves as heat and light.
 | `teslafield.go`, `teslafield_test.go`, `viz/teslafield_diagram.py` | the column's magnetic field and the floor plates' electric field (`run_output_teslafield.txt`) |
 | `teslalayers.go`, `teslalayers_test.go`, `viz/teslalayers_diagram.*` | three switched quartz layers: frequency spectrum and tuning while running (`run_output_teslalayers.txt`) |
 | `plasmaball.go`, `plasmaball_test.go`, `viz/plasmaball_diagram.*` | a 20 kW argon plasma ball as the load at the top (`run_output_plasmaball.txt`) |
+| `craft.go`, `primary.go`, `craft_test.go`, `viz/craft_diagram.*` | the whole craft: evolved primary, pad coil, fans and battery (`run_output_craft.txt`) |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
@@ -429,6 +472,8 @@ field is taken as uniform over it. Its power leaves as heat and light.
   Fowler–Nordheim emission; W. D. Kilpatrick, *Rev. Sci. Instrum.* 28,
   824 (1957), with T. J. Boyd's 1982 fit; C. Kittel, *Introduction to Solid
   State Physics*, 8th ed., Table 5.1 — Debye temperatures.
+- C. V. Dodd, W. E. Deeds, *J. Appl. Phys.* 39, 2829 (1968) — coil over a
+  conducting plate; ICNIRP, *Health Phys.* 99, 818 (2010) — exposure limits.
 - H. Hayasaka, S. Takeuchi, *Phys. Rev. Lett.* 63, 2701 (1989); not
   reproduced by J. E. Faller et al., *PRL* 64, 825 (1990), T. J. Quinn,
   A. Picard, *Nature* 343, 732 (1990), and J. M. Nitschke, P. A. Wilmarth,
