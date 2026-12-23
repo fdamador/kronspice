@@ -411,8 +411,8 @@ On the three quartz layers:
 - load shared, 10 kW each, primary at the foot: 10.0 kW up the column, coil at
   19.5 kV; the foot's share never climbs it. The 20 kW balls at that voltage stay
   lit but share 11.6 to 7.5 kW;
-- all of the load at the foot, top open: the coil is at its quarter wave, 75 Ω in
-  phase, and shorts the ball, which goes out; flow ±35 kW, mean 0.1 kW.
+- all of the load at the foot, top open: the coil is at its quarter wave, 254 Ω against
+  19 kΩ, and shorts the ball, which goes out; flow ±35 kW, mean 0.1 kW.
 
 The shared case is solved from each ball's own table and equals kronspice's
 solution of the whole circuit (test, 1e-6). At 20 kW: 27.6 kV, 1.45 A, 53 kV/m at the
