@@ -365,6 +365,8 @@ func main() {
 	spiralFloor := flag.Bool("spiralfloor", false, "print the study of floor plates cut into spiral arms (spiralfloor.go)")
 	spiralFloorJSON := flag.Bool("spiralfloor-json", false, "print it as JSON for viz/spiral_floor.py")
 	threeCoils := flag.Bool("threecoils", false, "print the study of three rectified Tesla coils charging the hull (threecoils.go)")
+	megavolt := flag.Bool("megavolt", false, "print what the ship's Tesla coil needs to reach a megavolt and more (megavolt.go)")
+	megavoltJSON := flag.Bool("megavolt-json", false, "print it as JSON for viz/megavolt.py")
 	threeCoilsJSON := flag.Bool("threecoils-json", false, "print it as JSON for viz/three_coils.py")
 	plateDynamo := flag.Bool("platedynamo", false, "print the study of the top floor plate as Tesla's unipolar dynamo (platedynamo.go)")
 	plateDynamoJSON := flag.Bool("platedynamo-json", false, "print it as JSON for viz/plate_dynamo.py")
@@ -386,6 +388,16 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
+		return
+	}
+	if *megavolt || *megavoltJSON {
+		f := writeMegavolt
+		if *megavoltJSON {
+			f = writeMegavoltJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *threeCoils || *threeCoilsJSON {
