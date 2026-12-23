@@ -557,6 +557,40 @@ emitters' own voltage, corona, and the magnetic coupling of the coils (0.05 %).
 
 ![Three coils](viz/three_coils.png)
 
+### The Tesla coil at a megavolt, a study (`-megavolt`)
+
+What the column of `-widefloor` needs to reach 1 MV and more at its top (user,
+2026-12-23). The report and the design are unchanged. With the globe off the
+column stores its wave, V² = 8PQZ0/π; with the matched globe lit, V² = 2PZ0.
+
+| | |
+|---|---|
+| 20 kW, globe lit / globe off | 27.6 kV / 441 kV |
+| 1 MV, globe off, Q 200 | 103 kW, 52 A at the foot (410 kW for 2 MV) |
+| the same with the copper's own Q, about 530 | 39 kW |
+| primary (4 turns, 0.95 m, 18.7 µH) | 67 A peak, 3.1 kV through 0.24 µF |
+| build-up at that primary current | 63 % in 0.85 ms, 95 % in 2.5 ms |
+| 1 MV with the matched globe lit | 26 MW in the globe |
+| 1 MV with a globe that takes only 20 kW | flow −9.3 to +9.4 MW: no longer one-way |
+| winding to the 0.75 m sleeve, plain air | sparks at 412 kV |
+| top cap in the 0.78 m dome, plain air | sparks at 585 kV |
+| sleeve and dome sealed with dry air at 10 bar | 2.1 MV and 2.9 MV; about 50 kg of air |
+| hull at 1 MV | 0.55 mC, 0.28 MV/m at the rim; sea-level air holds 10.9 MV, 1 MV glows above 18 km |
+| fair-weather lift at 1 MV | 0.055 N of 98,067 N |
+| space at 1 MV | solar wind takes 30 kW from a negative hull, 7.1 MW from a positive one; low orbit megawatts |
+| three coils | 264 kW holds the hull at 1 MV; 5 m coils do not fit under the cabin of the drawn hull |
+
+The idle top primary would spark at 1 MV if it stayed grounded in the sleeve,
+and the globe's tank has to be cut off the hull. The rectifier blocks 2 MV.
+
+Checked: the circuit against the quarter-wave formulas (power 0.5 %) and the
+build-up against 1 − e^(−πft/Q) (3 % of the top); books 2e-4. Declared by
+Claude: Q 200, the primary, 2.4 mm wire, breakdown at 3 MV/m in air and
+15 MV/m at 10 bar, field doubled at the wires, the cap. Left out: end fields of
+the sleeve, cooling, the converter.
+
+![Megavolt](viz/megavolt.png)
+
 ## Files
 
 | File | What it holds |
@@ -580,6 +614,7 @@ emitters' own voltage, corona, and the magnetic coupling of the coils (0.05 %).
 | `spiralfloor.go`, `spiralfloor_test.go`, `viz/spiral_floor.*` | floor plates cut into spiral arms, a study only (`run_output_spiralfloor.txt`) |
 | `platedynamo.go`, `platedynamo_test.go`, `viz/plate_dynamo.*`, `viz/dynamo_fit.*` | top floor plate turned as Tesla's unipolar dynamo, a possible addition (`run_output_platedynamo.txt`) |
 | `threecoils.go`, `threecoils_test.go`, `viz/three_coils.*` | three phased coils charging the hull, coils failing, push of the Earth's and Sun's fields (`run_output_threecoils.txt`) |
+| `megavolt.go`, `megavolt_test.go`, `viz/megavolt.*` | the Tesla coil at 1 MV and more: power, primary, build-up, breakdown (`run_output_megavolt.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
