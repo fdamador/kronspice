@@ -394,6 +394,32 @@ power. Ball size, gas gap, coil Q and light loss (2×10⁸ W/m³ at 10,000 K) ar
 The ball is one uniform temperature and does not move or change size; the coil's
 field is taken as uniform over it. Its power leaves as heat and light.
 
+### A plasma ball and a primary at each end (`-twoballs`)
+
+![up and down](viz/ship_updown.png)
+
+![cutaway](viz/ship_cutaway.png)
+
+One ball lit at a time chooses the direction; a change-over switch at each end of
+the coil connects its ball or its primary (switches and the 20 kW igniter declared).
+On the three quartz layers:
+
+- up (top ball, bottom primary) 0 to +39.9 kW, mean +19.9; down (bottom ball, top
+  primary) 0 to −39.8 kW, mean −19.9;
+- change-over to a cold ball: igniter 169 ms to 6,500 K, one-way flow after 198 ms;
+  back to one that has been off 0.5 s (3,070 K): 45 and 64 ms;
+- load shared, 10 kW each, primary at the foot: 10.0 kW up the column, coil at
+  19.5 kV; the foot's share never climbs it. The 20 kW balls at that voltage stay
+  lit but share 11.6 to 7.5 kW;
+- all of the load at the foot, top open: the coil is at its quarter wave, 75 Ω in
+  phase, and shorts the ball, which goes out; flow ±35 kW, mean 0.1 kW.
+
+The shared case is solved from each ball's own table and equals kronspice's
+solution of the whole circuit (test, 1e-6). At 20 kW: 27.6 kV, 1.45 A, 53 kV/m at the
+winding, 101 kV/m in the sleeve. The cutaway follows the user's craft drawing, which
+at a 5 m coil gives a floor about 12 m across; the calculation's hull is 4 m.
+The mean force on the ship stays zero in vacuum.
+
 ## Files
 
 | File | What it holds |
@@ -412,6 +438,8 @@ field is taken as uniform over it. Its power leaves as heat and light.
 | `teslafield.go`, `teslafield_test.go`, `viz/teslafield_diagram.py` | the column's magnetic field and the floor plates' electric field (`run_output_teslafield.txt`) |
 | `teslalayers.go`, `teslalayers_test.go`, `viz/teslalayers_diagram.*` | three switched quartz layers: frequency spectrum and tuning while running (`run_output_teslalayers.txt`) |
 | `plasmaball.go`, `plasmaball_test.go`, `viz/plasmaball_diagram.*` | a 20 kW argon plasma ball as the load at the top (`run_output_plasmaball.txt`) |
+| `twoballs.go`, `twoballs_test.go`, `viz/ship_cutaway.py`, `viz/ship_*.png` | a ball and a primary at each end: up, down, change-over, shared load; cutaway and circuit (`run_output_twoballs.txt`) |
+| `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |

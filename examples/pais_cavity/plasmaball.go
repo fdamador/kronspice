@@ -174,8 +174,9 @@ type BallPoint struct {
 	Gamma      complex128 `json:"-"`
 	Refl       float64    // |Γ|, reflected over arriving wave
 	Ball, In   float64    // power into the ball, and from the primary [W/V²]
-	Mean, Down float64    // mean flow at mid-height, largest downward flow anywhere [W/V²]
+	Mean, Down float64    // mean flow at mid-height (up positive), largest flow against it anywhere [W/V²]
 	Lo, Hi     float64    // flow at mid-height between [W/V²]
+	Zin        complex128 `json:"-"` // load on the primary [Ω]
 }
 
 // PlasmaColumn is the shielded column with the ball on top.
@@ -183,7 +184,10 @@ type PlasmaColumn struct {
 	SwapColumn
 	Ball   PlasmaBall
 	Direct bool    // the ball wired straight to the top, no coil
+	Down   bool    // primary at the top, ball at the foot
+	FootT  float64 // a second ball lit beside the primary at this temperature [K]; 0: none
 	VFwd   float64 // forward wave for the design power [V]
+	CFloor float64 // floor capacitance [F]; 0: the 24 plates
 
 	OffAt, OffFor float64 // primary interrupted [s], Thermal only
 }
@@ -207,9 +211,17 @@ func (c PlasmaColumn) At(T float64) (BallPoint, error) {
 	f := c.Ball.F
 	nd := func(k int) string { return fmt.Sprintf("n%d", k) }
 	b := circuit.NewBuilder("Tesla column with a plasma ball")
-	b.Add(circuit.Element{Name: "V1", Kind: circuit.VoltageSource, ACMag: 2}, "e", "pl")
-	b.Resistor("RS", "e", nd(0), z0)
-	b.Capacitor("CB", "pl", "0", c.CPlates())
+	drv, drvRef, top, ref := nd(0), "pl", nd(c.N), "0" // the ball sits between top and ref
+	if c.Down {
+		drv, drvRef, top, ref = top, ref, drv, drvRef
+	}
+	b.Add(circuit.Element{Name: "V1", Kind: circuit.VoltageSource, ACMag: 2}, "e", drvRef)
+	b.Resistor("RS", "e", drv, z0)
+	cf := c.CFloor
+	if cf == 0 {
+		cf = c.CPlates()
+	}
+	b.Capacitor("CB", "pl", "0", cf)
 	b.Resistor("RB", "pl", "0", 1e9)
 	for k := range c.N {
 		l, cc := l1, c1
@@ -222,19 +234,24 @@ func (c PlasmaColumn) At(T float64) (BallPoint, error) {
 		b.Capacitor(fmt.Sprintf("CA%d", k), nd(k), "0", cc*dz/2)
 		b.Capacitor(fmt.Sprintf("CC%d", k), nd(k+1), "0", cc*dz/2)
 	}
-	top := nd(c.N)
 	p := BallPoint{T: T, Sigma: argonSigma(T)}
 	if c.Direct {
 		// electrodes across the ball: a cylinder of its radius and diameter
 		p.RBall = 2 / (math.Pi * c.Ball.A * p.Sigma)
-		b.Resistor("RP", top, "0", p.RBall)
+		b.Resistor("RP", top, ref, p.RBall)
 	} else {
 		rc, rp, l := c.Ball.branch(T)
 		p.RBall = rp
-		b.Capacitor("CT", top, "0", c.Ball.C)
+		b.Capacitor("CT", top, ref, c.Ball.C)
 		b.Inductor("LT", top, "t1", l)
 		b.Resistor("RT", "t1", "t2", rc)
-		b.Resistor("RP", "t2", "0", rp)
+		b.Resistor("RP", "t2", ref, rp)
+	}
+	if c.FootT > 0 {
+		rc, rp, l := c.Ball.branch(c.FootT)
+		b.Capacitor("CT2", drv, drvRef, c.Ball.C)
+		b.Inductor("LT2", drv, "s1", l)
+		b.Resistor("RT2", "s1", drvRef, rc+rp)
 	}
 	ck, err := b.Build()
 	if err != nil {
@@ -244,7 +261,13 @@ func (c PlasmaColumn) At(T float64) (BallPoint, error) {
 	if err != nil {
 		return p, err
 	}
-	v := func(n string) complex128 { x, _ := res.NodeVoltage(n); return x[0] }
+	v := func(n string) complex128 {
+		if n == "0" {
+			return 0
+		}
+		x, _ := res.NodeVoltage(n)
+		return x[0]
+	}
 	i := func(n string) complex128 {
 		x, ok := res.ElementCurrent(n)
 		if !ok {
@@ -255,17 +278,21 @@ func (c PlasmaColumn) At(T float64) (BallPoint, error) {
 	}
 	ip := cmplx.Abs(i("RP"))
 	p.Ball = ip * ip * p.RBall / 2
-	p.In = real(v(nd(0))*cmplx.Conj(i("RS"))) / 2
+	p.Zin = (v(drv) - v(drvRef)) / i("RS")
+	p.In = real((v(drv)-v(drvRef))*cmplx.Conj(i("RS"))) / 2
+	last, sgn := fmt.Sprintf("L%d", c.N-1), 1.
+	if c.Down {
+		last, sgn = "L0", -1
+	}
 	for k := range c.N {
 		vk, ik := (v(nd(k))+v(nd(k+1)))/2, i(fmt.Sprintf("L%d", k))
 		mean, sw := real(vk*cmplx.Conj(ik))/2, cmplx.Abs(vk*ik)/2
-		p.Down = math.Max(p.Down, sw-mean)
+		p.Down = math.Max(p.Down, sw-sgn*mean)
 		if k == c.N/2 {
 			p.Mean, p.Lo, p.Hi = mean, mean-sw, mean+sw
 		}
 	}
-	vt, it := v(top), i(fmt.Sprintf("L%d", c.N-1))
-	zt := vt / it
+	zt := (v(top) - v(ref)) / i(last) * complex(sgn, 0)
 	p.Gamma = (zt - complex(z0, 0)) / (zt + complex(z0, 0))
 	p.Refl = cmplx.Abs(p.Gamma)
 	return p, err
@@ -485,8 +512,52 @@ func writePlasmaBall(out io.Writer) error {
 			fmt.Fprintf(out, "  light ×%.1f, control %t: design %.0f K, %.0f turns; end %.0f K, mean flow %.2f kW; worst downward after 100 ms %.2g kW\n", x, ctl, e.Ball.T0, e.Ball.Turns, r.T[len(r.T)-1], r.Mean[len(r.T)-1]/1e3, worst/1e3)
 		}
 	}
+	return writeBallShip(out)
+}
+
+// writeBallShip gives the whole design at 20 kW: turns, current, fields, the
+// ball on the switched quartz layers, and the same column in a wider hull.
+func writeBallShip(out io.Writer) error {
+	c := DefaultPlasmaColumn()
+	_, _, z0, _ := c.Line()
+	i := c.VFwd / z0
+	lo, up := c.Turns/c.Len*c.Deck, c.above().Turns/c.Len*(c.Len-c.Deck)
+	w := 2 * math.Pi * c.Ball.F
+	fmt.Fprintf(out, "\nthe whole design at %.3g kW\n", c.Ball.Power/1e3)
+	fmt.Fprintf(out, "  column: %.0f turns below the deck, %.0f above; %.0f m of wire; %.3g A peak, %.3g kV peak, %.4g Ω\n", lo, up, 2*math.Pi*c.A*(lo+up), i, c.VFwd/1e3, z0)
+	fmt.Fprintf(out, "  B along the axis inside: %.3g mT below the deck, %.3g mT above; circling %.3g µT at the wire, %.3g µT at 1 m\n",
+		pcMu0*lo/c.Deck*i*1e3, pcMu0*up/(c.Len-c.Deck)*i*1e3, pcMu0*i/(2*math.Pi*c.A)*1e6, pcMu0*i/(2*math.Pi)*1e6)
+	fmt.Fprintf(out, "  E at the winding: %.3g kV/m below the deck, %.3g kV/m in the sleeve\n",
+		c.VFwd/(c.A*math.Log(c.Hull/c.A))/1e3, c.VFwd/(c.A*math.Log(c.Sleeve/c.A))/1e3)
+	q := DefaultLayeredColumn()
+	k := c.VFwd * c.VFwd
+	for _, s := range []LayerSetting{{Name: "all 13 switches closed"}, {Name: "S-15 alone", On: []string{"S-15"}}} {
+		c.CFloor = q.CFloor(s)
+		p, err := c.At(c.Ball.T0)
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(out, "  quartz layers, %s: %.4g nF, %.3g kV on them; reflected wave %.2g %%; primary puts in %.4g kW, ball takes %.4g kW; flow at the deck %+.3f to %+.2f kW, mean %+.2f\n",
+			s.Name, c.CFloor*1e9, i/(w*c.CFloor)/1e3, 100*p.Refl, k*p.In/1e3, k*p.Ball/1e3, k*p.Lo/1e3, k*p.Hi/1e3, k*p.Mean/1e3)
+	}
+	g := c.SwapColumn
+	g.Hull = wideHull
+	a, b := c.Turns/10, c.Turns
+	for range 80 { // the pitch below the deck that keeps Z0
+		g.Turns = (a + b) / 2
+		if _, _, z, _ := g.Line(); z < z0 {
+			a = g.Turns
+		} else {
+			b = g.Turns
+		}
+	}
+	fmt.Fprintf(out, "  hull %.3g m from the axis below the deck instead of %.3g m: %.0f turns there keep %.4g Ω, and the quarter wave moves to %.4g kHz\n", wideHull, c.Hull, g.Turns/c.Len*c.Deck, z0, g.Freq()/1e3)
 	return nil
 }
+
+// wideHull is the skirt's mean radius when the cutaway drawing's proportions
+// are scaled to the 5 m column [m].
+const wideHull = 4.9
 
 // writePlasmaBallJSON writes the runs for viz/plasmaball_diagram.py.
 func writePlasmaBallJSON(out io.Writer) error {
