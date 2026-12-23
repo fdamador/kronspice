@@ -188,16 +188,24 @@ func (d PlateDynamo) governor(p float64) (wSet, rm float64) {
 	return 1.1 * w, 0.1 * w * w / p
 }
 
-// Run spins the single plate up from rest in kronspice: the plate is an N
+// plates turning; the pair is geared together at one speed.
+func (d PlateDynamo) plates() float64 {
+	if d.Pair {
+		return 2
+	}
+	return 1
+}
+
+// Run spins the plate up from rest in kronspice: it is an N
 // element (its own field, and a second winding of 1 A standing for Earth's),
 // its inertia a capacitor.
 func (d PlateDynamo) Run(p, stop float64) (*DynamoRun, error) {
 	r, l, k := d.Loop()
 	wSet, rm := d.governor(p)
-	j := d.Inertia()
+	j := d.plates() * d.Inertia()
 	s := circuit.NewMachineSpec(2)
 	s.L0[0][0], s.L0[1][1] = l, 1e-9
-	s.G[0][0], s.G[0][1] = -k, -d.EarthEMF(1)
+	s.G[0][0], s.G[0][1] = -k, -d.plates()*d.EarthEMF(1)
 	s.IC[1] = 1
 	b := circuit.NewBuilder("floor plate as a unipolar dynamo").Domain(exchange.Mechanical, "w", "m")
 	b.MachineModel("disc", s)
@@ -242,7 +250,7 @@ func (d PlateDynamo) Run(p, stop float64) (*DynamoRun, error) {
 func (d PlateDynamo) ode(p, stop float64, n int) (i, w float64) {
 	r, l, k := d.Loop()
 	wSet, rm := d.governor(p)
-	j, e := d.Inertia(), d.EarthEMF(1)
+	j, e := d.plates()*d.Inertia(), d.plates()*d.EarthEMF(1)
 	f := func(i, w float64) (float64, float64) {
 		return ((w*k-r)*i + e*w) / l, ((wSet-w)/rm - k*i*i - e*i) / j
 	}
@@ -359,6 +367,25 @@ func plateDynamoReport(out io.Writer, doc map[string]any) error {
 	// (Ampère), and the arms' own field has no circling part.
 	fmt.Fprintf(out, "\nE×B: the steady field above the plate has no part circling the column, so the upward flow does not change\n")
 	fmt.Fprintf(out, "  crossed with the coil's E it swings power round the column, %.3g W/m² peak at 1 m, mean zero\n", d.swirl(c, i))
+	pi, _, pk := pr.Loop()
+	in := pr.Current(dynamoPower)
+	fmt.Fprintf(out, "\nin the ship: the two-plate form, above the top quartz layer (its loop closes through the plates, so nothing joins the hull)\n")
+	fmt.Fprintf(out, "  %.4g kW: %.4g kA, %.3g V; %.3g mT at the coil's foot, %.3g mT at the deck; torque %.4g N·m a plate, opposite\n", dynamoPower/1e3, in/1e3, in*pi,
+		pr.AxialB(footHeight-plateHeight)*in*1e3, pr.AxialB(footHeight+c.Deck-plateHeight)*in*1e3, pk*in*in/2)
+	fmt.Fprintf(out, "  %.4g kg both; sea-level air %.3g kW both; Earth's field starts it with %.3g mV\n", 2*pr.Mass(), 2*pr.AirDrag(wp)/1e3, 2*pr.EarthEMF(wp)*1e3)
+	pn, err := pr.Run(dynamoPower, dynamoStop)
+	if err != nil {
+		return err
+	}
+	np := len(pn.T) - 1
+	fmt.Fprintf(out, "  from rest: after %.0f s %.4g kA, %.4g rpm, motor %.4g kW; books %.1e\n", pn.T[np], math.Abs(pn.I[np])/1e3, rpm(pn.W[np]), pn.Motor[np]/1e3, pn.Resid)
+	mp, ep := pr.Moment()*in, pr.Inertia()*wp*wp
+	fmt.Fprintf(out, "  moment %.3g A·m²: turned by Earth's field with up to %.3g N·m, pulled with %.2g N\n", mp, mp*earthB, mp*3*earthB/earthRad)
+	fmt.Fprintf(out, "  flywheel: %.3g MJ at speed, %.3g MJ of it down to half speed = %.3g s of one 20 kW globe\n", ep/1e6, 0.75*ep/1e6, 0.75*ep/2e4)
+	_, ld, _ := d.Loop()
+	es := d.Inertia() * w0 * w0 / 2
+	fmt.Fprintf(out, "  the single plate: %.3g MJ, %.3g s\n", es/1e6, 0.75*es/2e4)
+	fmt.Fprintf(out, "  a single plate returning through the hull bridges the quartz: loop %.3g Ω at %.4g kHz against %.3g Ω of the layers\n", 2*math.Pi*c.Ball.F*ld, c.Ball.F/1e3, 1/(2*math.Pi*c.Ball.F*702e-9))
 	if doc != nil {
 		doc["turns"], doc["rim"], doc["best"], doc["w0"] = ts, us, d.Turns, w0
 		step := func(r *DynamoRun) map[string]any {
