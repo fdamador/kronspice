@@ -350,6 +350,8 @@ func main() {
 	gasPush := flag.Bool("gaspush", false, "print the one-way force of both designs on a conducting gas, and the power to hover (gaspush.go)")
 	magRod := flag.Bool("magrod", false, "print the inverse: a magnetic rod with capacitor plates round it, E×B against timing (magrod.go)")
 	poleCoil := flag.Bool("polecoil", false, "print a charged pole with a coil round it: E×B, field momentum and net force (polecoil.go)")
+	teslaCol := flag.Bool("teslacol", false, "print a Tesla transformer as the centre column on the floor plates: E×B with an open and a loaded top (teslacol.go)")
+	teslaColJSON := flag.Bool("teslacol-json", false, "print its V and I along the column as JSON for viz/teslacol_diagram.py")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
 	flag.Parse()
 	if *fieldPush {
@@ -366,6 +368,16 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
+		return
+	}
+	if *teslaCol || *teslaColJSON {
+		f := writeTeslaCol
+		if *teslaColJSON {
+			f = writeTeslaColJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *thrust {
