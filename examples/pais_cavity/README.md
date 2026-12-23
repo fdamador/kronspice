@@ -420,6 +420,23 @@ winding, 101 kV/m in the sleeve. The cutaway follows the user's craft drawing, w
 at a 5 m coil gives a floor about 12 m across; the calculation's hull is 4 m.
 The mean force on the ship stays zero in vacuum.
 
+### The quartz layers over the whole underside (`-widefloor`)
+
+![tuning before and after](viz/ship_tuning.png)
+
+Each layer now covers the floor (5.9 m radius, 109 m²) instead of 1, 2 and 3 m² round
+the foot; thicknesses, switches and their shares are unchanged. The hull becomes the
+cutaway's (6 m floor radius, 4.9 m mean, declared), with 415 turns below the deck to
+keep 19.06 kΩ. The cutaway, circuit and report show this version.
+
+- 436 + 179 + 87 = 702 nF (was 9.65 nF); 20.3 t of fused quartz at these thicknesses;
+- up +19.96 kW, down −19.89 kW mean; change-over 169 ms of igniter as before; 4.3 V on
+  the plates with a ball lit;
+- quarter wave 75.68 kHz (hull); the switches move the open-top resonance by 0.5 %
+  (75.69 to 76.09 kHz; was 17 %, 68.35 to 80.03 kHz). A 0.45 m² piece of the bottom
+  layer on its own switch would equal the old S-15;
+- the mean force in vacuum stays zero, and the field stays between the plates.
+
 ## Files
 
 | File | What it holds |
@@ -439,6 +456,7 @@ The mean force on the ship stays zero in vacuum.
 | `teslalayers.go`, `teslalayers_test.go`, `viz/teslalayers_diagram.*` | three switched quartz layers: frequency spectrum and tuning while running (`run_output_teslalayers.txt`) |
 | `plasmaball.go`, `plasmaball_test.go`, `viz/plasmaball_diagram.*` | a 20 kW argon plasma ball as the load at the top (`run_output_plasmaball.txt`) |
 | `twoballs.go`, `twoballs_test.go`, `viz/ship_cutaway.py`, `viz/ship_*.png` | a ball and a primary at each end: up, down, change-over, shared load; cutaway and circuit (`run_output_twoballs.txt`) |
+| `widefloor.go`, `widefloor_test.go`, `viz/ship_tuning.*` | the layers over the whole underside (`run_output_widefloor.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |

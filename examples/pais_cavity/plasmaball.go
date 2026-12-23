@@ -194,7 +194,10 @@ type PlasmaColumn struct {
 
 // DefaultPlasmaColumn is matched at 20 kW.
 func DefaultPlasmaColumn() PlasmaColumn {
-	s := DefaultSwapColumn()
+	return plasmaColumnOn(DefaultSwapColumn())
+}
+
+func plasmaColumnOn(s SwapColumn) PlasmaColumn {
 	_, _, z0, _ := s.Line()
 	c := PlasmaColumn{SwapColumn: s, Ball: DefaultPlasmaBall(s.Freq())}
 	c.Ball.Match(z0)
@@ -518,7 +521,19 @@ func writePlasmaBall(out io.Writer) error {
 // writeBallShip gives the whole design at 20 kW: turns, current, fields, the
 // ball on the switched quartz layers, and the same column in a wider hull.
 func writeBallShip(out io.Writer) error {
-	c := DefaultPlasmaColumn()
+	if err := ballShip(out, DefaultLayeredColumn()); err != nil {
+		return err
+	}
+	s := DefaultSwapColumn()
+	_, _, z0, _ := s.Line()
+	g := s.inHull(wideHull)
+	fmt.Fprintf(out, "  hull %.3g m from the axis below the deck instead of %.3g m: %.0f turns there keep %.4g Ω, and the quarter wave moves to %.4g kHz\n", wideHull, s.Hull, g.Turns/s.Len*s.Deck, z0, g.Freq()/1e3)
+	return nil
+}
+
+// ballShip gives the design's numbers on the floor and in the hull of q.
+func ballShip(out io.Writer, q LayeredColumn) error {
+	c := plasmaColumnOn(q.SwapColumn)
 	_, _, z0, _ := c.Line()
 	i := c.VFwd / z0
 	lo, up := c.Turns/c.Len*c.Deck, c.above().Turns/c.Len*(c.Len-c.Deck)
@@ -529,7 +544,6 @@ func writeBallShip(out io.Writer) error {
 		pcMu0*lo/c.Deck*i*1e3, pcMu0*up/(c.Len-c.Deck)*i*1e3, pcMu0*i/(2*math.Pi*c.A)*1e6, pcMu0*i/(2*math.Pi)*1e6)
 	fmt.Fprintf(out, "  E at the winding: %.3g kV/m below the deck, %.3g kV/m in the sleeve\n",
 		c.VFwd/(c.A*math.Log(c.Hull/c.A))/1e3, c.VFwd/(c.A*math.Log(c.Sleeve/c.A))/1e3)
-	q := DefaultLayeredColumn()
 	k := c.VFwd * c.VFwd
 	for _, s := range []LayerSetting{{Name: "all 13 switches closed"}, {Name: "S-15 alone", On: []string{"S-15"}}} {
 		c.CFloor = q.CFloor(s)
@@ -540,10 +554,17 @@ func writeBallShip(out io.Writer) error {
 		fmt.Fprintf(out, "  quartz layers, %s: %.4g nF, %.3g kV on them; reflected wave %.2g %%; primary puts in %.4g kW, ball takes %.4g kW; flow at the deck %+.3f to %+.2f kW, mean %+.2f\n",
 			s.Name, c.CFloor*1e9, i/(w*c.CFloor)/1e3, 100*p.Refl, k*p.In/1e3, k*p.Ball/1e3, k*p.Lo/1e3, k*p.Hi/1e3, k*p.Mean/1e3)
 	}
-	g := c.SwapColumn
-	g.Hull = wideHull
-	a, b := c.Turns/10, c.Turns
-	for range 80 { // the pitch below the deck that keeps Z0
+	return nil
+}
+
+// inHull is the column in a hull r from the axis below the deck, with the pitch
+// there that keeps the natural impedance.
+func (s SwapColumn) inHull(r float64) SwapColumn {
+	_, _, z0, _ := s.Line()
+	g := s
+	g.Hull = r
+	a, b := s.Turns/10, 10*s.Turns
+	for range 80 {
 		g.Turns = (a + b) / 2
 		if _, _, z, _ := g.Line(); z < z0 {
 			a = g.Turns
@@ -551,8 +572,7 @@ func writeBallShip(out io.Writer) error {
 			b = g.Turns
 		}
 	}
-	fmt.Fprintf(out, "  hull %.3g m from the axis below the deck instead of %.3g m: %.0f turns there keep %.4g Ω, and the quarter wave moves to %.4g kHz\n", wideHull, c.Hull, g.Turns/c.Len*c.Deck, z0, g.Freq()/1e3)
-	return nil
+	return g
 }
 
 // wideHull is the skirt's mean radius when the cutaway drawing's proportions
