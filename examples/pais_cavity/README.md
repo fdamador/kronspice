@@ -498,6 +498,15 @@ A single plate's torque (796 N·m) turns the ship the other way; the pair cancel
 it. Earth's field gives only 22 mV to start on, less than carbon brushes drop,
 so the contacts are taken as liquid metal.
 
+How it could fit the ship (in `plasma_ship_report.pdf` as a possible addition,
+not part of the design; `viz/dynamo_fit.py`): the two-plate form above the top
+quartz layer. Its loop closes through the plates; a single plate returning
+through the hull would bridge the quartz (1.04 Ω at 75.7 kHz against the layers'
+3 Ω). With 20 kW it carries 31.8 kA and makes 3.8 mT at the coil's foot and
+1.2 mT at the deck (above the 0.5 mT pacemaker limit), weighs 3.0 t, loses 35 kW
+to sea-level air and stores 2.26 MJ. Earth's field turns its moment with up to
+63 N·m and pulls it with 3e-5 N: steering, not lift.
+
 Checked: K against Biot–Savart over 24 real arms (within 1 %); the start from
 rest as a kronspice machine element against a Runge–Kutta integration (current
 within 0.1 %, books 2e-8); 120 against 300 cells. Declared by Claude, not part of the design:
@@ -527,7 +536,7 @@ currents of the hull, bending of the arms and heating.
 | `twoballs.go`, `twoballs_test.go`, `viz/ship_cutaway.py`, `viz/ship_*.png` | a ball and a primary at each end: up, down, change-over, shared load; cutaway and circuit (`run_output_twoballs.txt`) |
 | `widefloor.go`, `widefloor_test.go`, `viz/ship_tuning.*` | the layers over the whole underside (`run_output_widefloor.txt`) |
 | `spiralfloor.go`, `spiralfloor_test.go`, `viz/spiral_floor.*` | floor plates cut into spiral arms, a study only (`run_output_spiralfloor.txt`) |
-| `platedynamo.go`, `platedynamo_test.go`, `viz/plate_dynamo.*` | top floor plate turned as Tesla's unipolar dynamo, a study only (`run_output_platedynamo.txt`) |
+| `platedynamo.go`, `platedynamo_test.go`, `viz/plate_dynamo.*`, `viz/dynamo_fit.*` | top floor plate turned as Tesla's unipolar dynamo, a possible addition (`run_output_platedynamo.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
