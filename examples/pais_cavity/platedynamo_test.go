@@ -56,14 +56,16 @@ func TestPlateDynamo(t *testing.T) {
 			t.Errorf("%.3g turns start slower than the best %.3g", x.Turns, d.Turns)
 		}
 	}
-	w := d.Start()
 	x := d
 	x.Turns = -d.Turns
 	if !math.IsInf(x.Start(), 1) {
 		t.Error("trailing arms start")
 	}
 	const stop = 400.
-	for _, m := range []PlateDynamo{d, x} {
+	pr := d
+	pr.Pair = true
+	pr.Turns = pr.BestTurns()
+	for _, m := range []PlateDynamo{d, x, pr} {
 		r, err := m.Run(dynamoPower, stop)
 		if err != nil {
 			t.Fatal(err)
@@ -82,7 +84,7 @@ func TestPlateDynamo(t *testing.T) {
 		if m.Turns < 0 && math.Abs(i) > 1e3 {
 			t.Errorf("trailing arms carry %.3g A", i)
 		}
-		if m.Turns > 0 && (math.Abs(om/w-1) > 0.05 || math.Abs(i) < 3e4) {
+		if m.Turns > 0 && (math.Abs(om/m.Start()-1) > 0.05 || math.Abs(i) < 3e4) {
 			t.Errorf("settles at %.4g rad/s, %.4g A", om, i)
 		}
 	}

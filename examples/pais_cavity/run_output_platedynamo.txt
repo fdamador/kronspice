@@ -38,3 +38,12 @@ from rest in kronspice (motor torque falls to zero at 263.9 rpm; inertia 2.57e+0
 
 E×B: the steady field above the plate has no part circling the column, so the upward flow does not change
   crossed with the coil's E it swings power round the column, 1.03e+07 W/m² peak at 1 m, mean zero
+
+in the ship: the two-plate form, above the top quartz layer (its loop closes through the plates, so nothing joins the hull)
+  20 kW: 31.82 kA, 0.629 V; 3.81 mT at the coil's foot, 1.23 mT at the deck; torque 1067 N·m a plate, opposite
+  2953 kg both; sea-level air 35.1 kW both; Earth's field starts it with 16.3 mV
+  from rest: after 400 s 34.89 kA, 87.42 rpm, motor 24.05 kW; books -6.2e-08
+  moment 1.26e+06 A·m²: turned by Earth's field with up to 63.2 N·m, pulled with 3e-05 N
+  flywheel: 2.26 MJ at speed, 1.69 MJ of it down to half speed = 84.6 s of one 20 kW globe
+  the single plate: 8.11 MJ, 304 s
+  a single plate returning through the hull bridges the quartz: loop 1.04 Ω at 75.68 kHz against 3 Ω of the layers

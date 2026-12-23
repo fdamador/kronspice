@@ -5,8 +5,9 @@
     python examples/pais_cavity/viz/make_ship_report.py [out.pdf]
 
 Numbers come from run_output_widefloor.txt, those before the plates were spread
-from run_output_twoballs.txt and run_output_teslalayers.txt; figures from
-ship_cutaway.py and plasmaball_diagram.py.
+from run_output_twoballs.txt and run_output_teslalayers.txt, the dynamo's from
+run_output_platedynamo.txt; figures from ship_cutaway.py, plasmaball_diagram.py,
+plate_dynamo.py and dynamo_fit.py.
 """
 import os
 import sys
@@ -30,20 +31,17 @@ def build(out):
 
     r.h1("Summary")
     r.bullets([
-        "<b>The quartz plates now cover the whole underside.</b> All three layers and their switches are kept. Together they "
-        "are 702 nF instead of 9.65 nF.",
-        "<b>Two side effects:</b> the switches can hardly tune the coil any more, and at the present thicknesses the quartz "
-        "weighs about 20 tonnes. Thinner quartz would fix the weight.",
-        "<b>One globe lit at a time still chooses the direction.</b> Top globe lit and bottom primary on: 20 kW flows up on "
-        "average. Bottom globe lit and top primary on: 20 kW flows down. Once the globe is hot, the flow pulses between 0 and "
-        "40 kW and does not turn back.",
-        "<b>Changing direction takes about 0.2 s</b> when the other globe is cold, nearly all of it to light that globe.",
-        "<b>Sharing the load does not help.</b> With both globes lit and the bottom primary on, only the top globe's share climbs the "
-        "column: 10 kW instead of 20 kW.",
+        "<b>The quartz plates now cover the whole underside.</b> Together they are 702 nF instead of 9.65 nF.",
+        "<b>Two side effects:</b> the switches can hardly tune the coil any more, and the quartz weighs about 20 tonnes. "
+        "Thinner quartz would fix the weight.",
+        "<b>One globe lit at a time still chooses the direction.</b> Top globe and bottom primary: 20 kW flows up on "
+        "average. Bottom globe and top primary: 20 kW flows down. Changing over takes about 0.2 s.",
+        "<b>Sharing the load does not help.</b> With both globes lit, only 10 kW climbs the column.",
         "<b>It does not lift the ship.</b> The average force on the whole ship in a vacuum is still zero, because every "
         "part that E×B pushes on is inside the ship.",
-        "<b>Still to be set:</b> the primaries' turns, the size of the hull, the quartz thickness, and how a globe's 20 kW of heat and light "
-        "leaves the ship.",
+        "<b>A possible addition:</b> two turning floor plates as Tesla's unipolar dynamo. They would add a steady magnetic field, "
+        "a store of energy and a way to steer, but no lift. They are not in the design yet.",
+        "<b>Still to be set:</b> the primaries, the hull size, the quartz thickness, and how a globe's heat leaves the ship.",
     ])
 
     r.page_break()
@@ -209,11 +207,68 @@ def build(out):
         "through the plasma in space. This design has no such current, and none was added.",
     ])
 
+    r.page_break()
+    r.h1("A possible addition: Tesla's unipolar dynamo")
+    r.p("This was your idea, from Tesla's 1891 article <i>Notes on a Unipolar Dynamo</i>. It is a study beside the "
+        "design: nothing else in this report includes it.")
+    r.p("Tesla cut the turning disc into spiral arms. The current it makes then runs round the axis as well as outward, so it "
+        "strengthens the field that makes it, and the machine needs no separate field magnet. I tried this with a "
+        "metal plate the size of the ship's floor.")
+    r.figure(fig("plate_dynamo"), "One plate, simulated. It starts only if the arms bend the way it turns.", max_height_mm=125)
+
+    r.page_break()
+    r.h2("How it could fit in the ship")
+    r.figure(fig("dynamo_fit"), "Side view of the floor; heights are not to scale. Current goes out through one plate and back through the other.", max_height_mm=88)
+    r.p("Two plates turning opposite ways suit the ship better than one. Tesla joined such a pair at the rims with a belt.")
+    r.table([["with 20 kW on the shaft", "one plate", "two plates"],
+             ["turns a minute to start", "240", "89"],
+             ["speed of the rim", "148 m/s", "55 m/s"],
+             ["current", "33,600 A", "31,800 A"],
+             ["steady field at the coil's foot", "2.7 mT", "3.8 mT"],
+             ["loss to air at sea level", "278 kW", "35 kW"],
+             ["weight of the plates", "1.5 t", "3.0 t"],
+             ["twist on the ship", "796 N·m", "cancels"],
+             ["way back for the current", "hull skin", "other plate"]], [0.46, 0.27, 0.27])
+    r.p("The last row matters. One plate that returns its current through the hull would connect the top of the quartz to the hull "
+        "and largely bypass the capacitor layers. Two plates carry the current between themselves, so the layers and "
+        "their switches stay as they are.")
+
+    r.h2("What it could add")
+    r.bullets([
+        "<b>A steady magnetic field.</b> At the coil's foot it is 3.8 mT, about 13 times the coil's own vertical field "
+        "there (0.30 mT, alternating).",
+        "<b>A store of energy.</b> The two plates hold 2.3 MJ at that speed. Slowing them to half speed gives back 1.7 MJ, enough for one "
+        "globe for about 85 seconds. This is before losses and needs a motor that can also work as a generator.",
+        "<b>Steering without fuel.</b> The current makes the ship a large magnet, and the Earth's field can turn it with up to "
+        "63 N·m, as magnets already turn satellites. Speeding up one plate against the other would turn the ship about its "
+        "own axis, if each plate has its own motor.",
+    ])
+    r.h2("What it does not do")
+    r.bullets([
+        "<b>It does not strengthen the upward E×B.</b> That needs a field that circles the column and alternates in step with the coil's "
+        "voltage. The dynamo's field is steady and vertical, so its effect on E×B averages to zero.",
+        "<b>It does not lift the ship.</b> The Earth's field can turn a magnet but hardly pulls it: 0.00003 N here.",
+        "<b>It is not a source of energy.</b> The motor supplies the 20 kW, and all of it ends as heat in the plates and contacts.",
+    ])
+    r.h2("What it would need")
+    r.bullets([
+        "<b>A 20 kW motor and gears,</b> beyond the 20 kW for the globe.",
+        "<b>Contacts for about 32,000 A.</b> The voltage is only 0.63 V, about what carbon brushes would lose, so "
+        "I assumed liquid metal. The Earth's field gives 16 mV to start on.",
+        "<b>A housing without air,</b> or about 35 kW more to push through it at sea level.",
+        "<b>Care for the passengers.</b> At the deck the steady field is 1.2 mT. The usual limit for people with a "
+        "pacemaker is 0.5 mT, so the cabin would need a magnetic shield.",
+        "<b>Room and strength</b> for two plates 11.8 m across. How the cut arms hold together has not been worked out.",
+    ])
+    r.p("I chose the aluminium, its 5 mm thickness, the contacts (a millionth of an ohm each), the 20 kW and a "
+        "nonmagnetic hull.")
+
     r.h1("What to decide next")
     r.bullets([
-        "<b>The primaries:</b> their turns, wire, coupling and capacitor. This is the largest missing piece.",
+        "<b>The primaries,</b> the largest missing piece.",
         "<b>The hull size.</b> The 12 m floor is only my scaling of your drawing. The plates' area and weight follow it.",
         "<b>The quartz thickness.</b> Thinner layers would take off most of the 20 tonnes.",
+        "<b>The dynamo:</b> whether to add the two turning plates to the design.",
         "<b>The globes' heat.</b> About 13.5 kW leaves the lit globe as light and 6 kW through the bulb's wall. It has to get out of "
         "the ship, from the top dome beside the cabin or from under the deck.",
     ])
@@ -223,9 +278,11 @@ def build(out):
         "<b>Column, plates and ball coil:</b> kronspice, with the Tesla coil as 100 sections and a coil Q of 200 (assumed).",
         "<b>Ball:</b> one uniform temperature; argon's conductivity from Saha's equation. Its light loss is the least certain "
         "number. Five times more or less light changes the coil to 143 or 176 turns, and E×B still stays up.",
+        "<b>Dynamo:</b> the arms' field from rings of current, checked against 24 real spiral arms (within 1%). The start "
+        "from rest ran in kronspice and agreed with a second calculation. Heating, bending and hull currents are left out.",
         "<b>Left out:</b> the primaries as real coils, the switches' own time, losses in the hull and plates, and the hull's slope (its average width is used).",
     ])
-    r.small("Commands: go run ./examples/pais_cavity with -widefloor, -twoballs (before the plates were spread) or -plasmaball.")
+    r.small("Commands: go run ./examples/pais_cavity -widefloor, -twoballs, -plasmaball or -platedynamo.")
     r.build(out)
 
 
