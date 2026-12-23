@@ -67,3 +67,24 @@ func TestPlasmaBallThermal(t *testing.T) {
 		t.Errorf("lit at %.0f K it should go out, reached %.0f K", th-100, r.T[len(r.T)-1])
 	}
 }
+
+// The quartz layers in place of the 24 plates leave the matched ball matched,
+// whatever the switches.
+func TestPlasmaBallOnQuartz(t *testing.T) {
+	c := DefaultPlasmaColumn()
+	q := DefaultLayeredColumn()
+	ref, err := c.At(c.Ball.T0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, on := range [][]string{nil, {"S-15"}} {
+		c.CFloor = q.CFloor(LayerSetting{On: on})
+		p, err := c.At(c.Ball.T0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if p.Refl > 0.015 || math.Abs(p.Mean/ref.Mean-1) > 0.1 || p.Down > 1e-3*p.Mean {
+			t.Errorf("switches %v: reflected %.3g, mean %.5g (24 plates %.5g), down %.3g", on, p.Refl, p.Mean, ref.Mean, p.Down)
+		}
+	}
+}
