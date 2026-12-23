@@ -358,6 +358,8 @@ func main() {
 	teslaFieldJSON := flag.Bool("teslafield-json", false, "print both field solutions as JSON for viz/teslafield_diagram.py")
 	teslaLayers := flag.Bool("teslalayers", false, "print the Tesla column on three switched quartz layers: how the plates tune its resonance (teslalayers.go)")
 	teslaLayersJSON := flag.Bool("teslalayers-json", false, "print the frequency spectra as JSON for viz/teslalayers_diagram.py")
+	plasmaBall := flag.Bool("plasmaball", false, "print the Tesla column with a 20 kW plasma ball as its load at the top (plasmaball.go)")
+	plasmaBallJSON := flag.Bool("plasmaball-json", false, "print its runs as JSON for viz/plasmaball_diagram.py")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
 	flag.Parse()
 	if *fieldPush {
@@ -374,6 +376,16 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
+		return
+	}
+	if *plasmaBall || *plasmaBallJSON {
+		f := writePlasmaBall
+		if *plasmaBallJSON {
+			f = writePlasmaBallJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *teslaLayers || *teslaLayersJSON {
