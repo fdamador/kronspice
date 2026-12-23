@@ -14,7 +14,7 @@ import (
 	"github.com/fdamador/kronspice/output"
 )
 
-// The Tesla column with drive and load interchangeable (user, 2026-12-22):
+// The Tesla column with primary and load interchangeable (user, 2026-12-22):
 // load at the top for E×B up, load at the bottom for E×B down. Moving the load
 // alone is not enough, since E×B runs from the drive to the load, so the drive
 // moves too: each end has the same two-way converter, which either drives the
@@ -86,7 +86,7 @@ func (s SwapColumn) Run() (*SwapRun, error) {
 	f := s.Freq()
 	dz := s.Len / float64(s.N)
 	nd := func(k int) string { return fmt.Sprintf("n%d", k) }
-	b := circuit.NewBuilder("Tesla column, drive and load interchangeable")
+	b := circuit.NewBuilder("Tesla column, primary and load interchangeable")
 	sin := func(name, p, m string, amp, delay float64) {
 		b.Add(circuit.Element{Name: name, Kind: circuit.VoltageSource,
 			Wave: circuit.Waveform{Kind: circuit.WaveSin, Args: []float64{0, amp, f, delay}}}, p, m)
@@ -203,13 +203,13 @@ func writeTeslaSwap(out io.Writer) error {
 	}
 	_, _, z0, _ := s.Line()
 	up := s.above()
-	fmt.Fprintf(out, "Tesla column with the drive and the load interchangeable, cabin shielded\n")
+	fmt.Fprintf(out, "Tesla column with the primary and the load interchangeable, cabin shielded\n")
 	fmt.Fprintf(out, "  deck at %.3g m; sleeve radius %.3g m; %.0f turns/m below the deck, %.0f above, so Z0 = %.4g kΩ all along\n", s.Deck, s.Sleeve, s.Turns/s.Len, up.Turns/s.Len, z0/1e3)
 	fmt.Fprintf(out, "  quarter wave at %.4g kHz; field at the winding inside the sleeve %.3g MV/m at 1 MV\n", r.F/1e3, s.VPeak/(s.A*math.Log(s.Sleeve/s.A))/1e6)
 	for _, c := range []struct {
 		name string
 		k    int
-	}{{"load at the top, drive at the bottom", s.Cycles - 1}, {"load at the bottom, drive at the top", 2*s.Cycles - 1}} {
+	}{{"load at the top, primary at the bottom", s.Cycles - 1}, {"load at the bottom, primary at the top", 2*s.Cycles - 1}} {
 		lo, hi := r.Range(r.Flow, c.k)
 		foot, top, loss := r.Mean(r.Foot, c.k), r.Mean(r.Top, c.k), r.Mean(r.Loss, c.k)
 		fmt.Fprintf(out, "\n%s (cycle %d)\n", c.name, c.k+1)
