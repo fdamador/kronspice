@@ -515,6 +515,48 @@ currents of the hull, bending of the arms and heating.
 
 ![Plate dynamo](viz/plate_dynamo.png)
 
+### Three Tesla coils charging the hull, a study (`-threecoils`)
+
+Three copies of the column, 2.5 m from the axis and 120° apart in phase, each
+with its own rectifier, charge the hull to a steady voltage; the charge q and
+the assumed magnetic charge q_m (hypothetical, H2) are then pushed by the
+Earth's and Sun's fields. The report and the one-column design are unchanged.
+
+| 20 kW shared by the coils | |
+|---|---|
+| resonance, three at 120° | 91.94 kHz (one coil alone 96.88, three in step 106.06) |
+| voltage at each top | 283 kV; 1 MV would take 250 kW |
+| hull, 10 MΩ leak: all three | −187 kV |
+| one coil lost, nothing changed | −159 kV |
+| the two left shifted to 180° | −172 kV |
+| one coil left | −111 kV |
+| hull in sea-level air | −275 kV, q = 0.152 mC; 0.1 W of leakage; halves in 5 min with all coils off |
+| 20 kW holds in low orbit | 41 kV negative, 3.3 kV positive |
+| 20 kW holds in the solar wind | 821 kV negative, 42 kV positive |
+| Earth's fair-weather field on q | 0.015 N up |
+| Earth's magnetic field on q_m = 6.29 Wb | 217 N up at 60° dip, 300 N at the pole, none at the equator |
+| Sun's fields at 1 AU | 0.3 µN on q, 0.025 N on q_m |
+| weight of 10 t | 98,067 N: q = 981 C at 100 V/m, or q_m = 2,846 Wb at 60° dip |
+
+The coils couple by 10 %, far more than the 0.5 % width of the resonance, so
+only their natural modes build up. Three at 120° is one; with two left it is
+180°, at the same frequency, not 90°. Two at 90° is best only with globes as
+matched loads, where three phases give a constant 20 kW upward E×B, two at 90°
+18 to 22 kW and two at 180° 0 to 40 kW. Without rectifiers the hull gains no
+charge, and with them only because the opposite charge leaves through an
+emitter. The quartz layers block steady current, so a 10 kΩ path round them is
+needed. Near the ground the charge is pulled down by its image; the
+fair-weather field wins above 58 m. Smooth air limits this hull to 6 mC at
+10.9 MV, which that field lifts with 0.6 N.
+
+Checked: the solver against the same circuit in kronspice (tops within 1 %,
+hull 0.1 %); stages without load against the modes' theory (1, √7/3, 1, 2/3);
+energy books 4e-6; the plasma sheath against Langmuir and Blodgett. Declared by
+Claude: positions, 20 kW, leak, rectifiers, 10 kΩ, plasma values. Left out: the
+emitters' own voltage, corona, and the magnetic coupling of the coils (0.05 %).
+
+![Three coils](viz/three_coils.png)
+
 ## Files
 
 | File | What it holds |
@@ -537,6 +579,7 @@ currents of the hull, bending of the arms and heating.
 | `widefloor.go`, `widefloor_test.go`, `viz/ship_tuning.*` | the layers over the whole underside (`run_output_widefloor.txt`) |
 | `spiralfloor.go`, `spiralfloor_test.go`, `viz/spiral_floor.*` | floor plates cut into spiral arms, a study only (`run_output_spiralfloor.txt`) |
 | `platedynamo.go`, `platedynamo_test.go`, `viz/plate_dynamo.*`, `viz/dynamo_fit.*` | top floor plate turned as Tesla's unipolar dynamo, a possible addition (`run_output_platedynamo.txt`) |
+| `threecoils.go`, `threecoils_test.go`, `viz/three_coils.*` | three phased coils charging the hull, coils failing, push of the Earth's and Sun's fields (`run_output_threecoils.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
