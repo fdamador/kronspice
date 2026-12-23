@@ -1,0 +1,8 @@
+Conducting gas in the coil or the gaps, current in step with B, per kA of amplitude:
+  toroid round the electric rod      ship's force 0 to 18.3 N, never reversed, mean 9.16 N
+  plates on edge round magnetic rod  ship's force 0 to 0.76 N, never reversed, mean 0.38 N (6 gaps of 134 mm)
+
+to hold up 10 t (9.807e+04 N), least power into the moving gas:
+  sea-level air through the hull's area (12.6 m²)  5.53 MW
+  carried gas at 10 km/s in space                  490 MW, 9.81 kg/s
+  light alone (P = F·c)                             29.4 TW
