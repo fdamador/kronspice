@@ -261,6 +261,19 @@ With the charge outside instead (`viz/outside_charge.py`):
   reaction on that body: 2.1 N for 153 µC each at 10 m (point charges); 10 t
   needs 33 mC each, 216 MV on the hull.
 
+One rod for both jobs (`viz/current_rod.py`): charged, and carrying a current
+from top to bottom that returns in the hull.
+
+![current rod](viz/current_rod.png)
+
+- Its own B circles it, so no toroid is needed. E×B is up for a negative rod
+  with the current down, or a positive rod with it up.
+- B equals the toroid's for the same amperes (57 mT at 0.35 m for 100 kA), but
+  one rod must carry them all.
+- With 1 MV to the hull and 20 kA, V·I = 20 GW flows up between rod and hull.
+  The field momentum is V·I·L/c² = 1.1×10⁻⁶ N·s (5 m): one kick at switch-on,
+  undone at switch-off, no steady force.
+
 ## Files
 
 | File | What it holds |
@@ -274,7 +287,7 @@ With the charge outside instead (`viz/outside_charge.py`):
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
-| `viz/craft_layout.*`, `viz/outside_charge.*` | the domed craft matched to both designs (field directions only) |
+| `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
