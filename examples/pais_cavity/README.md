@@ -188,6 +188,24 @@ B and the rod's E at one frequency and in phase, so that E×B never reverses.
   9.2 N per kA here, and the ship the other way. Lifting 10 t needs 1.07×10⁷ A
   at this field, with the coil reversed so the gas goes down.
 
+## The inverse: a magnetic rod with capacitor plates round it (`-magrod`)
+
+User design (2026-12-22): B runs up and down a centre rod, with capacitor
+plates at its middle and bottom.
+
+![magnetic rod and plates](viz/magrod_diagram.png)
+
+- **Flat plates:** E and B both lie in planes through the axis, so E×B only
+  circles the rod at any timing.
+- **Plates on edge round the lower half:** E circles the rod in the gaps and B
+  comes in sideways, so the mean E×B there is ½·E·B_ρ·cos(phase)/μ0: always up
+  in step, zero a quarter cycle apart, always down in antiphase
+  (3.8×10⁸ W/m² for 0.1 T in the rod and 1 MV/m; B_ρ from two point poles).
+- The plates' E has no curl, so round the ring the upward E×B in the gaps is
+  cancelled by the downward part between the pairs (test). The E induced by the
+  rod's own flux is a quarter cycle from B and averages to zero. The mean force
+  on the ship is again zero in vacuum apart from radiation recoil.
+
 ## Files
 
 | File | What it holds |
@@ -198,6 +216,7 @@ B and the rod's E at one frequency and in phase, so that E×B never reverses.
 | `thrust.go`, `thrust_test.go` | external E for a push (`-thrust` prints the diagram's data), sweep over voltage and speed |
 | `viz/thrust_diagram.py`, `.svg`, `.png`, `thrust.json` | the 1 g push diagram |
 | `polecoil.go`, `polecoil_test.go`, `viz/polecoil_diagram.*` | charged pole with a coil round it: E×B, momentum balance, radiation (`run_output_polecoil.txt`) |
+| `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
