@@ -12,6 +12,7 @@ comparison is in `doc/pais-us10144532-comparison.md`.
 
 ```
 go run ./examples/pais_cavity
+go run ./examples/pais_cavity -dyon   # hypothetical: the ship as q and q_m
 go test ./examples/pais_cavity
 ```
 
@@ -77,13 +78,100 @@ a balance against a dummy load dissipating the same power; the standard
 prediction is no weight change beyond P/c of any escaping radiation, with
 every watt booked in and out as heat. Status: *untested*.
 
+## The ship as an electric and a magnetic charge (`-dyon`, hypothetical)
+
+`dyon.go` puts a strong magnet at the centre of the disc, holds the hull at
+high voltage, and treats the whole ship as one particle of electric charge
+q and magnetic charge q_m in the Lorentz law that follows from the
+energy–momentum tensor (`em.LorentzTensor`):
+
+```
+(1/c) dT/dt = ⟨F Q̂⟩₀,₁ = ½(F Q̂ + Q̄ F†),   Q = q(1 − v/c) + I(q_m/c)(1 − v_m/c)
+force  q(E + v×B) + q_m(B − v_m×E/c²)      power  q E·v + q_m B·v_m      (q_m in A·m)
+```
+
+**This is a hypothetical mode (H2), off by default.** No magnetic charge
+has been observed. A real magnet has two equal and opposite poles, so its
+net q_m is 0; the model counts the lower pole alone. The same coil with
+both poles is the standard prediction beside every number. The law also
+holds only for an **external** F, so the on-board magnet is kept apart
+from the fields that act on the ship from outside.
+
+Declared values (the patent gives no magnet, voltage or mass): disc 2 m
+radius and 0.5 m thick, 10 t; hull at −1 MV, so q = −152.7 µC with
+2.75 MV/m at the rim; 20 T at the centre of a 0.5 m bore, 0.4 m long, so
+each pole is 5.002×10⁶ A·m (6.286 Wb) and q_m = −5.002×10⁶ A·m.
+
+| Question | One pole counted (hypothetical) | Real magnet (standard) |
+|---|---|---|
+| Push from the ship's own magnet | 100 MN on q_m, 100 MN back on the windings, net 10⁻¹⁴ of either | 0 |
+| Lift in the Earth's field (weight 98.07 kN) | 216.6 N from q_m, 0.015 N from q; hovering needs a 453× stronger pole | ≤ 4.7×10⁻⁵ N, and a torque ≤ 100 N·m |
+| Hover height above an identical opposed magnet on the ground | 2.731 m | 2.219 m |
+| Lift at 5 m above it | 16.0 kN | 3.84 kN |
+| Stability there | rises back if pushed down (1.07×10⁵ N/m), slides off sideways (−5.4×10⁴ N/m) | unstable too (Earnshaw) |
+| One 400 km orbit | up to 758 kW in or out, 1.34 GJ swing, net 2×10⁻¹⁵ of the swing | — |
+| Current left in a superconducting ring after passing through | 327.1 kA (μ₀q_m/L = 327.6 kA for the full flux) | 0.7 A of a 21.8 kA peak (0 to numerical error) |
+
+- **No self-propulsion.** The magnet at the centre, like the cavity's
+  microwaves, is part of the ship. Its force on q_m and the reaction on its
+  windings are both computed and cancel (`em.MomentumLedger`). Only a field
+  with its source elsewhere pushes the ship, and that source takes the
+  reaction.
+- **No reduction of inertial mass.** The stored field energy (20.4 MJ
+  magnet, 76 J hull, 0.9 MJ field of q_m) adds 2.4×10⁻¹⁰ kg.
+- **The high voltage matters little.** At 1 MV, q gives 0.015 N in the
+  Earth's field, 1.4×10⁴ times less than q_m.
+- **Standard side effect.** Hull charge and magnet together hold
+  2.1×10⁻⁵ J·s of angular momentum (Feynman's disc), which turns the ship
+  at 10⁻⁹ rad/s if the magnet is switched off.
+- **Bench test.** Tow the magnet through a closed superconducting ring
+  (Cabrera 1982). A net q_m leaves the current μ₀q_m/L; a real magnet
+  leaves none. kronspice solves the ring as a circuit: the item-7 power on
+  q_m equals minus the power entering the circuit to 9×10⁻⁵ (the PWL
+  source's interpolation), and the tug's work equals heat plus ½LI².
+
+### Pushing the ship with an external E field (`thrust.go`)
+
+![External E for a 1 g push up, down, left and right](viz/thrust_diagram.png)
+
+The diagram takes both charges positive and the ship flying toward the
+viewer. Each field is put back into `em.LorentzTensor` and returns the push
+to 10⁻¹⁵. Part 7 of the `-dyon` run sweeps voltage and speed, with two
+targets: holding the 10 t ship against the Sun at 1 AU (59.3 N) and 1 g
+(98.07 kN).
+
+| Force | Setting | E to hold against the Sun | E for 1 g | Force from the solar wind's E (≈ 2 mV/m) |
+|---|---|---|---|---|
+| qE (standard), along E | hull 1 MV | 3.9×10⁵ V/m | 6.4×10⁸ V/m | 3.1×10⁻⁷ N |
+| | 10 MV (27.5 MV/m at the rim) | 3.9×10⁴ | 6.4×10⁷ | 3.1×10⁻⁶ |
+| | 100 MV (275 MV/m at the rim) | 3.9×10³ | 6.4×10⁶ | 3.1×10⁻⁵ |
+| −q_m v×E/c² (hypothetical), across v | 7.7 km/s | 1.4×10⁸ | 2.3×10¹¹ | 8.6×10⁻¹⁰ |
+| | 30 km/s | 3.6×10⁷ | 5.9×10¹⁰ | 3.3×10⁻⁹ |
+| | 300 km/s | 3.6×10⁶ | 5.9×10⁹ | 3.3×10⁻⁸ |
+| | 0.1 c | 3.6×10⁴ | 5.9×10⁷ | 3.3×10⁻⁶ |
+
+- The v×E term passes qE (at 1 MV) only above 2.74×10⁶ m/s, and it
+  steers without changing the speed.
+- The far larger hypothetical term is q_m B: 1 g needs 19.6 mT of external
+  B, the Sun 11.9 µT. The solar wind's 5 nT gives 0.025 N.
+- A 1 g push along the motion at 30 km/s draws 2.94 GW from whatever
+  makes the outside field.
+
+Limits: the ship is a point at the coil's centre (over the bore the ground
+field averages 0.988 of its axis value at 2.73 m); the ground magnet, the
+Earth's dipole and the towing speed are held fixed; q_m is assumed, and no
+mechanism that would give a ship one is modelled.
+
 ## Files
 
 | File | What it holds |
 |---|---|
 | `main.go` | the ring line, Happ two-level solve, MNA twin netlist, backward-error residual, the limits |
 | `main_test.go` | Kron vs MNA on and off resonance; resonance, Q, ledger and localization; the patent figures |
-| `export_test.go` | netlist, KiCad schematic and results sheet for case A in `export/` |
+| `dyon.go`, `dyon_test.go` | the ship as q and q_m, its magnet, Earth, ground magnet, orbit and ring test, with checks (`run_output_dyon.txt`) |
+| `thrust.go`, `thrust_test.go` | external E for a push (`-thrust` prints the diagram's data), sweep over voltage and speed |
+| `viz/thrust_diagram.py`, `.svg`, `.png`, `thrust.json` | the 1 g push diagram |
+| `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
 ## Sources
@@ -102,3 +190,12 @@ every watt booked in and out as heat. Status: *untested*.
   reproduced by J. E. Faller et al., *PRL* 64, 825 (1990), T. J. Quinn,
   A. Picard, *Nature* 343, 732 (1990), and J. M. Nitschke, P. A. Wilmarth,
   *PRL* 64, 2115 (1990).
+- P. Joot, *Geometric Algebra for Electrical Engineers*, v0.3.6.4, Ch. 3 —
+  energy–momentum tensor and Lorentz force; J. D. Jackson, *Classical
+  Electrodynamics*, 3rd ed., §5.9, §6.11 — pole model, magnetic charge.
+- M. G. Kivelson, C. T. Russell (eds.), *Introduction to Space Physics*,
+  Cambridge, 1995, Ch. 4 — typical solar wind at 1 AU (about 400 km/s, a few nT;
+  E = −v×B follows).
+- B. Cabrera, *Phys. Rev. Lett.* 48, 1378 (1982) — superconducting-ring
+  search for magnetic charge; R. P. Feynman, *Lectures*, Vol. II, §17-4,
+  §27-6 — angular momentum of static fields.

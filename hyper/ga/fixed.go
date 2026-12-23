@@ -109,6 +109,16 @@ func (x G3) Reverse() G3 {
 	return G3{x[0], x[1], x[2], -x[3], x[4], -x[5], -x[6], -x[7]}
 }
 
+// GradeInvolution is the grade involution x̂: grades 1 and 3 change sign.
+func (x G3) GradeInvolution() G3 {
+	for k := range x {
+		if Blade(k).Grade()%2 == 1 {
+			x[k] = -x[k]
+		}
+	}
+	return x
+}
+
 // Grade returns ⟨x⟩ₖ.
 func (x G3) Grade(k int) G3 {
 	var z G3
