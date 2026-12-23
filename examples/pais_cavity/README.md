@@ -437,6 +437,41 @@ keep 19.06 kΩ. The cutaway, circuit and report show this version.
   layer on its own switch would equal the old S-15;
 - the mean force in vacuum stays zero, and the field stays between the plates.
 
+### Spiral floor plates, a study beside the design (`-spiralfloor`)
+
+Can the winding's magnetic field and that of the plates' current act on each
+other (user question, 2026-12-23)? The flat plates' current is radial, so its
+field circles the column at right angles to the winding's, and the two have no
+mutual inductance. Cutting the three upper plates into spiral arms sends their
+current round the axis as well. `spiralfloor.go` treats all that circles the
+axis (winding, bottom ball's coil, arms, solid metal) as coaxial rings with
+Maxwell's mutual inductances and the plates as radial lines joined by the
+quartz; the same arrangement as one kronspice circuit with a K element for
+every pair agrees to 1e-5, and metal rings reproduce the mirror image of a loop.
+
+- Three turns in each arm: the coil puts 0.52 V on the top plate's arms going
+  up (2.3 V going down, mostly from the bottom ball's coil 1 m above them), and
+  the arms put 0.45 V on the coil, which carries 27.6 kV. The plates go from
+  4.34 V to 2.54 V with the twist the coil's way and 3.42 V against it.
+- The flow stays at +19.96 and −19.89 kW for either twist, and the open-top
+  resonance moves by less than 0.01 %.
+- From about 10 turns the arms' own inductance takes over: 17 V on the plates,
+  and near 20 turns it resonates with the quartz (about 120 V, where the result
+  still depends on the grid by 10 %).
+- With the winding's foot 0.3 m above the hull skin, the voltages are about four
+  times as large and the flow is still the same.
+- Tilting the plates instead sends the displacement current round by at most
+  5×10⁻⁴ (top layer) to 3×10⁻³ of a turn at 45°.
+- Circling currents in the flat plates lose 0.5 mW going up and 31 mW going
+  down; the rest of the hull, mostly the sleeve, 0.87 W. Slits would save nothing
+  worth having, because the hull skin under them carries the current instead.
+
+Left out: eddies inside an arm, capacitance between the arms of one plate, and
+the primaries' own field (their turns are not set). Plates and hull are taken as
+copper.
+
+![Spiral plates](viz/spiral_floor.png)
+
 ## Files
 
 | File | What it holds |
@@ -457,6 +492,7 @@ keep 19.06 kΩ. The cutaway, circuit and report show this version.
 | `plasmaball.go`, `plasmaball_test.go`, `viz/plasmaball_diagram.*` | a 20 kW argon plasma ball as the load at the top (`run_output_plasmaball.txt`) |
 | `twoballs.go`, `twoballs_test.go`, `viz/ship_cutaway.py`, `viz/ship_*.png` | a ball and a primary at each end: up, down, change-over, shared load; cutaway and circuit (`run_output_twoballs.txt`) |
 | `widefloor.go`, `widefloor_test.go`, `viz/ship_tuning.*` | the layers over the whole underside (`run_output_widefloor.txt`) |
+| `spiralfloor.go`, `spiralfloor_test.go`, `viz/spiral_floor.*` | floor plates cut into spiral arms, a study only (`run_output_spiralfloor.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
