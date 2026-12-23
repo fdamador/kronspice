@@ -1,0 +1,39 @@
+Three Tesla coils charging the hull (q_m is HYPOTHETICAL: no magnetic charge has been observed)
+
+1. The coils: 1139 turns, 5 m tall, 0.50 m across, 2.5 m from the axis (4.33 m apart)
+  coupling: electric 0.0993, magnetic 0.0005 (left out); resonance 0.005 wide (1/Q)
+  one coil alone 96.88 kHz; three in step 106.06 kHz; three 120° apart, or any two 180° apart, 91.94 kHz, 2.354e+04 Ω
+  20 kW shared: 282.7 kV at each top; 1 MV would take 250.2 kW
+
+2. E×B with a globe on each coil (all the power taken at the top), 20 kW in all
+  three, 120° apart    +20.00 to +20.00 kW, mean 20
+  three in step         -0.03 to +40.03 kW, mean 20
+  two left at 120°      +8.67 to +31.33 kW, mean 20
+  two left at 90°      +18.04 to +21.96 kW, mean 20
+  two left at 180°      -0.09 to +40.09 kW, mean 20
+
+3. Rectified, from rest: hull 552.1 pF; hard test, a leak of 10 MΩ
+  three coils, 120° apart                hull  -187.2 kV (100 %), ripple 1.3 kV; tops 192, 192, 192 kV; charge -0.103 mC, leak 18.7 mA
+  one coil lost, nothing else changed    hull  -158.7 kV ( 85 %), ripple 0.4 kV; tops 166, 162, 82 kV; charge -0.0876 mC, leak 15.9 mA
+  the two left shifted to 180°           hull  -172.0 kV ( 92 %), ripple 0.28 kV; tops 178, 178, 6 kV; charge -0.095 mC, leak 17.2 mA
+  one coil left                          hull  -111.2 kV ( 59 %), ripple 0.81 kV; tops 114, 58, 58 kV; charge -0.0614 mC, leak 11.1 mA
+  theory without load: 100 %, 88 %, 100 %, 67 % of 282.7 kV; energy books 3.5e-06
+  without the rectifiers: tops at 281 kV, hull -3.6e-09 V on average, swing 1.3e-09 V: no charge
+
+4. Holding the charge: hull at 275 kV with only the air's leak, q = 0.152 mC, field at the rim 75.9 kV/m (air breaks down near 3000)
+  sea-level air: 0.34 µA, 0.095 W; with all coils off it halves in 307 s
+  low orbit, hull negative (O+ ions)     1.93 A, 532 kW; 20 kW holds 41.1 kV
+  low orbit, hull positive (electrons)   138 A, 3.81e+04 kW; 20 kW holds 3.34 kV
+  solar wind, hull negative (protons)    0.0082 A, 2.26 kW; 20 kW holds 821 kV
+  solar wind, hull positive (electrons)  2.36 A, 651 kW; 20 kW holds 42 kV
+
+5. The push on a 10 t ship (weight 9.807e+04 N); q from part 4, q_m = 6.29 Wb assumed
+  ground, equator        q: up 0.0152 N; q_m: up 0 N, sideways 150 N
+  ground, 60° dip        q: up 0.0152 N; q_m: up 217 N, sideways 125 N
+  ground, magnetic pole  q: up 0.0152 N; q_m: up 300 N, sideways 0 N
+  Sun's fields at 1 AU   q: up -3.04e-07 N; q_m: up 0 N, sideways 0.025 N
+  to hover: q = 981 C at 100 V/m (6.4e+06 times), or q_m = 2846 Wb at 50 µT and 60° dip (453 times), 2054 Wb at the pole (327 times)
+  the most charge smooth air allows on this hull: 6.01 mC at 10.9 MV, lifted by 0.6 N
+  the ground pulls the charge down by its image, q²/(16πε0h²): 0.52 N at 10 m; the fair-weather field wins above 58 m
+  in the Sun's field q_m gives 2.5e-06 m/s², 78.9 m/s in a year if the field never turned; the Sun's gravity pulls 59.3 N
+  standard (both poles, q_m = 0): only the q column; Earth's field turns the magnet with up to 100 N·m
