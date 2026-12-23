@@ -35,9 +35,11 @@ type TwoBalls struct {
 }
 
 // NewTwoBalls sizes both balls for the given power [W] and solves both directions.
-func NewTwoBalls(power float64) (t TwoBalls, err error) {
-	c := DefaultPlasmaColumn()
-	c.CFloor = DefaultLayeredColumn().CFloor(LayerSetting{})
+func NewTwoBalls(power float64) (TwoBalls, error) { return twoBallsOn(DefaultLayeredColumn(), power) }
+
+func twoBallsOn(q LayeredColumn, power float64) (t TwoBalls, err error) {
+	c := plasmaColumnOn(q.SwapColumn)
+	c.CFloor = q.CFloor(LayerSetting{})
 	_, _, z0, _ := c.Line()
 	c.Ball.Power = power
 	c.Ball.Match(z0)
@@ -215,8 +217,10 @@ func sharedLine(out io.Writer, name string, s Shared) {
 		name, s.T[0], s.Ball[0]/1e3, s.T[1], s.Ball[1]/1e3, s.In/1e3, s.Foot/1e3, s.Lo/1e3, s.Hi/1e3, s.Mean/1e3)
 }
 
-func writeTwoBalls(out io.Writer) error {
-	t, err := NewTwoBalls(20e3)
+func writeTwoBalls(out io.Writer) error { return twoBallsReport(out, DefaultLayeredColumn()) }
+
+func twoBallsReport(out io.Writer, q LayeredColumn) error {
+	t, err := twoBallsOn(q, 20e3)
 	if err != nil {
 		return err
 	}
@@ -269,7 +273,7 @@ func writeTwoBalls(out io.Writer) error {
 	fmt.Fprintf(out, "\n  a ball switched off is still at %.0f K after %.0f ms: swapping back before that needs no igniter\n", ballSeed, off*1e3)
 
 	fmt.Fprintf(out, "\nsharing the load: primary at the foot, both balls lit (after 0.5 s)\n")
-	h, err := NewTwoBalls(10e3)
+	h, err := twoBallsOn(q, 10e3)
 	if err != nil {
 		return err
 	}

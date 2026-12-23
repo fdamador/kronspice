@@ -4,13 +4,13 @@
 Tesla column (ship_cutaway), up and down side by side with the change-over
 (ship_updown), and the circuit (ship_circuit).
 
-    python examples/pais_cavity/viz/ship_cutaway.py [swap.json]
+    python examples/pais_cavity/viz/ship_cutaway.py [widefloor.json]
 
 Our own drawing: the outline follows the proportions of the user's craft
 cutaway (not in the repository), scaled so that the 5 m column fits. Column,
 primary's place, deck, sleeve, ball and the widths of the floor layers are to
-scale; the layers' thickness is not. Sizes from run_output_plasmaball.txt,
-run_output_twoballs.txt and run_output_teslalayers.txt.
+scale; the layers' thickness is not. Also the switches' tuning before and after
+the layers were spread (ship_tuning). Sizes from run_output_widefloor.txt.
 """
 import json
 import os
@@ -29,6 +29,7 @@ plt.rcParams.update({"font.family": ["Inter", "DejaVu Sans"], "font.size": 13, "
 INK, COPPER, GREEN, RED, BLUE = "#222222", "#b87333", "#1b8a4a", "#c0392b", "#1f5fae"
 RED_D = "#b03060"
 STEEL, QUARTZ, GREY = "#5d6d7e", "#a9d8c2", "#5a6168"
+PLATE = "#e6c3a0"
 LW = 1.0  # line-width scale
 K = 0.27  # ellipse ratio of the tilted view
 
@@ -102,18 +103,21 @@ def ship(ax, up=True):
     # inside of the skirt, floor
     poly(ax, [arc(BASE, 0, 180, 0), arc(SHOULDER, 180, 0, Z_SH)], 1, fc="#e3e8ed", ec=INK, lw=LW * 1.4)
     poly(ax, [arc(BASE, 0, 360, 0)], 2, fc="#eef1f4", ec=INK, lw=LW * 1.6)
-    for p in range(195, 346, 15):
-        ax.plot(*zip(P(1.15, p, 0), P(BASE, p, 0)), c="#c5ccd3", lw=LW * 1, zorder=2)
-    # three quartz layers between metal plates; widths to scale, thickness enlarged
-    z = 0.06
-    for r, seg in ((0.98, (0, 54, 306)), (0.80, (0, 90, 270)), (0.56, tuple(range(0, 360, 51)))):
-        for h, c in ((0.05, COPPER), (0.13, QUARTZ), (0.05, COPPER)):
-            poly(ax, [arc(r, 180, 360, z), arc(r, 360, 180, z + h)], 5, fc=c, ec=INK, lw=LW * 0.9)
-            poly(ax, [arc(r, 0, 360, z + h)], 5, fc=c, ec=INK, lw=LW * 0.9)
+    # three quartz layers between metal plates over the whole floor, the upper
+    # two cut back in front so that each shows; thickness enlarged
+    z = 0.05
+    for r, cut, seg in ((5.85, 5.85, (0, 54, 306)), (5.75, 4.7, (0, 90, 270)), (5.65, 3.5, tuple(np.arange(7) * 360 / 7))):
+        a, b = 196, 344
+        for h, c in ((0.03, PLATE), (0.09, QUARTZ), (0.03, PLATE)):
+            kw = dict(fc=c, ec=INK, lw=LW * 0.8)
+            for q in (a, b):  # the cut's side faces
+                poly(ax, [[P(cut, q, z), P(r, q, z), P(r, q, z + h), P(cut, q, z + h)]], 5, **kw)
+            poly(ax, [arc(cut, a, b, z), arc(cut, b, a, z + h)], 5, **kw)
+            poly(ax, [arc(cut, a, b, z + h), arc(r, b, 360 + a, z + h)], 5, **kw)
             z += h
         for q in seg:
-            ax.plot(*zip(P(0, q, z), P(r, q - 90, z)), c=INK, lw=LW * 0.9, zorder=5)
-        z += 0.015
+            f = (q - 90) % 360
+            ax.plot(*zip(P(0, f, z), P(cut if a < f < b else r, f, z)), c=INK, lw=LW * 1.1, zorder=5)
     zq = z
     # bottom ball, and the primary round the coil's foot
     zlo = (zq + FOOT) / 2 + 0.03
@@ -183,23 +187,23 @@ def label(ax, xy, at, head, sub, c, ha):
 
 
 fig = plt.figure(figsize=(15.5, 10.4))
-fig.suptitle("Cutaway of the ship: a plasma globe at each end of the Tesla coil", fontsize=24, weight="bold", y=0.975)
+fig.suptitle("Cutaway of the ship: quartz plates over the whole underside", fontsize=24, weight="bold", y=0.975)
 ax = fig.add_axes([0.0, 0.085, 1, 0.865])
 zlo, zb = ship(ax)
 OR = "#d2691e"
-label(ax, (-0.36, zb), (-3.3, 7.6), "Top globe: lit to go up", "20 kW plasma ball, argon, 20 cm across\nits coil: 168 turns, with 0.99 nF", OR, "right")
+label(ax, (-0.36, zb), (-3.3, 7.6), "Top globe: lit to go up", "20 kW plasma ball, argon, 20 cm across\nits coil: 164 turns, with 0.84 nF", OR, "right")
 label(ax, (-1.46, 4.84), (-5.0, 5.9), "Passengers", "in the shielded cabin,\nseats round the column", "#2f4a6d", "right")
 label(ax, (-1.65, 2.5), (-5.4, 4.0), "E×B: up", "0 to 40 kW, average 20 kW\ndown when the globes swap", GREEN, "right")
-label(ax, (-4.6, 0.9), (-6.9, 2.0), "Hull", "your drawing's shape\nsize not set yet", INK, "right")
+label(ax, (-4.6, 0.9), (-6.9, 2.0), "Hull", "your drawing's shape\n12 m across here,\nsize not set yet", INK, "right")
 label(ax, (0.46, TOP - 0.4), (3.0, 7.55), "Top primary: on to go down", "same as the bottom one, idle here", "#8a7a66", "left")
 label(ax, (0.75, 5.5), (4.1, 6.4), "Metal sleeve and deck", "keep the fields out of the cabin\nsleeve 1.5 m across, open here", STEEL, "left")
-label(ax, (0.25, 4.85), (4.9, 5.1), "Tesla coil: the secondary", "5 m tall, 50 cm across\n724 turns above the deck,\n500 below", COPPER, "left")
+label(ax, (0.25, 4.85), (4.9, 5.1), "Tesla coil: the secondary", "5 m tall, 50 cm across\n724 turns above the deck,\n415 below", COPPER, "left")
 label(ax, (0.46, FOOT + 0.3), (6.1, 3.35), "Bottom primary: on to go up", "round the coil's foot\nturns not set yet", "#d2760f", "left")
 label(ax, (0.34, zlo), (6.7, 1.85), "Bottom globe", "same as the top one\nlit to go down, off here", OR, "left")
-label(ax, (0.9, 0.25), (6.9, 0.35), "Three quartz layers", "3.98 + 3.28 + 2.39 nF\nswitches S-4 to S-16", "#2c8a68", "left")
+label(ax, (3.1, -0.55), (6.6, 0.35), "Three quartz layers", "each covers the whole floor\n436 + 179 + 87 nF\nswitches S-4 to S-16", "#2c8a68", "left")
 ax.set_xlim(-10.2, 10.2)
 ax.set_ylim(-1.75, 8.35)
-for y, t in ((0.078, "Column, deck, sleeve and layer widths are to scale; the quartz is drawn thicker and the globes larger. Fewer turns are drawn than there are."),
+for y, t in ((0.078, "The two upper layers are cut back in front to show all three. The quartz is drawn thicker and the globes larger than to scale, with fewer turns."),
              (0.049, "Tanks, ring coil and landing gear of the original drawing are not part of this design and are left out."),
              (0.020, "With a 5 m coil, your drawing's proportions make the floor about 12 m across.")):
     fig.text(0.5, y, t, ha="center", fontsize=13, color=GREY)
@@ -209,9 +213,10 @@ plt.close(fig)
 
 # up, down and the change-over
 if len(sys.argv) > 1:
-    d = json.load(open(sys.argv[1]))
+    doc = json.load(open(sys.argv[1]))
 else:
-    d = json.loads(subprocess.check_output(["go", "run", ".", "-twoballs-json"], cwd=os.path.dirname(here)))
+    doc = json.loads(subprocess.check_output(["go", "run", ".", "-widefloor-json"], cwd=os.path.dirname(here)))
+d = doc["swap"]
 ms = np.array(d["Time"]) * 1e3
 fig = plt.figure(figsize=(13, 14.2))
 fig.suptitle("One globe lit at a time chooses the direction", fontsize=23, weight="bold", y=0.98)
@@ -286,11 +291,11 @@ def end(ax, y, up, name, lit):
     line((-3.5, y - 0.1), (-3.5, y - 1.05), (-2.0, y - 1.05), (-2.0, y - 0.8))
     for h in (0.1, -0.1):
         ax.plot([-3.82, -3.18], [y + h] * 2, c=INK if h > 0 and up else COPPER, lw=3.5)
-    ax.text(-3.95, y, "0.99\nnF", ha="right", va="center", fontsize=15)
+    ax.text(-3.95, y, "0.84\nnF", ha="right", va="center", fontsize=15)
     coil(ax, -2.0, y - 0.8, y + 0.8, 8, 0.55, lw=2)
     for q, c in ((0.46, "#dcebf6"), (0.37, "#ffd071" if lit else "#e4eef5"), (0.22, "#ff7a1a" if lit else "#d3e0ea")):
         ax.add_patch(Circle((-2.0, y), q, fc=c, ec=INK if q == 0.46 else "none", zorder=1.5))
-    ax.text(-1.3, y, name + " globe\n168-turn coil" + ("" if lit else "\n(off here)"), va="center", fontsize=14.5)
+    ax.text(-1.3, y, name + " globe\n164-turn coil" + ("" if lit else "\n(off here)"), va="center", fontsize=14.5)
     ax.add_patch(FancyBboxPatch((1.7, y - 0.38), 1.8, 0.76, boxstyle="round,pad=0.04", fc="#e9e4dc" if lit else "#ffc26e", ec=INK, lw=1.8, zorder=5))
     ax.text(2.6, y, "primary", ha="center", va="center", fontsize=16, weight="bold", zorder=6)
     ax.text(3.75, y, "turns\nnot set" + ("\n(off here)" if lit else ""), va="center", fontsize=14.5)
@@ -311,13 +316,13 @@ end(ax, 12.7, True, "top", True)
 end(ax, 5.35, False, "bottom", False)
 line((0, 11.35), (0, 10.9)); line((0, 7.1), (0, 6.7))
 coil(ax, 0, 7.1, 10.9, 26)
-ax.text(1.0, 9.0, "Tesla coil (secondary)\n1,224 turns, 1,923 m of wire\n19.06 kΩ all along, 67.8 kHz\n27.6 kV and 1.45 A peak", va="center", fontsize=15)
+ax.text(1.0, 9.0, "Tesla coil (secondary)\n1,139 turns, 1,789 m of wire\n19.06 kΩ all along, 75.7 kHz\n27.6 kV and 1.45 A peak", va="center", fontsize=15)
 ax.annotate("", (-1.3, 10.5), (-1.3, 7.5), arrowprops=dict(arrowstyle="-|>", color=GREEN, lw=7, mutation_scale=32))
 ax.text(-1.65, 9.0, "E×B up\n20 kW\naverage", color=GREEN, weight="bold", fontsize=15, ha="right", va="center")
 line((0, 4.0), (0, 3.45)); line((-4.9, 3.45), (0, 3.45))
-rows = ((2.75, "top layer, 3.98 nF", ("S-7", "S-8", "S-9", "S-4", "S-10", "S-11", "S-12"), (1,) * 7, ("0.57",) * 7),
-        (1.65, "middle layer, 3.28 nF", ("S-13", "S-5", "S-14"), (1, 2, 1), ("0.82", "1.64", "0.82")),
-        (0.55, "bottom layer, 2.39 nF", ("S-15", "S-6", "S-16"), (0.15, 0.7, 0.15), ("0.36", "1.67", "0.36")))
+rows = ((2.75, "top layer, 436 nF", ("S-7", "S-8", "S-9", "S-4", "S-10", "S-11", "S-12"), (1,) * 7, ("62",) * 7),
+        (1.65, "middle layer, 179 nF", ("S-13", "S-5", "S-14"), (1, 2, 1), ("45", "90", "45")),
+        (0.55, "bottom layer, 87 nF", ("S-15", "S-6", "S-16"), (0.15, 0.7, 0.15), ("13", "61", "13")))
 line((-4.9, 3.45), (-4.9, 1.0))
 line((5.6, 2.33), (5.6, -0.4), c=INK)
 for y, name, sw, w, v in rows:
@@ -333,6 +338,32 @@ for y, name, sw, w, v in rows:
         line((x, y - 0.36), (x + 0.17, y - 0.17), c=RED, lw=2.6)
         ax.text(x + 0.25, y - 0.27, sw[i], fontsize=12.5, va="center", color=RED)
         ax.text(x + 0.08, y + 0.25, v[i], fontsize=12, va="center", color="#2c6e55")
-ax.text(-5.95, -0.75, "Quartz layers, values in nF: top 3.98, middle 3.28, bottom 2.39, together 9.65 nF. Switches drawn open.", fontsize=14)
+ax.text(-5.95, -0.75, "Quartz layers, values in nF: top 436, middle 179, bottom 87, together 702 nF. Switches drawn open.", fontsize=14)
 for e in ("png", "svg"):
     fig.savefig(os.path.join(here, "ship_circuit." + e), dpi=110)
+plt.close(fig)
+
+# tuning by the switches, before and after
+fig, ax = plt.subplots(2, 1, figsize=(11, 10.5), sharex=True)
+fig.suptitle("The wide plates leave the switches almost nothing to tune", fontsize=20, weight="bold", y=0.975)
+fig.subplots_adjust(left=0.09, right=0.97, top=0.87, bottom=0.08, hspace=0.3)
+for a, key, t in ((ax[0], "old", "Before: 1, 2 and 3 m² round the foot, 9.65 nF"), (ax[1], "wide", "Now: each layer over the whole floor, 702 nF")):
+    a.set_title(t, loc="left", fontsize=16, weight="bold")
+    m = doc[key]
+    for k, c, name in (("all", "#2a6fbb", "all closed"), ("bottom", "#d9822b", "bottom layer only"), ("s7", GREEN, "S-7 alone"), ("s15", "#7a4fa3", "S-15 alone"), ("globe", INK, "")):
+        f, v = np.array(m[k]["F"]), np.array(m[k]["Top"])
+        x = 100 * (f / m["f0"] - 1)
+        a.plot(x, v, c=c, lw=2.2)
+        i = int(np.argmax(v))
+        if key == "old" and name:
+            a.text(x[i], v[i] + 6, name, color=c, weight="bold", fontsize=13, ha="center" if k != "all" else "right")
+    a.set_ylim(0, 300)
+    a.set_ylabel("volts at the top per volt\nfrom the primary", fontsize=13)
+    a.spines[["top", "right"]].set_visible(False)
+ax[1].text(12, 32, "black line at the bottom: a globe lit, no peak to tune", fontsize=13, color=INK, ha="center")
+ax[1].text(1.6, 225, "all four settings,\nabout 0.5 % apart at most", fontsize=14, weight="bold", color="#7a4fa3")
+ax[1].set_xlabel("frequency above the coil's own, %", fontsize=14)
+ax[1].set_xlim(-2, 22)
+for e in ("png", "svg"):
+    fig.savefig(os.path.join(here, "ship_tuning." + e), dpi=115)
+plt.close(fig)
