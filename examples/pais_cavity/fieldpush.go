@@ -72,7 +72,7 @@ func writeFieldPush(out io.Writer) {
 	row("hull at 1 MV in the Sun's E at 1 AU (v·B of the solar wind)", q*vWind*bSun1AU)
 	f := TetherForce(iCol, lCol, bEarthOrbit)
 	fmt.Fprintf(out, "\ncolumn at 20 kA boosting along the orbit: least power F·v %.3g kW, %.3g m/s per day for 10 t\n", f*vOrbit/1e3, f/mass*86400)
-	fmt.Fprintf(out, "to carry the weight: %.2g A·m across Earth's B (%.2g A in 5 m);\n", w/bEarthOrbit, w/bEarthOrbit/lCol)
+	fmt.Fprintf(out, "to carry the weight: %.2g A·m across Earth's B (%.2g A in 5 m laid level, east-west; an upright column's force is level);\n", w/bEarthOrbit, w/bEarthOrbit/lCol)
 	fmt.Fprintf(out, "  magnet over the pole %.2g A·m² (%.2g × the 0.1 T rod)\n", w/PoleGradientForce(1, bEarthPole, rEarth), w/PoleGradientForce(m, bEarthPole, rEarth))
 	fmt.Fprintf(out, "Sun's fields at 1 AU: B %.2g T, E at most %.2g V/m; 1 N needs %.2g A·m across B (%.2g A in 5 m) or %.2g C\n",
 		bSun1AU, vWind*bSun1AU, 1/bSun1AU, 1/bSun1AU/lCol, 1/(vWind*bSun1AU))
