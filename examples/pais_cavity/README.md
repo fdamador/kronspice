@@ -206,6 +206,21 @@ plates at its middle and bottom.
   rod's own flux is a quarter cycle from B and averages to zero. The mean force
   on the ship is again zero in vacuum apart from radiation recoil.
 
+## A force on the ship that is only up (`-gaspush`)
+
+![one-way force](viz/gaspush_diagram.png)
+
+In vacuum F = −dG/dt, so a force that never reverses would need the field's
+momentum to fall for ever; no waveform does that. The gap's only current there
+is the displacement current, a quarter cycle from B. A conducting gas carries
+J = σE in step with E and B, so its push goes as sin²ωt and never reverses.
+With one drive reversed the gas goes down and the ship up: 0 to 18.3 N per kA
+in the toroid (mean 9.2 N), 0 to 0.76 N in the six plate gaps (B at the gaps'
+centre). Holding 10 t on sea-level air drawn through the hull's area takes at
+least 5.5 MW of jet power (actuator disc); on carried gas at 10 km/s, 490 MW
+and 9.8 kg/s; by light alone, 29 TW. Making and heating the plasma is not
+included.
+
 ## Files
 
 | File | What it holds |
@@ -217,6 +232,7 @@ plates at its middle and bottom.
 | `viz/thrust_diagram.py`, `.svg`, `.png`, `thrust.json` | the 1 g push diagram |
 | `polecoil.go`, `polecoil_test.go`, `viz/polecoil_diagram.*` | charged pole with a coil round it: E×B, momentum balance, radiation (`run_output_polecoil.txt`) |
 | `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
+| `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
