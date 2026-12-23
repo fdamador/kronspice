@@ -104,7 +104,7 @@ fig.savefig(os.path.join(here, "teslacol_diagram.svg")); fig.savefig(os.path.joi
 
 
 # Second figure: where the load goes, with the cabin shielded.
-def shielded(ax, title, sub, foot, top_source, flow):
+def shielded(ax, title, sub, foot, top_source, flow, swap=False):
     """foot: load at the bottom (else at the top); flow: 'up', 'down' or 'both'."""
     ax.set_xlim(-3.6, 3.6); ax.set_ylim(-0.25, 4.75); ax.set_aspect("equal"); ax.axis("off")
     ax.set_title(title, fontsize=15, weight="bold", pad=26)
@@ -132,7 +132,12 @@ def shielded(ax, title, sub, foot, top_source, flow):
     def load(y):
         ax.add_patch(Rectangle((-0.3, y - 0.14), 0.6, 0.28, fc="#dff2e6", ec=INK, lw=1.8, zorder=8))
         ax.text(0, y, "load", fontsize=11, weight="bold", ha="center", va="center", zorder=9)
-    if foot:
+    if swap:
+        for y, on in ((0.83, not foot), (3.75, foot)):
+            ax.add_patch(Rectangle((-0.42, y - 0.16), 0.84, 0.32, fc="#ffd9a0" if on else "#dff2e6", ec=INK, lw=1.8, zorder=8))
+            ax.text(0, y, "drive" if on else "load", fontsize=12.5, weight="bold", ha="center", va="center", zorder=9)
+        ax.plot([0, 0], [3.89, 4.38], c=INK, lw=2, zorder=5)
+    elif foot:
         load(0.83)
         ax.add_patch(plt.matplotlib.patches.Ellipse((0, hi + 0.07), 0.7, 0.18, fc="#f2c9c3", ec=INK, lw=1.6, zorder=7))
     else:
@@ -140,7 +145,7 @@ def shielded(ax, title, sub, foot, top_source, flow):
         ax.plot([0, 0], [3.89, 4.38], c=INK, lw=2, zorder=5)
     ys = (3.05, 3.2, 3.35) if top_source else (1.2, 1.33, 1.46)
     for s in (-1, 1):
-        for y in ys:
+        for y in () if swap else ys:
             ax.add_patch(Circle((s * 0.4, y), 0.05, fc=CI, ec=INK, lw=0.8, zorder=7))
         for y in (1.62, 2.38):
             arrow(ax, s * 0.33, y, s * 1.1, y, CE)
@@ -171,3 +176,27 @@ for x, c, s in ((0.1, CE, "E, electric field"), (0.23, CB, "B, magnetic field"),
     fig.text(x, 0.025, "▬ " + s, color=c, fontsize=13, weight="bold", ha="center")
 fig.text(0.8, 0.025, "⊙ toward you   ⊗ away from you", fontsize=12.5, ha="center")
 fig.savefig(os.path.join(here, "teslacol_load.svg")); fig.savefig(os.path.join(here, "teslacol_load.png"), dpi=105)
+
+
+# Third figure: drive and load interchangeable, with the change-over in time.
+swap = json.loads(subprocess.check_output(["go", "run", ".", "-teslaswap-json"], cwd=os.path.dirname(here)))
+fig = plt.figure(figsize=(15, 11.2))
+fig.suptitle("Swap the drive and the load to choose up or down", fontsize=20, weight="bold", y=0.985)
+shielded(fig.add_axes([0.02, 0.41, 0.47, 0.48]), "UP", "load at the top, drive at the bottom", False, False, "up", True)
+shielded(fig.add_axes([0.51, 0.41, 0.47, 0.48]), "DOWN", "load at the bottom, drive at the top", True, True, "down", True)
+ax = fig.add_axes([0.08, 0.125, 0.88, 0.235])
+t, p = np.array(swap["cycles"]), np.array(swap["flow"]) / 1e6
+ax.fill_between(t, p, 0, where=p >= 0, color=CS, alpha=0.4, lw=0)
+ax.fill_between(t, p, 0, where=p < 0, color=CE, alpha=0.35, lw=0)
+ax.plot(t, p, c=INK, lw=1.8); ax.axhline(0, c=INK, lw=1); ax.axvline(5, c=GR, lw=2, ls="--")
+ax.set_xlim(0, 10); ax.set_ylim(-60, 74); ax.set_yticks([-50, -25, 0, 25, 50])
+ax.text(2.5, 63, "load at the top: always up", color=CS, fontsize=14, weight="bold", ha="center", va="center")
+ax.text(7.5, 63, "load at the bottom: always down", color=CE, fontsize=14, weight="bold", ha="center", va="center")
+ax.text(5.06, 30, "swap", color="#5d6d7e", fontsize=13, weight="bold")
+ax.set_xlabel("time (cycles)", fontsize=12); ax.set_ylabel("E×B flow upward (MW)", fontsize=12)
+ax.spines[["top", "right"]].set_visible(False); ax.tick_params(labelsize=11)
+for x, c, s in ((0.12, CE, "E, electric field"), (0.29, CB, "B, magnetic field"), (0.41, CS, "E×B"),
+                (0.53, CI, "coil and its plates"), (0.71, "#5d6d7e", "metal shield")):
+    fig.text(x, 0.025, "▬ " + s, color=c, fontsize=13, weight="bold", ha="center")
+fig.text(0.88, 0.025, "⊙ toward you   ⊗ away", fontsize=12.5, ha="center")
+fig.savefig(os.path.join(here, "teslaswap_diagram.svg")); fig.savefig(os.path.join(here, "teslaswap_diagram.png"), dpi=110)

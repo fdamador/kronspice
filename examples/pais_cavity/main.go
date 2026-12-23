@@ -352,6 +352,8 @@ func main() {
 	poleCoil := flag.Bool("polecoil", false, "print a charged pole with a coil round it: E×B, field momentum and net force (polecoil.go)")
 	teslaCol := flag.Bool("teslacol", false, "print a Tesla transformer as the centre column on the floor plates: E×B with an open and a loaded top (teslacol.go)")
 	teslaColJSON := flag.Bool("teslacol-json", false, "print its V and I along the column as JSON for viz/teslacol_diagram.py")
+	teslaSwap := flag.Bool("teslaswap", false, "print the Tesla column with the load at the top (up), then at the bottom (down), cabin shielded (teslaswap.go)")
+	teslaSwapJSON := flag.Bool("teslaswap-json", false, "print its E×B flow against time as JSON for viz/teslacol_diagram.py")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
 	flag.Parse()
 	if *fieldPush {
@@ -368,6 +370,16 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
+		return
+	}
+	if *teslaSwap || *teslaSwapJSON {
+		f := writeTeslaSwap
+		if *teslaSwapJSON {
+			f = writeTeslaSwapJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
 		return
 	}
 	if *teslaCol || *teslaColJSON {

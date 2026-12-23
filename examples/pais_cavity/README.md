@@ -307,6 +307,23 @@ shielding the crew:
 - The runs leave the sleeve out. At 0.6 m radius it limits a smooth 0.25 m
   column in air (3 MV/m) to 3·10⁶·a·ln(b/a) ≈ 660 kV.
 
+### Drive and load interchangeable (`-teslaswap`)
+
+![swap](viz/teslaswap_diagram.png)
+
+E×B runs from the drive to the load, so both trade places: each end has a
+two-way converter that drives the column or absorbs its wave and returns the
+power to a DC bus. The cabin has a metal deck and a 0.75 m sleeve; the winding
+is denser inside it (290 against 200 turns/m) so the natural impedance stays
+19.06 kΩ and nothing reflects. kronspice transient at 67.8 kHz, 1 MV:
+
+- load at the top: flow 0 to +53 MW, mean +26.2 MW; at the bottom: 0 to −52 MW,
+  mean −26.1 MW; reversed within a cycle, peak voltage 1,009 kV;
+- 26.25 MW in at one end, 26.02 MW back at the other, 0.21 MW lost in the
+  winding (books to 9e-4; converter losses left out);
+- the field at the winding in the sleeve is 3.6 MV/m: vacuum or an insulating gas;
+- force on the ship −dG/dt: a kick of 2.9×10⁻⁹ N·s at the swap, mean zero.
+
 ## Files
 
 | File | What it holds |
@@ -321,6 +338,7 @@ shielding the crew:
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
 | `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*`, `viz/teslacol_load.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
+| `teslaswap.go`, `teslaswap_test.go`, `viz/teslaswap_diagram.*` | drive and load interchangeable, cabin shielded (`run_output_teslaswap.txt`) |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
