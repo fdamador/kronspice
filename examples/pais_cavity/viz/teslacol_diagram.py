@@ -135,7 +135,7 @@ def shielded(ax, title, sub, foot, top_source, flow, swap=False):
     if swap:
         for y, on in ((0.83, not foot), (3.75, foot)):
             ax.add_patch(Rectangle((-0.42, y - 0.16), 0.84, 0.32, fc="#ffd9a0" if on else "#dff2e6", ec=INK, lw=1.8, zorder=8))
-            ax.text(0, y, "drive" if on else "load", fontsize=12.5, weight="bold", ha="center", va="center", zorder=9)
+            ax.text(0, y, "primary" if on else "load", fontsize=12.5, weight="bold", ha="center", va="center", zorder=9)
         ax.plot([0, 0], [3.89, 4.38], c=INK, lw=2, zorder=5)
     elif foot:
         load(0.83)
@@ -181,9 +181,9 @@ fig.savefig(os.path.join(here, "teslacol_load.svg")); fig.savefig(os.path.join(h
 # Third figure: drive and load interchangeable, with the change-over in time.
 swap = json.loads(subprocess.check_output(["go", "run", ".", "-teslaswap-json"], cwd=os.path.dirname(here)))
 fig = plt.figure(figsize=(15, 11.2))
-fig.suptitle("Swap the drive and the load to choose up or down", fontsize=20, weight="bold", y=0.985)
-shielded(fig.add_axes([0.02, 0.41, 0.47, 0.48]), "UP", "load at the top, drive at the bottom", False, False, "up", True)
-shielded(fig.add_axes([0.51, 0.41, 0.47, 0.48]), "DOWN", "load at the bottom, drive at the top", True, True, "down", True)
+fig.suptitle("Swap the primary and the load to choose up or down", fontsize=20, weight="bold", y=0.985)
+shielded(fig.add_axes([0.02, 0.41, 0.47, 0.48]), "UP", "load at the top, primary at the bottom", False, False, "up", True)
+shielded(fig.add_axes([0.51, 0.41, 0.47, 0.48]), "DOWN", "load at the bottom, primary at the top", True, True, "down", True)
 ax = fig.add_axes([0.08, 0.125, 0.88, 0.235])
 t, p = np.array(swap["cycles"]), np.array(swap["flow"]) / 1e6
 ax.fill_between(t, p, 0, where=p >= 0, color=CS, alpha=0.4, lw=0)

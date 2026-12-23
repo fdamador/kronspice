@@ -310,11 +310,11 @@ shielding the crew:
 - The runs leave the sleeve out. At 0.6 m radius it limits a smooth 0.25 m
   column in air (3 MV/m) to 3·10⁶·a·ln(b/a) ≈ 660 kV.
 
-### Drive and load interchangeable (`-teslaswap`)
+### Primary and load interchangeable (`-teslaswap`)
 
 ![swap](viz/teslaswap_diagram.png)
 
-E×B runs from the drive to the load, so both trade places: each end has a
+E×B runs from the primary to the load, so both trade places: each end has a
 two-way converter that drives the column or absorbs its wave and returns the
 power to a DC bus. The cabin has a metal deck and a 0.75 m sleeve; the winding
 is denser inside it (290 against 200 turns/m) so the natural impedance stays
@@ -326,6 +326,27 @@ is denser inside it (290 against 200 turns/m) so the natural impedance stays
   winding (books to 9e-4; converter losses left out);
 - the field at the winding in the sleeve is 3.6 MV/m: vacuum or an insulating gas;
 - force on the ship −dG/dt: a kick of 2.9×10⁻⁹ N·s at the swap, mean zero.
+
+### Its magnetic field, and the floor plates (`-teslafield`)
+
+![magnetic field](viz/teslafield_magnetic.png)
+
+The magnetic field is made by the current in the Tesla coil's own wire.
+Going round the turns gives 13.2 mT along the axis (0.21 mT coming back
+outside); climbing the column gives a field circling it, B = μ₀I/(2πr),
+42 µT at the wire. Only the circling part makes E×B point up. The returning
+axial field also turns E×B round the column, 5 times the upward part at the
+wire and 20 times at 1 m, so the power spirals up. Biot–Savart over the 1000
+turns gives 20.59 µT circling at 0.5 m against 20.58 µT for a straight wire.
+
+![plates](viz/teslafield_plates.png)
+
+The plates' field (12.1 kV, 0.605 MV/m) stays in their gaps: 0.55 % of the
+column's strongest field level with the coil's foot, 0.03 % at 1.25 m. It
+adds nothing to the net upward flow, which is the current times the
+column-to-hull voltage at each height, and moves ±0.32 MW sideways in and
+out of the gaps, mean 0, against 26 MW up. Laplace's equation on a 10 mm
+grid. Report: `tesla_column_report.pdf`.
 
 ## Files
 
@@ -341,7 +362,9 @@ is denser inside it (290 against 200 turns/m) so the natural impedance stays
 | `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
 | `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
 | `teslacol.go`, `teslacol_test.go`, `viz/teslacol_diagram.*`, `viz/teslacol_load.*` | Tesla transformer as the column on the floor plates, open and loaded top (`run_output_teslacol.txt`) |
-| `teslaswap.go`, `teslaswap_test.go`, `viz/teslaswap_diagram.*` | drive and load interchangeable, cabin shielded (`run_output_teslaswap.txt`) |
+| `teslaswap.go`, `teslaswap_test.go`, `viz/teslaswap_diagram.*` | primary and load interchangeable, cabin shielded (`run_output_teslaswap.txt`) |
+| `teslafield.go`, `teslafield_test.go`, `viz/teslafield_diagram.py` | the column's magnetic field and the floor plates' electric field (`run_output_teslafield.txt`) |
+| `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
