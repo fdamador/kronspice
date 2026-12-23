@@ -472,6 +472,40 @@ copper.
 
 ![Spiral plates](viz/spiral_floor.png)
 
+### The top floor plate as Tesla's unipolar dynamo, a study (`-platedynamo`)
+
+Tesla's "Notes on a Unipolar Dynamo" (*The Electrical Engineer*, 2 Sept. 1891,
+pp. 258–260, Fig. 4) cuts the disc into spirals, so the current it generates
+strengthens the field and the machine excites itself when it turns the right
+way. `platedynamo.go` turns the top floor plate like that. Current leaves
+through a contact at the rim and returns through the hull skin to the shaft.
+The loop is a series dynamo, L·dI/dt = (ωK − R)I + e, with shaft torque K·I².
+
+| 5 mm aluminium, 11.8 m across, 1.5 t | |
+|---|---|
+| best spiral | 0.72 turn, arms bending the way the plate turns |
+| starts itself above | 240 rpm, rim 148 m/s |
+| arms bending back, or turned the other way | never |
+| two plates turning opposite ways, joined at the rims | 89 rpm, rim 55 m/s |
+| 20 kW on the shaft, at the starting speed | 33.6 kA steady; 2.7 mT at the coil's foot, 0.87 mT at the deck |
+| the coil's own axial field | 0.30 mT peak at 75.7 kHz |
+| sea-level air drag at that speed | 278 kW, so the plate needs a vacuum housing |
+
+The steady field above the plate has no part circling the column, so the mean
+upward E×B is unchanged. Crossed with the coil's alternating E it only swings
+power round the column, mean zero. All the shaft power ends as heat in the loop.
+A single plate's torque (796 N·m) turns the ship the other way; the pair cancels
+it. Earth's field gives only 22 mV to start on, less than carbon brushes drop,
+so the contacts are taken as liquid metal.
+
+Checked: K against Biot–Savart over 24 real arms (within 1 %); the start from
+rest as a kronspice machine element against a Runge–Kutta integration (current
+within 0.1 %, books 2e-8); 120 against 300 cells. Declared by Claude, not part of the design:
+5 mm aluminium, 1 µΩ contacts, 20 kW, a nonmagnetic hull. Left out: skin
+currents of the hull, bending of the arms and heating.
+
+![Plate dynamo](viz/plate_dynamo.png)
+
 ## Files
 
 | File | What it holds |
@@ -493,6 +527,7 @@ copper.
 | `twoballs.go`, `twoballs_test.go`, `viz/ship_cutaway.py`, `viz/ship_*.png` | a ball and a primary at each end: up, down, change-over, shared load; cutaway and circuit (`run_output_twoballs.txt`) |
 | `widefloor.go`, `widefloor_test.go`, `viz/ship_tuning.*` | the layers over the whole underside (`run_output_widefloor.txt`) |
 | `spiralfloor.go`, `spiralfloor_test.go`, `viz/spiral_floor.*` | floor plates cut into spiral arms, a study only (`run_output_spiralfloor.txt`) |
+| `platedynamo.go`, `platedynamo_test.go`, `viz/plate_dynamo.*` | top floor plate turned as Tesla's unipolar dynamo, a study only (`run_output_platedynamo.txt`) |
 | `plasma_ship_report.pdf`, `viz/make_ship_report.py` | report on the whole two-globe design |
 | `tesla_column_report.pdf`, `viz/make_tesla_report.py` | report on the Tesla-column design |
 | `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
