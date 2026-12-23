@@ -162,6 +162,32 @@ field averages 0.988 of its axis value at 2.73 m); the ground magnet, the
 Earth's dipole and the towing speed are held fixed; q_m is assumed, and no
 mechanism that would give a ship one is modelled.
 
+## An electric rod in the middle of a toroidal coil (`-polecoil`)
+
+User design (2026-12-22): a toroidal coil round a high-voltage rod, the coil's
+B and the rod's E at one frequency and in phase, so that E×B never reverses.
+
+![rod and toroid](viz/polecoil_diagram.png)
+
+- **Direction.** The toroid's B circles the rod and stays inside the winding,
+  strongest at its inner wall (B ∝ 1/r). The rod's E is radial, so E×B points
+  up there and goes as sin²ωt. (An ordinary coil would not do it: its B lies in
+  planes through the axis, as E does, so E×B only circles the rod.) The turns
+  must leave gaps, or the metal screens the rod's E from the space inside; the
+  model takes E unscreened.
+- **Force.** ε0·E×B is field momentum. The force on all charges and currents
+  is −dG/dt less the momentum radiated, G = ε0∫E×B dV. For the declared pole
+  (1 m, 18 µC, about 1 MV), winding (0.1 T at its inner wall) and 10 kHz, G peaks at
+  1.58×10⁻⁷ N·s and the force swings ±0.0050 N at 20 kHz with mean zero. The
+  Lorentz forces on pole + hull and on the winding, computed separately, equal
+  ωG to 4×10⁻⁴ (test).
+- **What is left** on average is the recoil of radiated waves: 0.11 of P/c at
+  200 MHz, 10⁻⁸ of it at 10 kHz. The currents are prescribed, not solved.
+- **With a conducting gas in the winding** (standard: a plasma thruster), a
+  radial current I_r in phase with B is pushed one way in both half cycles,
+  9.2 N per kA here, and the ship the other way. Lifting 10 t needs 1.07×10⁷ A
+  at this field, with the coil reversed so the gas goes down.
+
 ## Files
 
 | File | What it holds |
@@ -171,6 +197,7 @@ mechanism that would give a ship one is modelled.
 | `dyon.go`, `dyon_test.go` | the ship as q and q_m, its magnet, Earth, ground magnet, orbit and ring test, with checks (`run_output_dyon.txt`) |
 | `thrust.go`, `thrust_test.go` | external E for a push (`-thrust` prints the diagram's data), sweep over voltage and speed |
 | `viz/thrust_diagram.py`, `.svg`, `.png`, `thrust.json` | the 1 g push diagram |
+| `polecoil.go`, `polecoil_test.go`, `viz/polecoil_diagram.*` | charged pole with a coil round it: E×B, momentum balance, radiation (`run_output_polecoil.txt`) |
 | `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
