@@ -587,7 +587,7 @@ kronspice/
     ├── kelvin_ring/            # Kelvin 1899 charged-ring molecule: induction (eΦ/2π, Larmor) and his Zeeman test, gyrostat vs full Lorentz force
     ├── vortex_ring/            # Kelvin 1867 vortex atoms via his ring-electromagnet analogy: ring speed from inductance, leapfrogging rings
     ├── space_vortex/           # Tewari's space-vortex electron (H13) on the electron test bench: charge, moment, g = 15/8, hydrogen orbit
-    ├── plasma_flux/            # flux compression without explosives (LA-5890-MS, Fowler, Caird & Garn 1975): the paper's example in kronspice (×54), then a capacitor bank's spark in a gas tube squeezing a trapped 0.5 T: snowplow shell, Saha/Spitzer, light, leak through the shell, books to 1e-10; two-winding twin (L(R), µ0πR²/l); hydrogen pinch 20 T (7–24 T by break-up ratio), argon 2 T, spark heat ≤ 3 T; length sets voltage and energy, not field; full-height plasma shorts the Tesla coil
+    ├── plasma_flux/            # flux compression without explosives (LA-5890-MS, Fowler, Caird & Garn 1975): the paper's example in kronspice (×54), then a capacitor bank's spark in a gas tube squeezing a trapped 0.5 T: snowplow shell, Saha/Spitzer, light, leak through the shell, books to 1e-10; two-winding twin (L(R), µ0πR²/l); hydrogen pinch 20 T (7–24 T by break-up ratio), argon 2 T, spark heat ≤ 3 T; length sets voltage and energy, not field; full-height plasma shorts the Tesla coil; -ship: a ship design round it, pickup coil inside the shell (78 J of 1,145 J; an outside winding gains ≤ 0.2 %) fired into the 4-turn primary: 1.36 MV top ring, a direct feed needs 1/15 of the energy, no push
     ├── kron_electron/          # H21: a ring of circulating charge as a Kron machine (inertia in the metric); Kelvin's ring twin test, frame-I torque, electron rings vs Dirac (g ≤ 1, massless ring at 43.6 c); viz/: field-line picture and an animated GIF of the switch-on, the tilt and its field (stdlib image/gif)
     ├── kron_polyhedron/        # H20 step 1: Kron 1945 cavity and Fig. 15, thesis waveguide, Kron 1962 Tables I–VI; planar frames as integer vectors recovered by the GA through a one-mesh circuit (dissipation = error-square); oscillatory frame in closed form
     ├── kron_nmr/               # magnetic resonance (NMR, ESR) as Kron's frame II(b): Bloch's equations as a 3-winding machine with skew G = Lγ[B]ₓ, rotating frame = Park's frame, T1/T2 as resistors, pickup winding; precession, Rabi, π/2 pulse + FID, CW line vs Bloch; ring (g = 1) vs measured frequencies; GIF
@@ -3134,6 +3134,10 @@ because it could not be offered under the commercial license.
   518–521, 1955 — the algebraic-topology reading of Kron. Copy in
   `reference/` (`roth-1955-an-application-of-algebraic-topology-to-numerical-
   analysis-on-the-existence-of-a-solution-to-the-network.pdf`).
+- C. M. Fowler, R. S. Caird, W. B. Garn, *An Introduction to Explosive
+  Magnetic Flux Compression Generators*, LA-5890-MS, Los Alamos, 1975 —
+  flux conservation, energy and current gain (`examples/plasma_flux`, physics
+  only). Copy in `reference/`.
 - F. H. Branin Jr., "The algebraic-topological basis for network analogies and
   the vector calculus," 1966.
 - E. Tonti, "Finite formulation of the electromagnetic field," *Progress In
