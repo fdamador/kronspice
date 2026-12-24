@@ -25,6 +25,7 @@ type Ring struct {
 	Quench float64 // [s]; 0: the gap never opens
 	Tune   float64 // primary's frequency over the coil's (0: 1)
 	N      int     // ladder sections
+	Inner  *Inner  // conducting column on the coil's axis; nil: none
 }
 
 const (
@@ -66,6 +67,9 @@ func (r Ring) Netlist() (s string, cp, v0 float64) {
 		tune = 1
 	}
 	w := 2 * math.Pi * ship.F
+	if r.Inner != nil {
+		w *= r.Inner.Freq()
+	}
 	cp = 1 / (w * w * tune * tune * lp)
 	v0 = math.Sqrt(2 * r.Energy / cp)
 	L, C := ship.Z0/(4*ship.F), 1/(4*ship.F*ship.Z0)
@@ -77,6 +81,12 @@ func (r Ring) Netlist() (s string, cp, v0 float64) {
 	}
 	for k := range r.N {
 		l, c := L/float64(r.N), C/float64(r.N)
+		rs := w * l / secQ
+		if p := r.Inner; p != nil {
+			rs = 2*math.Pi*ship.F*l/secQ + p.Res*l
+			l *= p.L
+			c += p.C / float64(r.N)
+		}
 		if k == r.N-1 {
 			c /= 2
 		}
@@ -84,7 +94,7 @@ func (r Ring) Netlist() (s string, cp, v0 float64) {
 		if k == 0 {
 			a = "0"
 		}
-		s += fmt.Sprintf("R%d %s m%d %.9g\nL%d m%d %s %.9g\nC%d %s 0 %.9g\n", k, a, k, w*l/secQ, k, k, b, l, k, b, c)
+		s += fmt.Sprintf("R%d %s m%d %.9g\nL%d m%d %s %.9g\nC%d %s 0 %.9g\n", k, a, k, rs, k, k, b, l, k, b, c)
 		s += fmt.Sprintf("K%d LP L%d %.9g\n", k, k, ms[k]/math.Sqrt(lp*l))
 	}
 	if r.Globe > 0 {
