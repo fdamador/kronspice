@@ -31,6 +31,8 @@ type Gas struct {
 	Chi   []float64 // ionization energies [eV]
 	G     []float64 // weights of stages 0, 1, …
 	Line  float64   // line-radiation coefficient [W·m³] (declared)
+	Exc   []float64 // resonance line of each stage [eV]; none: no such light
+	F     []float64 // its oscillator strength
 	tab   *table
 }
 
@@ -41,6 +43,8 @@ var (
 		Line: 1e-31, tab: &table{}}
 	hydrogen = Gas{Name: "hydrogen", Mass: 1.00794 * amu, Atoms: 2,
 		Chi: []float64{13.598}, G: []float64{2, 1}, tab: &table{}}
+	helium = Gas{Name: "helium", Mass: 4.002602 * amu, Atoms: 1,
+		Chi: []float64{24.587, 54.418}, G: []float64{1, 2, 1}, Exc: []float64{21.22, 40.81}, F: []float64{.276, .416}, tab: &table{}}
 )
 
 // Rho is the cold gas density at p [Pa] and room temperature.
@@ -183,10 +187,24 @@ func (g Gas) Eta(T, rho float64) float64 {
 func (g Gas) Radiate(T, rho, vol, area float64) float64 {
 	n := rho / g.Mass
 	z := g.Saha(T, rho)
-	thin := (1.69e-38*z*z*math.Sqrt(kB*T/qE) + g.Line*math.Min(1, z)) * z * n * n * vol
+	thin := (1.69e-38*z*z*math.Sqrt(kB*T/qE) + g.Line*math.Min(1, z) + g.resonance(T, z)) * z * n * n * vol
 	if thin <= 0 {
 		return 0
 	}
 	bb := sigSB * math.Pow(T, 4) * area
 	return thin * bb / (thin + bb)
+}
+
+// resonance is the light of each stage's resonance line, per electron and
+// per atom [W·m³], if every excitation by an electron gives one photon:
+// 1.6e-5·f·ḡ·exp(−E/T)/(E√T) cm³/s (NRL Plasma Formulary, ḡ = 0.2). A dense
+// shell traps part of it, so this is the most the lines can take. With one
+// or two electrons at most two neighbouring stages matter, and z gives their
+// shares.
+func (g Gas) resonance(T, z float64) (s float64) {
+	te := kB * T / qE
+	for k, e := range g.Exc {
+		s += 2.56e-30 * g.F[k] * .2 * math.Exp(-e/te) / math.Sqrt(te) * math.Max(0, 1-math.Abs(z-float64(k)))
+	}
+	return
 }

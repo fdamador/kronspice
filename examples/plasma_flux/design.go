@@ -64,6 +64,10 @@ func (t Tube) Left(r Result) float64 {
 // share of the shot that reaches the pickup's capacitor, with at least want
 // joules there and at most most joules in the bank. A shell that passes the squeeze limit does not count.
 func Search(want, most float64, seed uint64, gens int) (Tube, Result) {
+	return search(decode, want, most, seed, gens)
+}
+
+func search(decode func([]float64) Tube, want, most float64, seed uint64, gens int) (Tube, Result) {
 	const np = 64
 	rng := rand.New(rand.NewPCG(seed, 5890))
 	score := func(x []float64) float64 {

@@ -166,6 +166,30 @@ func TestRing(t *testing.T) {
 	}
 }
 
+// Helium: stage balance against the two Saha equations; a column inside the
+// coil adds the coaxial capacitance and slows it, and a pinch in helium
+// squeezes like hydrogen of the same mass.
+func TestColumnInside(t *testing.T) {
+	T, n := 25000., 1e23
+	z, _ := helium.saha(T, n)
+	s := func(g, chi float64) float64 {
+		return 2 * g * math.Pow(2*math.Pi*mE*kB*T/(hP*hP), 1.5) * math.Exp(-chi*qE/(kB*T)) / (z * n)
+	}
+	a, b := s(2, 24.587), s(.5, 54.418)
+	near(t, "helium charge", z, a*(1+2*b)/(1+a*(1+b)), 1e-6)
+	p := NewInner(.0525, 0, 0)
+	near(t, "coaxial capacitance", p.C, 178.2e-12, 1e-3)
+	near(t, "slower coil", p.Freq(), 1/math.Sqrt(1+p.C*4*ship.F*ship.Z0), 1e-9)
+	// twenty times the length, voltage and energy: the same squeeze
+	a1, b1 := Flux().Run(), FullColumn(hydrogen, 1).Run()
+	near(t, "full height", b1.Core, marxStages*a1.Core, 1e-6)
+	h := FullColumn(helium, marxTubes).Run()
+	near(t, "helium, 20 generators", h.CR, 4.5, .25)
+	if h.Closed > 1e-4 {
+		t.Errorf("books %.2g", h.Closed)
+	}
+}
+
 func TestExport(t *testing.T) {
 	export.Test(t, "export",
 		export.Item{Name: "la5890_example", Build: fowler.Circuit, Control: []string{".tran 2.5n 10u 0 2.5n uic"}},

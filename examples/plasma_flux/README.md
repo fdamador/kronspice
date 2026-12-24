@@ -13,6 +13,7 @@ changed. All sizes, gases and the bank are Claude's choices.
 ```
 go run ./examples/plasma_flux           # run_output.txt
 go run ./examples/plasma_flux -ship     # the ship built round it: run_output_ship.txt
+go run ./examples/plasma_flux -column   # the tube inside the Tesla coil, 20 Marx generators
 go test ./examples/plasma_flux
 ```
 
@@ -76,6 +77,38 @@ Report: [flux_squeeze_ship_report.pdf](flux_squeeze_ship_report.pdf), built by
   globe lit on pulses, the rectifier and the spark gap's own losses beyond a
   small resistance. The best tubes sit at the search's limits for voltage
   (40 kV) and pressure (1 Torr).
+
+## The tube inside the Tesla coil, driven by 20 Marx generators (`-column`)
+
+User questions, 2026-12-24: the squeeze tube on the Tesla coil's axis from the
+ship's top to its floor, filled with helium; a Marx generator for the pulse;
+and 20 upright Marx generators in sealed oil round the core. The number of
+generators and the gas are the user's, all other values Claude's. Output:
+`run_output_column.txt`. The design above is unchanged.
+
+| 5 m tube, 22 kJ bank energy | Into the pickup's capacitor | Share of the shot |
+|---|---|---|
+| best at 40 kV, one bank (helium / hydrogen) | 106 / 416 J | 0.9 / 1.3 % |
+| one Marx, 20 stages of 40 kV, helium | 1,566 J | 6.8 % |
+| 20 of them together, helium / hydrogen | 2,059 / 2,043 J | 9.0 / 8.9 % |
+| the same, plasma breaks up at 3:1 | 133 J | 0.6 % |
+
+- **Helium** at half hydrogen's pressure (same mass) squeezes the same. At equal
+  pressure it is heavier and gives 45 J against 78 J in the short tube.
+- **A Marx hurts the short tube** (2 stages: 18 J against 78 J, for the stages'
+  leads add up) and the tall tube needs one.
+- **The coil keeps ringing with the tube inside it**, if the tube is held at the
+  foot's voltage and insulated from the coil's top: 178 pF more capacitance,
+  75.7 to 53 kHz, 0.94 MV instead of 1.36 MV from the same 78 J. Joined to the
+  top as well, the plasma shorts it.
+- **On 20 kW**: 0.87 shots a second; 1.8 kJ a shot goes up through a lit globe
+  at 0.79 MV, 1.6 kW on average. No push on the ship.
+- **Cans** 20 cm across and 2 m tall fit round the core; 1.1 t of oil at most. At
+  the top end 22 MV/m, against about 31 MV/m for oil in so short a pulse
+  (J. C. Martin's formula) and about 3 for plain air.
+
+Helium's lines are taken from the NRL formula for their excitation; whether they
+escape or stay trapped changes the result by less than 1 % at equal mass.
 
 ## Model
 
