@@ -12,6 +12,7 @@ changed. All sizes, gases and the bank are Claude's choices.
 
 ```
 go run ./examples/plasma_flux           # run_output.txt
+go run ./examples/plasma_flux -ship     # the ship built round it: run_output_ship.txt
 go test ./examples/plasma_flux
 ```
 
@@ -39,6 +40,39 @@ go test ./examples/plasma_flux
 - **A full-height plasma cannot share the time with the Tesla coil.** From foot
   to top it is 0.01 to 0.6 Ω beside a coil that works at 19 kΩ. As a shorted
   turn it also moves the resonance by up to 1.7 %, and the resonance is 0.5 % wide.
+
+## A ship built round the squeeze (`-ship`)
+
+A separate design study (user request, 2026-12-23): the ship of
+`examples/pais_cavity` with a squeeze tube and its bank on the floor. Its supply
+charges the bank, the spark squeezes the field, a coil inside the tube turns the
+squeezed field into a charge on a capacitor, and that capacitor fires into the
+ship's primary. The ship study itself is unchanged; all new sizes are Claude's.
+
+![The ship with the squeeze tube](viz/flux_ship.png)
+
+| | |
+|---|---|
+| Tube | 6.5 cm across, 25 cm long, hydrogen at 1 Torr, 0.23 T trapped |
+| Bank | 1,080 J at 40 kV, plus 65 J for the starting field |
+| Squeeze | 4.6 T in 0.75 µs, 4.2:1, 121 kA |
+| Into the pickup's capacitor | 78 J, 6.8 % of the shot (kronspice twin within 0.1 %) |
+| Tesla coil, globe dark | 1.36 MV at the top after 30 µs; E×B sloshes up and down |
+| Tesla coil, matched load at the top | 71 J flows up once, 2.5 MW at most |
+| On 20 kW | 17 shots a second; 1.2 kW mean flow up against about 20 kW in the present ship |
+
+- **The pickup has to be inside.** A tuned winding round the tube gains at most
+  0.16 % of the bank in 141 cases, because the squeezed flux stays in the shell.
+- **It buys a short pulse, not energy.** The same 78 J put straight into the
+  primary's capacitor rings the coil to the same 1.36 MV for 1/15 of the energy.
+- **It does not push the ship.** Seed coil in the Earth's field: 1e-8 N. All
+  20 kW leaving one way as light: 7e-5 N. Declared weight: 98,000 N.
+- **Weak points.** If the plasma breaks up at 3:1 the pickup gets 7 J; argon
+  gives nothing. Not modelled: plasma touching the pickup, end losses (the tube
+  is taken as long), clearing the tube in the 57 ms between shots, keeping a
+  globe lit on pulses, the rectifier and the spark gap's own losses beyond a
+  small resistance. The best tubes sit at the search's limits for voltage
+  (40 kV) and pressure (1 Torr).
 
 ## Model
 

@@ -33,8 +33,25 @@ type Tube struct {
 	EtaMul   float64 // factor on the resistivity, to test the result (0: 1)
 	MaxCR    float64 // squeeze ratio R0/R at which the run stops (the shell taken to break up); 0: none
 	After    float64 // follow the rebound this long [s]; 0: stop at the peak
+	Tank     Tank    // winding round the tube (zero: an outside coil holds B0)
+	Core     Core    // pickup coil on the axis, inside the shell
 	StepFrac float64 // time step as a share of the fastest time scale (0: 0.004)
 }
+
+// Core is a pickup coil of radius R on the tube's axis, seen as one turn, that
+// charges a capacitor through a rectifier as the field round it rises.
+type Core struct{ R, C, Res float64 }
+
+// Tank is a winding of radius R round the tube, closed through a capacitor
+// and seen as one turn. Its current makes the seed field, and the shell's
+// motion changes its inductance. Fired at Phase after the current's peak.
+type Tank struct {
+	R, C, Res float64 // [m], [F], [Ω]
+	Phase     float64 // [rad]
+}
+
+// L is the empty winding's one-turn inductance, taken as long.
+func (t Tube) TankL() float64 { return mu0 * math.Pi * t.Tank.R * t.Tank.R / t.Len }
 
 // Bank is the stored energy [J].
 func (t Tube) Bank() float64 { return 0.5 * t.C * t.V0 * t.V0 }
@@ -60,6 +77,11 @@ const (
 	eRad         // light
 	eSeed        // energy from the seed coil that holds B0 outside
 	eIn          // energy the bank has fed into the hot gas (Shock with Feed)
+	sOut         // flux between shell and winding (Tank)
+	sVt          // the winding's capacitor voltage, one turn (Tank)
+	sCore        // flux in the pickup coil (Core)
+	sVc          // its capacitor's voltage, one turn (Core)
+	eCu          // heat in the winding (Tank)
 	nState
 )
 
@@ -74,6 +96,13 @@ type Result struct {
 	Points   []Point
 	Peak     Point   // at the largest axial field
 	PeakI    float64 // largest current up to the peak field
+	TankEnd  float64 // energy in the winding's capacitor when its current next stops [J]
+	TankIn   float64 // energy in winding and capacitor at the start [J]
+	Core     float64 // energy in the pickup's capacitor when its current stops [J]
+	CoreV    float64 // its voltage, one turn [V]
+	CoreI    float64 // its largest current, one turn [A]
+	CR       float64 // largest squeeze R0/R
+	Closed   float64 // books at the end of a Tank run
 	Trapped  float64 // flux kept at the peak, share
 	Field    float64 // axial field energy inside at the peak [J]
 	Seed0    float64 // the same at the start [J]
@@ -85,7 +114,7 @@ type Result struct {
 	VIdL     float64 // largest |I·dL/dt| [V]
 }
 
-type aux struct{ I, v, B, T, rho, delta, eta, Rp, M, z float64 }
+type aux struct{ Ic, Bo, I, v, B, T, rho, delta, eta, Rp, M, z float64 }
 
 func (t Tube) aux(y *[nState]float64, rmin float64) aux {
 	var a aux
@@ -99,6 +128,14 @@ func (t Tube) aux(y *[nState]float64, rmin float64) aux {
 		a.I = 0
 	}
 	a.B = y[sPhi] / (math.Pi * R * R)
+	if c := t.Core; c.R > 0 {
+		a.B = (y[sPhi] - y[sCore]) / (math.Pi * (R*R - c.R*c.R))
+		a.Ic = (a.B - y[sCore]/(math.Pi*c.R*c.R)) * t.Len / mu0
+	}
+	a.Bo = t.B0
+	if t.Tank.R > 0 {
+		a.Bo = y[sOut] / (math.Pi * (t.Tank.R*t.Tank.R - R*R))
+	}
 	// shell density from pressure balance with what squeezes it
 	p := math.Max(mu0*a.I*a.I/(8*math.Pi*math.Pi*R*R), a.B*a.B/(2*mu0))
 	if t.Drive == Shock {
@@ -154,14 +191,31 @@ func (t Tube) deriv(tm float64, y *[nState]float64, rmin float64) (d [nState]flo
 		}
 		d[sH] = d[eIn] + push*c*t.Len*a.v // less the work done on the shell (v < 0)
 	}
-	out := t.B0 * t.B0 / (2 * mu0)
+	out := a.Bo * a.Bo / (2 * mu0)
 	d[sR] = a.v
 	d[sP] = c * t.Len * (a.B*a.B/(2*mu0) - out - push)
-	K := (a.B - t.B0) / mu0
+	K := (a.B - a.Bo) / mu0
 	leak := c * a.eta * K / a.delta // Wb/s through the shell
 	d[sPhi] = -leak
 	d[eLeak] = leak * K * t.Len
-	d[eSeed] = -out*c*t.Len*a.v - leak*t.B0/mu0*t.Len
+	if t.Tank.R > 0 {
+		i := a.Bo * t.Len / mu0
+		d[sOut] = leak - y[sVt] - t.Tank.Res*i
+		d[sVt] = i / t.Tank.C
+		d[eCu] = t.Tank.Res * i * i
+	} else {
+		d[eSeed] = -out*c*t.Len*a.v - leak*t.B0/mu0*t.Len
+	}
+	if k := t.Core; k.R > 0 {
+		// The rectifier blocks a reversed current: the coil then follows the
+		// field round it.
+		u := y[sVc] + k.Res*a.Ic
+		d[sCore] = u
+		if a.Ic > 0 {
+			d[sVc] = a.Ic / k.C
+			d[eCu] += k.Res * a.Ic * a.Ic
+		}
+	}
 	if !t.NoRad {
 		d[eRad] = t.Gas.Radiate(a.T, a.rho, a.M/a.rho, 2*c*t.Len)
 	}
@@ -177,8 +231,27 @@ func (t Tube) point(tm float64, y *[nState]float64, a aux) Point {
 	return Point{T: tm, V: y[sV], I: a.I, R: y[sR], Vel: a.v, B: a.B, Temp: a.T, Z: a.z, Rp: a.Rp, Delta: a.delta, Eta: a.eta, Phi: y[sPhi]}
 }
 
+// inner is the axial field's energy inside the shell, with the pickup's
+// capacitor and copper.
+func (t Tube) inner(y *[nState]float64) float64 {
+	R, c := y[sR], t.Core
+	if c.R == 0 {
+		return y[sPhi] * y[sPhi] * t.Len / (2 * mu0 * math.Pi * R * R)
+	}
+	o := y[sPhi] - y[sCore]
+	e := t.Len / (2 * mu0 * math.Pi) * (o*o/(R*R-c.R*c.R) + y[sCore]*y[sCore]/(c.R*c.R))
+	return e + 0.5*c.C*y[sVc]*y[sVc] + y[eCu]
+}
+
+func (t Tube) tankEnergy(y *[nState]float64) float64 {
+	return y[sOut]*y[sOut]*t.Len/(2*mu0*math.Pi*(t.Tank.R*t.Tank.R-y[sR]*y[sR])) + 0.5*t.Tank.C*y[sVt]*y[sVt]
+}
+
 func (t Tube) total(y *[nState]float64, a aux) float64 {
-	e := y[sU] + 0.5*a.M*a.v*a.v + y[sPhi]*y[sPhi]*t.Len/(2*mu0*math.Pi*y[sR]*y[sR]) + y[eRad] + y[eRe]
+	e := y[sU] + 0.5*a.M*a.v*a.v + t.inner(y) + y[eRad] + y[eRe]
+	if t.Tank.R > 0 {
+		e += t.tankEnergy(y) + y[eCu]
+	}
 	if t.Drive == Pinch {
 		return e + 0.5*t.C*y[sV]*y[sV] + 0.5*y[sLam]*a.I
 	}
@@ -191,6 +264,14 @@ func (t Tube) Run() Result {
 	var y [nState]float64
 	y[sR] = t.R0
 	y[sPhi] = t.B0 * math.Pi * t.R0 * t.R0
+	if k := t.Tank; k.R > 0 {
+		y[sPhi] *= math.Cos(k.Phase)
+		y[sOut] = t.B0 * math.Cos(k.Phase) * math.Pi * (k.R*k.R - t.R0*t.R0)
+		y[sVt] = t.B0 * t.Len / mu0 * math.Sqrt(t.TankL()/k.C) * math.Sin(k.Phase)
+	}
+	if t.Core.R > 0 {
+		y[sCore] = t.B0 * math.Pi * t.Core.R * t.Core.R
+	}
 	m0 := t.GasMass() * t.Skin
 	y[sU] = m0 * t.Gas.Energy(t.T0, t.Gas.Rho(t.Fill))
 	if t.Drive == Pinch {
@@ -205,7 +286,10 @@ func (t Tube) Run() Result {
 	rmin, tm := t.R0, 0.
 	d, a := t.deriv(tm, &y, rmin)
 	e0 := t.total(&y, a)
-	res := Result{Seed0: t.B0 * t.B0 / (2 * mu0) * math.Pi * t.R0 * t.R0 * t.Len}
+	res := Result{Seed0: t.B0 * t.B0 / (2 * mu0) * math.Pi * t.R0 * t.R0 * t.Len, CR: 1}
+	if t.Tank.R > 0 {
+		res.TankIn = 0.5 * t.B0 * t.B0 / (mu0 * mu0) * t.Len * t.Len * t.TankL()
+	}
 	tlc := math.Sqrt(t.L(t.R0) * t.C)
 	for n := 0; n < 70000; n++ {
 		p := t.point(tm, &y, a)
@@ -224,10 +308,38 @@ func (t Tube) Run() Result {
 			res.Broke = true
 			break
 		}
-		if a.v > 0 && n > 10 && (t.After == 0 && p.B < 0.999*res.Peak.B || tm > res.Peak.T+t.After && t.After > 0 || p.R > t.R0) {
+		if t.Core.R > 0 {
+			res.CR = math.Max(res.CR, t.R0/p.R)
+			res.Core = 0.5 * t.Core.C * y[sVc] * y[sVc]
+			res.CoreV = y[sVc]
+			in := e0 + y[eSeed] + y[eIn]
+			res.Closed = math.Abs(t.total(&y, a)-in) / in
+			if a.Ic <= 0 && y[sVc] > 0 {
+				res.End = y
+				break
+			}
+			res.CoreI = math.Max(res.CoreI, a.Ic)
+		}
+		if t.Tank.R > 0 {
+			res.CR = math.Max(res.CR, t.R0/p.R)
+			if n > 10 && a.Bo <= 0 {
+				res.TankEnd = 0.5 * t.Tank.C * y[sVt] * y[sVt]
+				res.End = y
+				break
+			}
+			if p.R > t.R0 && a.v > 0 { // back at the wall: motion becomes heat
+				y[sU] += 0.5 * a.M * a.v * a.v
+				y[sP], y[sR] = 0, t.R0*(1-1e-9)
+				d, a = t.deriv(tm, &y, rmin)
+			}
+			res.Closed = math.Abs(t.total(&y, a)-e0) / e0
+			if tm > 1e-3 || n > 60000 {
+				break
+			}
+		} else if t.Core.R == 0 && a.v > 0 && n > 10 && (t.After == 0 && p.B < 0.999*res.Peak.B || tm > res.Peak.T+t.After && t.After > 0 || p.R > t.R0) {
 			break
 		}
-		if tm > 6*tlc && t.Drive == Pinch || tm > 1e-3 || n > 60000 {
+		if t.Tank.R == 0 && tm > 6*tlc && t.Drive == Pinch || tm > 1e-3 || n > 60000 {
 			break
 		}
 		h := frac * tlc
@@ -236,6 +348,10 @@ func (t Tube) Run() Result {
 		}
 		if d[sP] != 0 {
 			h = math.Min(h, frac*3*math.Sqrt(p.R*a.M/math.Abs(d[sP])))
+		}
+		if t.Core.R > 0 {
+			l := mu0 * math.Pi * t.Core.R * t.Core.R / t.Len * (1 - t.Core.R*t.Core.R/(p.R*p.R))
+			h = math.Min(h, 5*frac*math.Sqrt(l*t.Core.C))
 		}
 		if a.eta > 0 {
 			h = math.Min(h, frac*25*mu0*a.delta*p.R/a.eta)

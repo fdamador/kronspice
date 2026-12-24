@@ -213,7 +213,14 @@ func Maize() Tube {
 
 func main() {
 	csv := flag.String("csv", "", "write the time curves of the short-tube runs to this directory")
+	ship := flag.Bool("ship", false, "the ship built round the squeeze (ship.go)")
 	flag.Parse()
+	if *ship {
+		if err := runShip(os.Stdout, *csv); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if err := run(os.Stdout); err != nil {
 		log.Fatal(err)
 	}
