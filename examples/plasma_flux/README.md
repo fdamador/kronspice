@@ -49,6 +49,9 @@ charges the bank, the spark squeezes the field, a coil inside the tube turns the
 squeezed field into a charge on a capacitor, and that capacitor fires into the
 ship's primary. The ship study itself is unchanged; all new sizes are Claude's.
 
+Report: [flux_squeeze_ship_report.pdf](flux_squeeze_ship_report.pdf), built by
+`python3 examples/plasma_flux/viz/make_ship_report.py`.
+
 ![The ship with the squeeze tube](viz/flux_ship.png)
 
 | | |
