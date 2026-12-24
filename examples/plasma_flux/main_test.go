@@ -112,9 +112,68 @@ func TestColumn(t *testing.T) {
 	near(t, "strong", ship.Load(.05, 2e5).Shift, 1/math.Sqrt(1-.04)-1, 0.1)
 }
 
+// The chosen design: the pickup inside the squeeze gives about 7 % of the
+// shot, its books close, and the engine's circuit of it agrees.
+func TestPickup(t *testing.T) {
+	u := Flux()
+	r := u.Run()
+	near(t, "pickup energy", r.Core, 77.9, 0.02)
+	if r.Closed > 1e-4 || r.CR > maxSqueeze {
+		t.Errorf("books %.2g, squeeze %.3g", r.Closed, r.CR)
+	}
+	e, err := u.RunCoreTwin(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, "engine's pickup", e, r.Core, 5e-3)
+	h := u
+	h.StepFrac = .002
+	near(t, "half the step", h.Run().Core, r.Core, 2e-3)
+	u.Core = Core{}
+	if o := u.Run(); o.Core != 0 {
+		t.Errorf("no pickup gives %.3g J", o.Core)
+	}
+}
+
+// A winding outside the tube has nothing to gain: the flux stays inside.
+func TestOutside(t *testing.T) {
+	if g, n := OuterBest(); n < 100 || g > .005 {
+		t.Errorf("%d cases, best %.3g of the bank", n, g)
+	}
+}
+
+// The pulse into the Tesla coil: over a megavolt with the globe dark, all one
+// way into a matched globe, and no more energy out than in.
+func TestRing(t *testing.T) {
+	d := Ring{Energy: 60, Turns: 4, N: 20, Tune: .95}
+	o, err := d.Run(1e-4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, "top voltage", o.Peak, 1.195e6, .01)
+	d.N = 40
+	if q, err := d.Run(1e-4); err != nil {
+		t.Fatal(err)
+	} else {
+		near(t, "twice the sections", q.Peak, o.Peak, .05)
+	}
+	l, err := Ring{Energy: 60, Turns: 4, N: 20, Globe: ship.Z0}.Run(1e-3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.Globe > 60 || l.Globe < 50 || l.Down > 1e-3*l.Up {
+		t.Errorf("globe %.3g J, up %.3g, down %.3g", l.Globe, l.Up, l.Down)
+	}
+}
+
 func TestExport(t *testing.T) {
 	export.Test(t, "export",
 		export.Item{Name: "la5890_example", Build: fowler.Circuit, Control: []string{".tran 2.5n 10u 0 2.5n uic"}},
+		export.Item{Name: "flux_ship_pickup", Build: func() (*circuit.Circuit, error) {
+			u := Flux()
+			return u.CoreTwin(u.Run().thin(120))
+		}, Control: []string{".tran 0.2n 0.7u 0 0.2n uic"}},
+		export.Item{Name: "flux_ship_coil", Build: Ring{Energy: 77.9, Turns: 4, N: 20, Tune: .95}.Build, Control: []string{".tran 0.16u 0.1m 0 0.16u uic"}},
 		export.Item{Name: "plasma_squeeze_hydrogen", Build: func() (*circuit.Circuit, error) {
 			u := Base(hydrogen)
 			return u.Twin(u.Run().thin(120))
