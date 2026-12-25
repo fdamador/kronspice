@@ -2,9 +2,9 @@
 # Copyright (C) 2026 Franklin Amador
 """The flux squeeze ship, a separate design study, as a PDF.
 
-    python examples/plasma_flux/viz/make_ship_report.py examples/plasma_flux/flux_squeeze_ship_report.pdf
+    python examples/flux_squeeze_ship/viz/make_ship_report.py examples/flux_squeeze_ship/flux_squeeze_ship_report.pdf
 
-Numbers come from run_output_ship.txt and run_output.txt; figures from this folder.
+Numbers come from run_output.txt and run_output_column.txt; figures from this folder.
 Layout from internal/pdfreport/kronreport.py.
 """
 import os
@@ -25,7 +25,7 @@ def link(url, text):
 
 
 def build(out):
-    r = Report("examples/plasma_flux", "The flux squeeze ship",
+    r = Report("examples/flux_squeeze_ship", "The flux squeeze ship",
                "A separate design: a spark squeezes a magnetic field and fires the Tesla coil",
                "flux squeeze ship")
 
@@ -34,13 +34,15 @@ def build(out):
         "It costs 15 times more energy than charging the primary directly, and it does not push the ship.")
     r.p("All of this is calculation; nothing was built or measured. The present ship's design and report are unchanged. "
         "Claude chose all the new sizes, and the primary's 4 turns.")
+    r.p("A second version is recorded as a studied variant, on the last pages: a helium tube standing inside the Tesla coil, "
+        "driven by 20 Marx generators in oil. It is not yet decided whether it becomes the design.")
 
     r.h1("The design")
     r.p("The supply charges a capacitor bank. The bank's spark squeezes a magnetic field trapped in a hydrogen tube. A "
         "pickup coil inside the tube turns the squeezed field into charge on a capacitor, and that capacitor fires into "
         "the primary. The hull, cabin, Tesla coil, globes and quartz floor stay as they are; the tube and bank are new.")
     r.figure(os.path.join(HERE, "flux_ship.png"),
-             "Figure 1. The ship with the squeeze tube and its capacitor bank on the floor.", max_height_mm=104)
+             "Figure 1. The ship with the squeeze tube and its capacitor bank on the floor.", max_height_mm=97)
     r.table([
         ["part", "value"],
         ["tube", "6.5 cm across, 25 cm long, hydrogen at 1 Torr"],
@@ -109,14 +111,51 @@ def build(out):
         "bank would deliver about 9 % of each shot, but fires less often.",
     ])
 
+    r.h1("Studied variant: the tube inside the Tesla coil")
+    r.p("Here the squeeze tube stands on the Tesla coil's axis from the ship's top to its floor, filled with helium, and "
+        "20 upright Marx generators in sealed oil stand round the core. The tube's place, the helium and the 20 generators "
+        "are FDA's; the voltages, energies and can sizes are Claude's.")
+    r.figure(os.path.join(HERE, "flux_ship_column.png"),
+             "Figure 3. The variant with the helium tube and the 20 Marx generators.", max_height_mm=128)
+    r.table([
+        ["part", "value"],
+        ["tube", "6.5 cm across, 5 m tall, helium at 0.5 Torr, 0.23 T to start"],
+        ["each Marx generator", "20 stages of 40 kV: 800 kV, 1,080 J, 8.15 kA"],
+        ["each oil can", "20 cm across, 2 m tall, at most 55 kg of oil (1.1 t for 20)"],
+        ["squeeze", "163 kA in all, 5.9 T after 0.54 µs"],
+        ["energy to the pickup", "2,059 J a shot, 9.0 %"],
+        ["shots on 20 kW", "0.87 a second"],
+        ["globe lit", "0.79 MV at the top; 1.8 kJ up a shot, 1.6 kW on average"],
+    ], [0.3, 0.7])
+    r.table([
+        ["change", "energy to the pickup"],
+        ["one Marx generator with all the energy", "1,566 J"],
+        ["hydrogen in place of helium, same mass", "2,043 J"],
+        ["one of the 20 fails to fire", "1,969 J"],
+        ["best single 40 kV bank, helium", "106 J"],
+        ["plasma breaks up at 3:1", "133 J"],
+    ], [0.62, 0.38])
+    r.bullets([
+        "<b>A Marx generator suits the tall tube only.</b> The tall tube needs about 800 kV. In the short tube two stages "
+        "already cut the pickup's energy from 78 J to 18 J, because each stage adds its own lead inductance.",
+        "<b>Helium works as well as hydrogen</b> at half the pressure, which is the same mass of gas.",
+        "<b>The tube must be insulated from the coil's top.</b> Joined to it, the plasma shorts the coil. Insulated, it "
+        "still lowers the coil from 75.7 to 53 kHz, and the same 78 J gives 0.94 MV in place of 1.36 MV.",
+        "<b>Oil suits the generators.</b> The field at a can's top end is 22 MV/m. Oil holds about 31 MV/m for so short a "
+        "pulse, plain air about 3.",
+        "<b>Not modelled:</b> the cans' own effect on the coil and on the E×B flow round its foot, how closely 20 "
+        "generators can fire together, and the insulation between tube and coil.",
+        "<b>It does not push the ship either.</b>",
+    ])
+
     r.h1("Sources and running it again")
     r.bullets([
         "C. M. Fowler, R. S. Caird, W. B. Garn, " + link(LANL, "An Introduction to Explosive Magnetic Flux Compression "
         "Generators") + ", LA-5890-MS, Los Alamos, 1975. Only its flux and energy physics is used.",
         link(CHEN, "Chen et al., 2024") + ", magnetic flux compression in a gas-puff pinch on the MAIZE machine.",
-        "Full output: run_output_ship.txt in this folder. The plasma model is described in README.md.",
+        "Full output: run_output.txt in this folder. Variant: run_output_column.txt. The plasma model is described in examples/plasma_flux/README.md.",
     ])
-    r.code("go run ./examples/plasma_flux -ship")
+    r.code("go run ./examples/flux_squeeze_ship\ngo run ./examples/flux_squeeze_ship -column")
     r.build(out)
 
 

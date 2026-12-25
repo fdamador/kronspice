@@ -12,8 +12,6 @@ changed. All sizes, gases and the bank are Claude's choices.
 
 ```
 go run ./examples/plasma_flux           # run_output.txt
-go run ./examples/plasma_flux -ship     # the ship built round it: run_output_ship.txt
-go run ./examples/plasma_flux -column   # the tube inside the Tesla coil, 20 Marx generators
 go test ./examples/plasma_flux
 ```
 
@@ -42,73 +40,11 @@ go test ./examples/plasma_flux
   to top it is 0.01 to 0.6 Ω beside a coil that works at 19 kΩ. As a shorted
   turn it also moves the resonance by up to 1.7 %, and the resonance is 0.5 % wide.
 
-## A ship built round the squeeze (`-ship`)
+## The ship built on it
 
-A separate design study (user request, 2026-12-23): the ship of
-`examples/pais_cavity` with a squeeze tube and its bank on the floor. Its supply
-charges the bank, the spark squeezes the field, a coil inside the tube turns the
-squeezed field into a charge on a capacitor, and that capacitor fires into the
-ship's primary. The ship study itself is unchanged; all new sizes are Claude's.
-
-Report: [flux_squeeze_ship_report.pdf](flux_squeeze_ship_report.pdf), built by
-`python3 examples/plasma_flux/viz/make_ship_report.py`.
-
-![The ship with the squeeze tube](viz/flux_ship.png)
-
-| | |
-|---|---|
-| Tube | 6.5 cm across, 25 cm long, hydrogen at 1 Torr, 0.23 T trapped |
-| Bank | 1,080 J at 40 kV, plus 65 J for the starting field |
-| Squeeze | 4.6 T in 0.75 µs, 4.2:1, 121 kA |
-| Into the pickup's capacitor | 78 J, 6.8 % of the shot (kronspice twin within 0.1 %) |
-| Tesla coil, globe dark | 1.36 MV at the top after 30 µs; E×B sloshes up and down |
-| Tesla coil, matched load at the top | 71 J flows up once, 2.5 MW at most |
-| On 20 kW | 17 shots a second; 1.2 kW mean flow up against about 20 kW in the present ship |
-
-- **The pickup has to be inside.** A tuned winding round the tube gains at most
-  0.16 % of the bank in 141 cases, because the squeezed flux stays in the shell.
-- **It buys a short pulse, not energy.** The same 78 J put straight into the
-  primary's capacitor rings the coil to the same 1.36 MV for 1/15 of the energy.
-- **It does not push the ship.** Seed coil in the Earth's field: 1e-8 N. All
-  20 kW leaving one way as light: 7e-5 N. Declared weight: 98,000 N.
-- **Weak points.** If the plasma breaks up at 3:1 the pickup gets 7 J; argon
-  gives nothing. Not modelled: plasma touching the pickup, end losses (the tube
-  is taken as long), clearing the tube in the 57 ms between shots, keeping a
-  globe lit on pulses, the rectifier and the spark gap's own losses beyond a
-  small resistance. The best tubes sit at the search's limits for voltage
-  (40 kV) and pressure (1 Torr).
-
-## The tube inside the Tesla coil, driven by 20 Marx generators (`-column`)
-
-User questions, 2026-12-24: the squeeze tube on the Tesla coil's axis from the
-ship's top to its floor, filled with helium; a Marx generator for the pulse;
-and 20 upright Marx generators in sealed oil round the core. The number of
-generators and the gas are the user's, all other values Claude's. Output:
-`run_output_column.txt`. The design above is unchanged.
-
-| 5 m tube, 22 kJ bank energy | Into the pickup's capacitor | Share of the shot |
-|---|---|---|
-| best at 40 kV, one bank (helium / hydrogen) | 106 / 416 J | 0.9 / 1.3 % |
-| one Marx, 20 stages of 40 kV, helium | 1,566 J | 6.8 % |
-| 20 of them together, helium / hydrogen | 2,059 / 2,043 J | 9.0 / 8.9 % |
-| the same, plasma breaks up at 3:1 | 133 J | 0.6 % |
-
-- **Helium** at half hydrogen's pressure (same mass) squeezes the same. At equal
-  pressure it is heavier and gives 45 J against 78 J in the short tube.
-- **A Marx hurts the short tube** (2 stages: 18 J against 78 J, for the stages'
-  leads add up) and the tall tube needs one.
-- **The coil keeps ringing with the tube inside it**, if the tube is held at the
-  foot's voltage and insulated from the coil's top: 178 pF more capacitance,
-  75.7 to 53 kHz, 0.94 MV instead of 1.36 MV from the same 78 J. Joined to the
-  top as well, the plasma shorts it.
-- **On 20 kW**: 0.87 shots a second; 1.8 kJ a shot goes up through a lit globe
-  at 0.79 MV, 1.6 kW on average. No push on the ship.
-- **Cans** 20 cm across and 2 m tall fit round the core; 1.1 t of oil at most. At
-  the top end 22 MV/m, against about 31 MV/m for oil in so short a pulse
-  (J. C. Martin's formula) and about 3 for plain air.
-
-Helium's lines are taken from the NRL formula for their excitation; whether they
-escape or stay trapped changes the result by less than 1 % at equal mass.
+The flux squeeze ship has its own folder:
+[examples/flux_squeeze_ship](../flux_squeeze_ship). It also holds the plasma
+model both use (`squeeze/`).
 
 ## Model
 

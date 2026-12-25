@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-kronspice-Commercial
 // Copyright (C) 2026 Franklin Amador
 
-package main
+package squeeze
 
 import "math"
 
@@ -51,13 +51,13 @@ type Tank struct {
 }
 
 // L is the empty winding's one-turn inductance, taken as long.
-func (t Tube) TankL() float64 { return mu0 * math.Pi * t.Tank.R * t.Tank.R / t.Len }
+func (t Tube) TankL() float64 { return Mu0 * math.Pi * t.Tank.R * t.Tank.R / t.Len }
 
 // Bank is the stored energy [J].
 func (t Tube) Bank() float64 { return 0.5 * t.C * t.V0 * t.V0 }
 
 // L is the axial circuit's inductance with the shell at R.
-func (t Tube) L(R float64) float64 { return t.Le + mu0*t.Len/(2*math.Pi)*math.Log(t.Rw/R) }
+func (t Tube) L(R float64) float64 { return t.Le + Mu0*t.Len/(2*math.Pi)*math.Log(t.Rw/R) }
 
 // GasMass is all the gas inside R0 [kg].
 func (t Tube) GasMass() float64 { return t.Gas.Rho(t.Fill) * math.Pi * t.R0 * t.R0 * t.Len }
@@ -130,14 +130,14 @@ func (t Tube) aux(y *[nState]float64, rmin float64) aux {
 	a.B = y[sPhi] / (math.Pi * R * R)
 	if c := t.Core; c.R > 0 {
 		a.B = (y[sPhi] - y[sCore]) / (math.Pi * (R*R - c.R*c.R))
-		a.Ic = (a.B - y[sCore]/(math.Pi*c.R*c.R)) * t.Len / mu0
+		a.Ic = (a.B - y[sCore]/(math.Pi*c.R*c.R)) * t.Len / Mu0
 	}
 	a.Bo = t.B0
 	if t.Tank.R > 0 {
 		a.Bo = y[sOut] / (math.Pi * (t.Tank.R*t.Tank.R - R*R))
 	}
 	// shell density from pressure balance with what squeezes it
-	p := math.Max(mu0*a.I*a.I/(8*math.Pi*math.Pi*R*R), a.B*a.B/(2*mu0))
+	p := math.Max(Mu0*a.I*a.I/(8*math.Pi*math.Pi*R*R), a.B*a.B/(2*Mu0))
 	if t.Drive == Shock {
 		p = math.Max(p, t.hot(y))
 	}
@@ -150,7 +150,7 @@ func (t Tube) aux(y *[nState]float64, rmin float64) aux {
 		a.T = t.Gas.Temp(e, a.rho)
 		z := t.Gas.Saha(a.T, a.rho)
 		a.z = z
-		a.rho = math.Max(lo, p*t.Gas.Mass/((1+z)*kB*a.T))
+		a.rho = math.Max(lo, p*t.Gas.Mass/((1+z)*KB*a.T))
 	}
 	a.delta = a.M / (thick * a.rho)
 	if !t.Ideal {
@@ -182,7 +182,7 @@ func (t Tube) deriv(tm float64, y *[nState]float64, rmin float64) (d [nState]flo
 		d[sLam] = y[sV] - (re+a.Rp)*a.I
 		d[eRe] = re * a.I * a.I
 		d[eOhm] = a.Rp * a.I * a.I
-		push = mu0 * a.I * a.I / (8 * math.Pi * math.Pi * R * R)
+		push = Mu0 * a.I * a.I / (8 * math.Pi * math.Pi * R * R)
 	} else {
 		push = t.hot(y)
 		if t.Feed > 0 && tm < t.Feed {
@@ -191,20 +191,20 @@ func (t Tube) deriv(tm float64, y *[nState]float64, rmin float64) (d [nState]flo
 		}
 		d[sH] = d[eIn] + push*c*t.Len*a.v // less the work done on the shell (v < 0)
 	}
-	out := a.Bo * a.Bo / (2 * mu0)
+	out := a.Bo * a.Bo / (2 * Mu0)
 	d[sR] = a.v
-	d[sP] = c * t.Len * (a.B*a.B/(2*mu0) - out - push)
-	K := (a.B - a.Bo) / mu0
+	d[sP] = c * t.Len * (a.B*a.B/(2*Mu0) - out - push)
+	K := (a.B - a.Bo) / Mu0
 	leak := c * a.eta * K / a.delta // Wb/s through the shell
 	d[sPhi] = -leak
 	d[eLeak] = leak * K * t.Len
 	if t.Tank.R > 0 {
-		i := a.Bo * t.Len / mu0
+		i := a.Bo * t.Len / Mu0
 		d[sOut] = leak - y[sVt] - t.Tank.Res*i
 		d[sVt] = i / t.Tank.C
 		d[eCu] = t.Tank.Res * i * i
 	} else {
-		d[eSeed] = -out*c*t.Len*a.v - leak*t.B0/mu0*t.Len
+		d[eSeed] = -out*c*t.Len*a.v - leak*t.B0/Mu0*t.Len
 	}
 	if k := t.Core; k.R > 0 {
 		// The rectifier blocks a reversed current: the coil then follows the
@@ -236,15 +236,15 @@ func (t Tube) point(tm float64, y *[nState]float64, a aux) Point {
 func (t Tube) inner(y *[nState]float64) float64 {
 	R, c := y[sR], t.Core
 	if c.R == 0 {
-		return y[sPhi] * y[sPhi] * t.Len / (2 * mu0 * math.Pi * R * R)
+		return y[sPhi] * y[sPhi] * t.Len / (2 * Mu0 * math.Pi * R * R)
 	}
 	o := y[sPhi] - y[sCore]
-	e := t.Len / (2 * mu0 * math.Pi) * (o*o/(R*R-c.R*c.R) + y[sCore]*y[sCore]/(c.R*c.R))
+	e := t.Len / (2 * Mu0 * math.Pi) * (o*o/(R*R-c.R*c.R) + y[sCore]*y[sCore]/(c.R*c.R))
 	return e + 0.5*c.C*y[sVc]*y[sVc] + y[eCu]
 }
 
 func (t Tube) tankEnergy(y *[nState]float64) float64 {
-	return y[sOut]*y[sOut]*t.Len/(2*mu0*math.Pi*(t.Tank.R*t.Tank.R-y[sR]*y[sR])) + 0.5*t.Tank.C*y[sVt]*y[sVt]
+	return y[sOut]*y[sOut]*t.Len/(2*Mu0*math.Pi*(t.Tank.R*t.Tank.R-y[sR]*y[sR])) + 0.5*t.Tank.C*y[sVt]*y[sVt]
 }
 
 func (t Tube) total(y *[nState]float64, a aux) float64 {
@@ -267,7 +267,7 @@ func (t Tube) Run() Result {
 	if k := t.Tank; k.R > 0 {
 		y[sPhi] *= math.Cos(k.Phase)
 		y[sOut] = t.B0 * math.Cos(k.Phase) * math.Pi * (k.R*k.R - t.R0*t.R0)
-		y[sVt] = t.B0 * t.Len / mu0 * math.Sqrt(t.TankL()/k.C) * math.Sin(k.Phase)
+		y[sVt] = t.B0 * t.Len / Mu0 * math.Sqrt(t.TankL()/k.C) * math.Sin(k.Phase)
 	}
 	if t.Core.R > 0 {
 		y[sCore] = t.B0 * math.Pi * t.Core.R * t.Core.R
@@ -286,19 +286,19 @@ func (t Tube) Run() Result {
 	rmin, tm := t.R0, 0.
 	d, a := t.deriv(tm, &y, rmin)
 	e0 := t.total(&y, a)
-	res := Result{Seed0: t.B0 * t.B0 / (2 * mu0) * math.Pi * t.R0 * t.R0 * t.Len, CR: 1}
+	res := Result{Seed0: t.B0 * t.B0 / (2 * Mu0) * math.Pi * t.R0 * t.R0 * t.Len, CR: 1}
 	if t.Tank.R > 0 {
-		res.TankIn = 0.5 * t.B0 * t.B0 / (mu0 * mu0) * t.Len * t.Len * t.TankL()
+		res.TankIn = 0.5 * t.B0 * t.B0 / (Mu0 * Mu0) * t.Len * t.Len * t.TankL()
 	}
 	tlc := math.Sqrt(t.L(t.R0) * t.C)
 	for n := 0; n < 70000; n++ {
 		p := t.point(tm, &y, a)
 		res.Points = append(res.Points, p)
-		res.VIdL = math.Max(res.VIdL, math.Abs(a.I*mu0*t.Len/(2*math.Pi*p.R)*a.v))
+		res.VIdL = math.Max(res.VIdL, math.Abs(a.I*Mu0*t.Len/(2*math.Pi*p.R)*a.v))
 		if p.B >= res.Peak.B {
 			res.Peak = p
 			res.Trapped = p.Phi / (t.B0 * math.Pi * t.R0 * t.R0)
-			res.Field = p.B * p.B / (2 * mu0) * math.Pi * p.R * p.R * t.Len
+			res.Field = p.B * p.B / (2 * Mu0) * math.Pi * p.R * p.R * t.Len
 			res.End = y
 			res.Mass = a.M
 			in := e0 + y[eSeed] + y[eIn]
@@ -350,11 +350,11 @@ func (t Tube) Run() Result {
 			h = math.Min(h, frac*3*math.Sqrt(p.R*a.M/math.Abs(d[sP])))
 		}
 		if t.Core.R > 0 {
-			l := mu0 * math.Pi * t.Core.R * t.Core.R / t.Len * (1 - t.Core.R*t.Core.R/(p.R*p.R))
+			l := Mu0 * math.Pi * t.Core.R * t.Core.R / t.Len * (1 - t.Core.R*t.Core.R/(p.R*p.R))
 			h = math.Min(h, 5*frac*math.Sqrt(l*t.Core.C))
 		}
 		if a.eta > 0 {
-			h = math.Min(h, frac*25*mu0*a.delta*p.R/a.eta)
+			h = math.Min(h, frac*25*Mu0*a.delta*p.R/a.eta)
 		}
 		if d[sU] != 0 {
 			h = math.Min(h, frac*12*math.Abs(y[sU]/d[sU]))
@@ -405,6 +405,6 @@ func (t Tube) Run() Result {
 // flux kept (B·R² = B0·R0²) and Bz = Bθ = µ0I/(2πR), so
 // B = (µ0I/2π)²/(B0·R0²). Length does not enter.
 func Balance(I, B0, R0 float64) (B, R float64) {
-	k := mu0 * I / (2 * math.Pi)
+	k := Mu0 * I / (2 * math.Pi)
 	return k * k / (B0 * R0 * R0), B0 * R0 * R0 / k
 }

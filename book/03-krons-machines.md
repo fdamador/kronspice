@@ -12,7 +12,8 @@ three ways ([kron_machine](../examples/kron_machine),
 [parametric_pump](../examples/parametric_pump),
 [parametric_lcr](../examples/parametric_lcr)), a plasma shell that
 squeezes a trapped field, two windings on one moving radius
-([plasma_flux](../examples/plasma_flux)), Tesla's homopolar dynamo
+([plasma_flux](../examples/plasma_flux), and the ship design built on it,
+[flux_squeeze_ship](../examples/flux_squeeze_ship)), Tesla's homopolar dynamo
 ([homopolar](../examples/homopolar)), the same machine with its current
 through its bearings ([homopolar_bearing](../examples/homopolar_bearing),
 [bearing_motor](../examples/bearing_motor)), and magnetic resonance as a
@@ -449,6 +450,7 @@ go run ./cmd/kronspice examples/bearing_motor/export/bearing_motor_spg_loop.cir
 go run ./examples/kron_machine
 go run ./examples/parametric_lcr
 go run ./examples/plasma_flux
+go run ./examples/flux_squeeze_ship
 go run ./examples/homopolar -gens 0        # reference designs only; omit -gens 0 to evolve
 go run ./examples/homopolar_bearing        # the sweeps and GA above (minutes)
 go run ./examples/bearing_motor

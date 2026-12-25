@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-kronspice-Commercial
 # Copyright (C) 2026 Franklin Amador
 """The ship built round the flux squeeze (flux_ship) and one shot of it
-(flux_ship_shot). The hull, coil, globes and cabin are drawn as in
+(flux_ship_shot), and the studied variant with the tube inside the Tesla coil
+(flux_ship_column). The hull, coil, globes and cabin are drawn as in
 examples/pais_cavity/viz/ship_cutaway.py; the squeeze tube is new.
-   go run ./examples/plasma_flux -ship -csv DIR; python3 flux_ship.py DIR"""
+   go run ./examples/flux_squeeze_ship -csv DIR; python3 flux_ship.py DIR"""
 import csv
 import os
 import sys
@@ -250,3 +251,59 @@ a.set_xlabel("time after the pickup's capacitor fires into the primary, µs")
 a.set_title("Voltage at the top of the Tesla coil, MV", loc="left", fontsize=14, weight="bold")
 a.spines[["top", "right", "left"]].set_visible(False)
 fig.savefig(os.path.join(here, "flux_ship_shot.png"), dpi=130)
+plt.close(fig)
+
+# the studied variant: a 5 m helium tube inside the coil, 20 Marx generators in
+# oil round it (numbers from run_output_column.txt)
+OIL = "#e9c46a"
+fig = plt.figure(figsize=(15.5, 12.2))
+fig.suptitle("Studied variant: helium tube inside the Tesla coil, 20 Marx generators in oil", fontsize=22, weight="bold", y=0.98)
+ax = fig.add_axes([0.0, 0.235, 1, 0.73])
+zlo, zb = ship(ax)
+CAN_R, CAN_LO = 0.7, FOOT + 0.32
+FRONT = (226, 314)  # cans left out in front so that the coil shows
+for k in sorted(range(20), key=lambda k: -np.sin(np.radians(18 * k + 9))):
+    phi = 18 * k + 9
+    x, y = P(CAN_R, phi, CAN_LO)
+    zz = 7 if np.sin(np.radians(phi)) > 0 else 10.5
+    if FRONT[0] < phi < FRONT[1]:
+        ax.add_patch(Ellipse((x, y), 0.2, 0.2 * K, fc="none", ec=INK, lw=1.2, ls=(0, (2, 2)), zorder=10.6))
+        continue
+    ax.add_patch(Rectangle((x - 0.1, y), 0.2, 2.0, fc=OIL, ec=INK, lw=1.1, zorder=zz))
+    ax.add_patch(Ellipse((x, y), 0.2, 0.2 * K, fc=OIL, ec=INK, lw=1.1, zorder=zz - 0.01))
+    ax.add_patch(Ellipse((x, y + 2.0), 0.2, 0.2 * K, fc="#f6e3ac", ec=INK, lw=1.1, zorder=zz + 0.01))
+for a, b, zz in ((FOOT, DECK, 8.4), (DECK, TOP - 0.02, 18.4)):
+    ax.add_patch(Rectangle((-0.052, a), 0.105, b - a, fc="#cdb8f0", ec=TUBE, lw=1.6, zorder=zz))
+label(ax, (-0.36, zb), (-3.3, 7.6), "Top globe", "lit for one-way flow up", OR, "right")
+label(ax, (-1.46, 4.84), (-5.0, 5.9), "Passengers", "in the shielded cabin, as now", "#2f4a6d", "right")
+label(ax, (-1.65, 2.5), (-5.4, 4.2), "E×B: up", "with the top globe lit:\n1.8 kJ a shot, 0.87 shots a second,\n1.6 kW on average", GREEN, "right")
+label(ax, (-4.6, 0.9), (-6.9, 2.0), "Hull, floor, globes", "unchanged", INK, "right")
+label(ax, (0.0, TOP - 0.15), (3.0, 7.55), "New: insulated top end", "the tube must not touch the coil's top,\nor its plasma shorts the coil", RED, "left")
+label(ax, (0.04, 5.3), (4.4, 6.0), "New: helium tube", "5 m tall, 6.5 cm across, on the coil's axis\npickup coil inside, held at the foot's voltage", TUBE, "left")
+label(ax, (0.25, 4.6), (5.0, 4.75), "Tesla coil", "75.7 to 53 kHz with the tube inside;\n0.79 MV at the top with the globe lit", COPPER, "left")
+label(ax, (0.79, 2.15), (5.4, 3.35), "New: 20 Marx generators", "20 cm across, 2 m tall, in sealed oil\neach 800 kV, 1,080 J; 1.1 t of oil at most", "#a07a10", "left")
+label(ax, (0.46, FOOT + 0.15), (6.1, 2.0), "Bottom primary", "4 turns, takes the pulse", "#d2760f", "left")
+ax.set_xlim(-10.2, 10.2)
+ax.set_ylim(-1.75, 8.35)
+# plan of the core
+a = fig.add_axes([0.05, 0.02, 0.24, 0.235])
+a.set_aspect("equal")
+a.axis("off")
+a.set_xlim(-0.95, 0.95)
+a.set_ylim(-0.95, 0.95)
+for k in range(20):
+    a.add_patch(Circle(P(1, 18 * k + 9, 0) * (CAN_R, CAN_R / K), 0.1, fc=OIL, ec=INK, lw=1.2))
+    a.add_patch(Circle(P(1, 18 * k + 9, 0) * (CAN_R, CAN_R / K), 0.04, fc=STEEL, ec="none"))
+a.add_patch(Circle((0, 0), 0.475, fc="none", ec="#ee8a10", lw=3))
+a.add_patch(Circle((0, 0), 0.25, fc="none", ec=COPPER, lw=3.5))
+a.add_patch(Circle((0, 0), 0.0525, fc="#cdb8f0", ec=TUBE, lw=1.6))
+fig.text(0.30, 0.135, "The core from above, to scale", fontsize=14, weight="bold", va="bottom")
+fig.text(0.30, 0.125, "Yellow: oil cans, 0.7 m from the axis.\nOrange: primary. Copper: Tesla coil.\nPurple: helium tube.", fontsize=12.5, va="top")
+fig.text(0.60, 0.215, "One shot of all 20, 21.6 kJ of bank energy", fontsize=14, weight="bold")
+for i, (n, v, c) in enumerate((("pickup coil, 20 together", 2059, "#1baf7a"), ("pickup coil, one Marx for all", 1566, "#2a78d6"), ("if the plasma breaks up early", 133, RED))):
+    y = 0.175 - 0.034 * i
+    fig.text(0.765, y, n, fontsize=12.5, ha="right", va="center")
+    fig.patches.append(Rectangle((0.775, y - 0.0095), 0.13 * v / 2059, 0.019, transform=fig.transFigure, fc=c))
+    fig.text(0.78 + 0.13 * v / 2059, y, f"{v:,} J", fontsize=12.5, va="center")
+fig.text(0.60, 0.048, "It does not push the ship. The front cans are left out of the ship's picture.\nThe tube's place, helium and the 20 Marx generators: FDA.\nSizes and energies: Claude.", fontsize=12, va="center", color=GREY)
+fig.savefig(os.path.join(here, "flux_ship_column.png"), dpi=130)

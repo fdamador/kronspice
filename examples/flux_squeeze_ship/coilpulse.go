@@ -11,6 +11,8 @@ import (
 	"github.com/fdamador/kronspice/circuit"
 	"github.com/fdamador/kronspice/em"
 	"github.com/fdamador/kronspice/netlist"
+
+	"github.com/fdamador/kronspice/examples/flux_squeeze_ship/squeeze"
 )
 
 // Ring is the ship's Tesla coil rung by the pickup's capacitor. The coil is
@@ -39,19 +41,19 @@ func (r Ring) Primary() (lp float64, ms []float64) {
 	for i := range r.Turns {
 		for j := range r.Turns {
 			if i == j {
-				lp += mu0 * priR * (math.Log(8*priR/priTube) - 2)
+				lp += squeeze.Mu0 * priR * (math.Log(8*priR/priTube) - 2)
 			} else {
 				lp += em.MutualCircles(priR, priR, math.Abs(float64(i-j))*priD)
 			}
 		}
 	}
-	dz := ship.Len / float64(r.N)
+	dz := squeeze.Ship.Len / float64(r.N)
 	for k := range r.N {
 		s := 0.
 		for q := range 6 {
 			z := (float64(k) + (float64(q)+.5)/6) * dz
 			for i := range r.Turns {
-				s += secTurns / ship.Len * dz / 6 * em.MutualCircles(ship.A, priR, math.Abs(z-priZ-float64(i)*priD))
+				s += secTurns / squeeze.Ship.Len * dz / 6 * em.MutualCircles(squeeze.Ship.A, priR, math.Abs(z-priZ-float64(i)*priD))
 			}
 		}
 		ms = append(ms, s)
@@ -66,13 +68,13 @@ func (r Ring) Netlist() (s string, cp, v0 float64) {
 	if tune == 0 {
 		tune = 1
 	}
-	w := 2 * math.Pi * ship.F
+	w := 2 * math.Pi * squeeze.Ship.F
 	if r.Inner != nil {
 		w *= r.Inner.Freq()
 	}
 	cp = 1 / (w * w * tune * tune * lp)
 	v0 = math.Sqrt(2 * r.Energy / cp)
-	L, C := ship.Z0/(4*ship.F), 1/(4*ship.F*ship.Z0)
+	L, C := squeeze.Ship.Z0/(4*squeeze.Ship.F), 1/(4*squeeze.Ship.F*squeeze.Ship.Z0)
 	s = fmt.Sprintf("* flux ship: pickup capacitor into the Tesla coil\nCP p1 0 %.9g IC=%.9g\nRP p1 p2 0.01\nLP p2 p3 %.9g\n", cp, v0, lp)
 	if r.Quench > 0 {
 		s += fmt.Sprintf("SG p3 0 g 0 GAP\nVG g 0 PWL(0 1 %.9g 1 %.9g 0)\n.model GAP SW(VT=0.5 VH=0.1 RON=0.02 ROFF=1e6)\n", r.Quench, r.Quench+1e-8)
@@ -83,7 +85,7 @@ func (r Ring) Netlist() (s string, cp, v0 float64) {
 		l, c := L/float64(r.N), C/float64(r.N)
 		rs := w * l / secQ
 		if p := r.Inner; p != nil {
-			rs = 2*math.Pi*ship.F*l/secQ + p.Res*l
+			rs = 2*math.Pi*squeeze.Ship.F*l/secQ + p.Res*l
 			l *= p.L
 			c += p.C / float64(r.N)
 		}
@@ -130,7 +132,7 @@ func (r Ring) Run(stop float64) (o Rung, err error) {
 		return
 	}
 	_, o.Cp, o.V0 = r.Netlist()
-	h := 1 / ship.F / 80
+	h := 1 / squeeze.Ship.F / 80
 	w, err := analysis.Tran(c, analysis.TranSpec{Step: h, Stop: stop, MaxStep: h, UIC: true}, analysis.TranOptions{})
 	if err != nil {
 		return

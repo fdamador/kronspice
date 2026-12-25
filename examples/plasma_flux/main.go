@@ -27,46 +27,23 @@ import (
 	"math"
 	"os"
 	"sync"
+
+	"github.com/fdamador/kronspice/examples/flux_squeeze_ship/squeeze"
 )
-
-// Base is the declared short tube: sizes, bank and seed field are Claude's
-// choices, not the user's. 20 kJ is one second of the ship's 20 kW.
-func Base(g Gas) Tube {
-	return Tube{Gas: g, Fill: 10 * torr, R0: .05, Rw: .07, Len: .1, B0: .5, C: 100e-6, V0: 20e3, Le: 50e-9, Re: 3e-3,
-		T0: 12000, Skin: .1, Gamma: 5. / 3, Gap: .1, MaxCR: 10}
-}
-
-// AsShock turns the tube's drive into the spark's heat, delivered over the
-// bank's first half-swing. 1.2 is declared for ionizing argon, 5/3 is the
-// most any gas can give.
-func (t Tube) AsShock() Tube {
-	t.Drive, t.Feed = Shock, math.Pi*math.Sqrt(t.Le*t.C)
-	if t.Gas.Name == "argon" {
-		t.Gamma = 1.2
-	}
-	return t
-}
-
-// Stretch makes the tube k times longer with every voltage k times higher at
-// the same current, so the squeeze is the same slice by slice.
-func (t Tube) Stretch(k float64) Tube {
-	t.Len, t.V0, t.C, t.Le, t.Re = t.Len*k, t.V0*k, t.C/k, t.Le*k, t.Re*k
-	return t
-}
 
 // Best runs fill pressures from 0.3 to 1000 Torr and keeps the one with the
 // highest field.
-func Best(t Tube) (Tube, Result) {
+func Best(t squeeze.Tube) (squeeze.Tube, squeeze.Result) {
 	const n = 24
-	var rs [n]Result
-	var ts [n]Tube
+	var rs [n]squeeze.Result
+	var ts [n]squeeze.Tube
 	var w sync.WaitGroup
 	for i := range rs {
 		w.Add(1)
 		go func() {
 			defer w.Done()
 			ts[i] = t
-			ts[i].Fill = torr * math.Pow(10, -0.5+float64(i)*0.15)
+			ts[i].Fill = squeeze.Torr * math.Pow(10, -0.5+float64(i)*0.15)
 			rs[i] = ts[i].Run()
 			rs[i].Points = nil
 		}()
@@ -81,9 +58,9 @@ func Best(t Tube) (Tube, Result) {
 	return ts[b], rs[b]
 }
 
-func row(out io.Writer, name string, t Tube, r Result) {
+func row(out io.Writer, name string, t squeeze.Tube, r squeeze.Result) {
 	p := r.Peak
-	fmt.Fprintf(out, "  %-38s %6.1f %8.3g %8.3g %7.2f %6.1f %5.0f %7.1f %8.3g %7.2f %6.0f\n", name, t.Fill/torr, r.PeakI/1e3, p.B, p.T*1e6, p.R*1e3,
+	fmt.Fprintf(out, "  %-38s %6.1f %8.3g %8.3g %7.2f %6.1f %5.0f %7.1f %8.3g %7.2f %6.0f\n", name, t.Fill/squeeze.Torr, r.PeakI/1e3, p.B, p.T*1e6, p.R*1e3,
 		100*r.Trapped, r.Field/r.Seed0, r.Field, 100*r.Field/t.Bank(), r.FWHM*1e9)
 }
 
@@ -105,8 +82,8 @@ func run(out io.Writer) error {
 
 	pf("2. Short tube: 10 cm long, 10 cm across, 0.5 T trapped, 20 kJ bank at 20 kV; best fill pressure of 0.3 to 890 Torr\n")
 	header(out)
-	for _, gas := range []Gas{argon, hydrogen} {
-		t, r := Best(Base(gas))
+	for _, gas := range []squeeze.Gas{squeeze.Argon, squeeze.Hydrogen} {
+		t, r := Best(squeeze.Base(gas))
 		row(out, gas.Name+", pinched by the current", t, r)
 		s := t.AsShock()
 		t, r = Best(s)
@@ -115,15 +92,15 @@ func run(out io.Writer) error {
 		t, r = Best(s)
 		row(out, gas.Name+", heat all at once, no losses", t, r)
 	}
-	base := Base(hydrogen)
+	base := squeeze.Base(squeeze.Hydrogen)
 	r := base.Run()
 	id := base
 	id.Ideal, id.MaxCR = true, 0
 	ri := id.Run()
-	b, _ := Balance(ri.PeakI, id.B0, id.R0)
+	b, _ := squeeze.Balance(ri.PeakI, id.B0, id.R0)
 	pf("  hydrogen without any resistance: %.3g T at R %.2g mm (standing balance at its %.3g kA: %.3g T)\n", ri.Peak.B, ri.Peak.R*1e3, ri.PeakI/1e3, b)
 	pf("  energy books of the hydrogen run close to %.1g; shell %.3g eV, %.2g mm thick; voltage from the moving shell %.3g kV\n",
-		r.Residual, r.Peak.Temp*kB/qE, r.Peak.Delta*1e3, r.VIdL/1e3)
+		r.Residual, r.Peak.Temp*squeeze.KB/squeeze.QE, r.Peak.Delta*1e3, r.VIdL/1e3)
 	I, B, err := base.RunTwin(r)
 	if err != nil {
 		return err
@@ -134,16 +111,16 @@ func run(out io.Writer) error {
 	header(out)
 	for _, c := range []struct {
 		n string
-		f func(*Tube)
+		f func(*squeeze.Tube)
 	}{
-		{"as above", func(*Tube) {}},
-		{"trapped field 0.1 T", func(t *Tube) { t.B0 = .1 }},
-		{"trapped field 2 T", func(t *Tube) { t.B0 = 2 }},
-		{"tube 5 cm across", func(t *Tube) { t.R0, t.Rw = .025, .035 }},
-		{"tube 20 cm across", func(t *Tube) { t.R0, t.Rw = .1, .14 }},
-		{"bank 80 kJ at 40 kV", func(t *Tube) { t.V0 *= 2 }},
+		{"as above", func(*squeeze.Tube) {}},
+		{"trapped field 0.1 T", func(t *squeeze.Tube) { t.B0 = .1 }},
+		{"trapped field 2 T", func(t *squeeze.Tube) { t.B0 = 2 }},
+		{"tube 5 cm across", func(t *squeeze.Tube) { t.R0, t.Rw = .025, .035 }},
+		{"tube 20 cm across", func(t *squeeze.Tube) { t.R0, t.Rw = .1, .14 }},
+		{"bank 80 kJ at 40 kV", func(t *squeeze.Tube) { t.V0 *= 2 }},
 	} {
-		t := Base(hydrogen)
+		t := squeeze.Base(squeeze.Hydrogen)
 		c.f(&t)
 		t, r := Best(t)
 		row(out, c.n, t, r)
@@ -153,15 +130,15 @@ func run(out io.Writer) error {
 	header(out)
 	for _, c := range []struct {
 		n string
-		f func(*Tube)
+		f func(*squeeze.Tube)
 	}{
-		{"shell breaks up at a 5:1 squeeze", func(t *Tube) { t.MaxCR = 5 }},
-		{"shell breaks up at a 15:1 squeeze", func(t *Tube) { t.MaxCR = 15 }},
-		{"resistivity halved", func(t *Tube) { t.EtaMul = .5 }},
-		{"resistivity doubled", func(t *Tube) { t.EtaMul = 2 }},
-		{"starts with 30 % of the gas in the shell", func(t *Tube) { t.Skin = .3 }},
-		{"starts at 8,000 K", func(t *Tube) { t.T0 = 8000 }},
-		{"half the time step", func(t *Tube) { t.StepFrac = .002 }},
+		{"shell breaks up at a 5:1 squeeze", func(t *squeeze.Tube) { t.MaxCR = 5 }},
+		{"shell breaks up at a 15:1 squeeze", func(t *squeeze.Tube) { t.MaxCR = 15 }},
+		{"resistivity halved", func(t *squeeze.Tube) { t.EtaMul = .5 }},
+		{"resistivity doubled", func(t *squeeze.Tube) { t.EtaMul = 2 }},
+		{"starts with 30 % of the gas in the shell", func(t *squeeze.Tube) { t.Skin = .3 }},
+		{"starts at 8,000 K", func(t *squeeze.Tube) { t.T0 = 8000 }},
+		{"half the time step", func(t *squeeze.Tube) { t.StepFrac = .002 }},
 	} {
 		t := base
 		c.f(&t)
@@ -170,8 +147,8 @@ func run(out io.Writer) error {
 
 	pf("\n5. Full height: the tube 5 m long\n")
 	header(out)
-	for _, gas := range []Gas{hydrogen, argon} {
-		t := Base(gas)
+	for _, gas := range []squeeze.Gas{squeeze.Hydrogen, squeeze.Argon} {
+		t := squeeze.Base(gas)
 		t.Len = 5
 		t, r := Best(t)
 		row(out, gas.Name+", same bank, 20 kJ at 20 kV", t, r)
@@ -181,7 +158,7 @@ func run(out io.Writer) error {
 		t.C = 200e-6
 		t, r = Best(t)
 		row(out, gas.Name+", 1 MJ at 100 kV", t, r)
-		t = Base(gas).Stretch(50)
+		t = squeeze.Base(gas).Stretch(50)
 		row(out, gas.Name+", 1 MJ at 1 MV (scaled ×50)", t, t.Run())
 	}
 
@@ -191,10 +168,10 @@ func run(out io.Writer) error {
 		n string
 		s float64
 	}{{"spent plasma, 1 kS/m", 1e3}, {"ship's globe gas, 7 kS/m", 7e3}, {"during the squeeze, 50 kS/m", 5e4}} {
-		l := ship.Load(.05, s.s)
-		pf("  %-26s %10.3g %12.2f %8.0f %14.3g (the coil works at %.4g Ω)\n", s.n, l.Skin*1e3, 100*l.Shift, l.Q, l.Raxis, ship.Z0)
+		l := squeeze.Ship.Load(.05, s.s)
+		pf("  %-26s %10.3g %12.2f %8.0f %14.3g (the coil works at %.4g Ω)\n", s.n, l.Skin*1e3, 100*l.Shift, l.Q, l.Raxis, squeeze.Ship.Z0)
 	}
-	pf("  the coil's resonance is %.2g %% wide; its own field at 20 kW is %.3g mT, %.0f times below the 0.5 T seed\n", 100*ship.Width/ship.F, ship.B*1e3, .5/ship.B)
+	pf("  the coil's resonance is %.2g %% wide; its own field at 20 kW is %.3g mT, %.0f times below the 0.5 T seed\n", 100*squeeze.Ship.Width/squeeze.Ship.F, squeeze.Ship.B*1e3, .5/squeeze.Ship.B)
 
 	m := Maize()
 	rm := m.Run()
@@ -207,44 +184,30 @@ func run(out io.Writer) error {
 // current. The field is read at 3.8 mm, the measured shell radius at 225 ns
 // (their Fig. 9). The gas mass and the circuit are declared (chosen to give
 // 500 kA and that arrival time), so this checks the leak, not the timing.
-func Maize() Tube {
-	return Tube{Gas: argon, Fill: 9 * torr, R0: .01, Rw: .02, Len: .01, B0: .75, C: 1e-6, V0: 62e3, Le: 8e-9, Re: 3e-3, T0: 12000, Skin: 1, MaxCR: 10. / 3.8}
+func Maize() squeeze.Tube {
+	return squeeze.Tube{Gas: squeeze.Argon, Fill: 9 * squeeze.Torr, R0: .01, Rw: .02, Len: .01, B0: .75, C: 1e-6, V0: 62e3, Le: 8e-9, Re: 3e-3, T0: 12000, Skin: 1, MaxCR: 10. / 3.8}
 }
 
 func main() {
 	csv := flag.String("csv", "", "write the time curves of the short-tube runs to this directory")
-	ship := flag.Bool("ship", false, "the ship built round the squeeze (ship.go)")
-	column := flag.Bool("column", false, "the tube inside the Tesla coil, floor to top, with helium (column.go)")
 	flag.Parse()
-	if *column {
-		if err := runColumn(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *ship {
-		if err := runShip(os.Stdout, *csv); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
 	if err := run(os.Stdout); err != nil {
 		log.Fatal(err)
 	}
 	if *csv == "" {
 		return
 	}
-	for _, gas := range []Gas{argon, hydrogen} {
-		t := Base(gas)
+	for _, gas := range []squeeze.Gas{squeeze.Argon, squeeze.Hydrogen} {
+		t := squeeze.Base(gas)
 		t.After = 1e-7
-		for name, u := range map[string]Tube{"pinch": t, "shock": t.AsShock()} {
+		for name, u := range map[string]squeeze.Tube{"pinch": t, "shock": t.AsShock()} {
 			f, err := os.Create(fmt.Sprintf("%s/%s_%s.csv", *csv, gas.Name, name))
 			if err != nil {
 				log.Fatal(err)
 			}
 			fmt.Fprintln(f, "t_us,I_kA,R_mm,B_T,T_eV,kept,V_kV")
 			for _, p := range u.Run().Points {
-				fmt.Fprintf(f, "%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g\n", p.T*1e6, p.I/1e3, p.R*1e3, p.B, p.Temp*kB/qE, p.Phi/(u.B0*math.Pi*u.R0*u.R0), p.V/1e3)
+				fmt.Fprintf(f, "%.6g,%.6g,%.6g,%.6g,%.6g,%.6g,%.6g\n", p.T*1e6, p.I/1e3, p.R*1e3, p.B, p.Temp*squeeze.KB/squeeze.QE, p.Phi/(u.B0*math.Pi*u.R0*u.R0), p.V/1e3)
 			}
 			f.Close()
 		}
