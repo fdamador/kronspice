@@ -351,6 +351,24 @@ def build(out):
     r.figure(fig("fig9_fluid_machine.png"),
              "Figure 11. The side-by-side machine drawn as two eddies in the liquid core, each one's current "
              "building the field that threads the other (schematic; streamline shading shows flow speed).", 0.75)
+    r.h2("Stacked with bucking feedback coils")
+    r.p("Stacking locks the field for two reasons. The stray field KS of each coil on its own disk drains A, and the two "
+        "coils' shared flux KM damps the swing that carries the field through zero: with KS removed and A held at 1, "
+        "KM = 0.03 still reverses (318 times in t = 5000) while 0.04 never does. A feedback coil round each disk, in its "
+        "own loop and wound against the stray field (K = −KS), cancels the first. Both disks then feel the same back "
+        "torque M·I<sub>1</sub>·I<sub>2</sub> and A stays at 1. The coils do nothing to KM, so the field reverses only "
+        "from a gap of about 3 r<sub>o</sub>, where KM falls below 0.03. There the statistics are Rikitake's: 1307, 1432 "
+        "and 1433 reversals in t = 20 000 at 3, 4 and 6 r<sub>o</sub>, mean interval 13.8–15.1, CV 0.96–1.02; without "
+        "the coils, none.")
+    r.p("The kronspice circuit at a 4 r<sub>o</sub> gap (KS 0.0157, KM 0.0125) flips the field 18 times by t = 500 (RK4: "
+        "19). Its first flips fall at t = 179.07, 186.42 and 190.08 against RK4's 179.06, 185.34 and 189.76; later ones "
+        "part, as two runs of a chaotic machine do. Ledger: drives 1247.27 = heat 1244.61 + Δstored 2.658, residual "
+        "−0.005; engine mismatch 1×10<super>−5</super>. The feedback coils add no input: their EMF and torque are one "
+        "speed-voltage pair, paid by the drives.")
+    r.figure(fig("fig13_stacked_feedback.png"),
+             "Figure 13. (a) The stacked pair with a bucking coil in each loop. (b) I<sub>1</sub> from the kronspice "
+             "circuit at 4 r<sub>o</sub>: 18 flips with the coils; without them it locks. (c) A held by the coils, drained "
+             "without. (d) Reversals against the gap: the coils restore them once KM &lt; 0.03.", 1.0)
 
     r.h1("Layer 7 — a nonlinear ionosphere")
     r.p("The numbers in this section are from README.md; layer 7 is not part of run_output.txt. The layer-3 cavity (fitted to "
