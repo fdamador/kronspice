@@ -81,3 +81,15 @@ func TestKilpatrick(t *testing.T) {
 		}
 	}
 }
+
+// The figure tracer must reproduce em.Multipactor's worst-phase growth.
+func TestTraceMatchesMultipactor(t *testing.T) {
+	h := Example()
+	for _, c := range []struct{ vrf, vdc float64 }{{772, 0}, {1000, 0}, {300, 0}} {
+		_, _, g := WorstPhase(h.Gap, h.Freq(), c.vrf, c.vdc, CopperAsReceived)
+		want, _ := Multipactor(h.Gap, h.Freq(), c.vrf, c.vdc, CopperAsReceived)
+		if math.Abs(g-want) > 1e-9*want {
+			t.Errorf("V_rf %.0f, bias %.0f: trace %.6f, em.Multipactor %.6f", c.vrf, c.vdc, g, want)
+		}
+	}
+}
