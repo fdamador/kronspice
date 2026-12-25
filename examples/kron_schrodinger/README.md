@@ -17,6 +17,8 @@ go test ./examples/kron_schrodinger
 
 ## The construction
 
+![The circuit: the network on the (ρ, z) half-plane, one junction in Kron's form and in the dual form kronspice runs](viz/circuit.png)
+
 The ground state is axially symmetric (m = 0), so the network is laid out
 on the (ρ, z) half-plane with the nuclei on the axis. In atomic units, the
 equation multiplied by ρ so the network is reciprocal is
@@ -100,6 +102,8 @@ repulsion, which is not done here.
 | `netlists/h2plus_coarse.cir` | the coarse H₂⁺ network as an LC netlist |
 | `export/` | the same netlist with a KiCad schematic and results sheet (MNA and torn, `TestExport`) |
 | `run_output.txt` | the run above |
+| `viz/plot_circuit.py`, `viz/circuit.png` | the circuit figure: the (ρ, z) network, one junction in Kron's form and in the dual LC form |
+| `viz/make_report.py`, `kron_schrodinger_report.pdf` | the report (Figure 1 is the circuit) |
 
 ## Sources
 
