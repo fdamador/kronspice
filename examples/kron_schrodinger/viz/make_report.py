@@ -56,6 +56,16 @@ def build(out):
         "ρ<sub>face</sub>/(2h²) between neighbours, a shunt branch ρ<sub>i</sub>·V<sub>i</sub> at each junction and a "
         "shunt capacitor ρ<sub>i</sub>. The outer boundary is a short circuit (ψ = 0) far from the nuclei, Kron's "
         "termination \"by a short circuit at a point of zero voltage\".")
+    r.figure(os.path.join(HERE, "circuit.png"),
+             "Figure 1. The circuit. (a) The network on the (ρ, z) half-plane for H<sub>2</sub><super>+</super>, drawn "
+             "coarse (7 × 11 junctions; the kronspice twin has 1950): series branches join neighbouring junctions, the "
+             "two protons sit on the axis midway between junction rows, R = 2 a<sub>0</sub> apart, the outer boundary "
+             "is shorted to ground (ψ = 0) and the AC drive enters at the junction next to the axis at the bond centre. "
+             "(b) One junction in Kron's form: series inductors (kinetic energy), a shunt inductor ρV (potential "
+             "energy) and a shunt capacitor ρ (the energy E); ψ is the junction voltage. (c) The same junction in the "
+             "dual form the kronspice netlist uses: series capacitors CS, shunt capacitor CV = ρ(V + V<sub>0</sub>) "
+             "and shunt inductor LB = 1/ρ, so each eigenstate is a resonance at ω² = 1/(E + V<sub>0</sub>).",
+             max_height_mm=130)
     r.p("The eigenvalue is found two ways:")
     r.bullets([
         "<b>Kron's driven network.</b> The network is driven at a trial energy σ by sources B·x and its response is the "
