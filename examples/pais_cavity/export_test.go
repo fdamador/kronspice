@@ -34,4 +34,10 @@ func TestExport(t *testing.T) {
 		// agrees to ~1e-8, not 1e-9 (main_test.go checks backward errors).
 		Tol: 1e-6,
 	})
+	// The ring test of dyon.go: the EMF of each passage into the ring.
+	r := DefaultRing
+	r.Ohm = 1e-3
+	export.Test(t, "export",
+		export.Item{Name: "dyon_ring_single_pole_hypothetical", Src: r.Netlist(DefaultShip, true)},
+		export.Item{Name: "dyon_ring_real_magnet", Src: r.Netlist(DefaultShip, false)})
 }

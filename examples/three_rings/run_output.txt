@@ -1,0 +1,25 @@
+One ring line at three scales
+  Ring towers  mode  4,     1.314 MHz, Z0 31.62 Ω, loss per lap 0.2 Np, scaled to MHz (no size)
+  Double hull  mode  4,     37.68 MHz, Z0 3.767 Ω, loss per lap 0.00133 Np, radius 5.05 m, gap 0.1 m
+  Pais cavity  mode 16,     381.4 MHz, Z0 37.67 Ω, loss per lap 0.0034 Np, radius 2 m, gap 0.05 m
+
+Timing rule: launcher k lags by k·n·360°/M
+
+4 launchers, 90° apart
+  Ring towers  lag   0°  standing       0.0397 to      3.15 V, formula peak     3.145 V;  Q  62.66, stored 2.38e-07 J, ledger 2e-14
+  Double hull  lag   0°  standing       0.1997 to      2379 V, formula peak      2375 V;  Q   9410, stored 0.0397 J, ledger 1e-09
+  Pais cavity  lag   0°  standing        7.924 to 1.489e+05 V, formula peak 1.488e+05 V;  Q 1.478e+04, stored 6.17 J, ledger 8e-10
+
+6 launchers, 60° apart
+  Ring towers  lag 240°  travelling      2.169 to     2.283 V, formula peak     2.224 V;  Q  62.66, stored 2.38e-07 J, ledger 7e-15
+  Double hull  lag 240°  travelling       1682 to      1682 V, formula peak      1680 V;  Q   9410, stored 0.0397 J, ledger 7e-10
+  Pais cavity  lag 240°  travelling  1.052e+05 to 1.053e+05 V, formula peak 1.052e+05 V;  Q 1.478e+04, stored 6.17 J, ledger 4e-10
+
+8 launchers, 45° apart
+  Ring towers  lag 180°  standing    7.586e-13 to     3.149 V, formula peak     3.145 V;  Q  62.66, stored 2.38e-07 J, ledger 2e-14
+  Double hull  lag 180°  standing      2.6e-09 to      2379 V, formula peak      2375 V;  Q   9410, stored 0.0397 J, ledger 1e-09
+  Pais cavity  lag   0°  standing        7.924 to 1.489e+05 V, formula peak 1.488e+05 V;  Q 1.478e+04, stored 6.17 J, ledger 8e-10
+
+double_hull's vacuum check (as-received copper) carried to both hulls, 4 launchers
+  Double hull  f·d  3.77 MHz·m: worst growth 2 per impact at 773 V on the way to 2379 V; 500 V of steady bias between the walls clears it
+  Pais cavity  f·d  19.1 MHz·m: worst growth 1.94 per impact at 6140 V on the way to 1.489e+05 V; 5000 V of steady bias between the walls clears it

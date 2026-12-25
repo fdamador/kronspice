@@ -42,6 +42,38 @@ func TestLorentzGradeSelection(t *testing.T) {
 	}
 }
 
+// The tensor form ½(F·Q̂ + Q̄·F†) with Q = ε∫J dV equals the dyon's vector
+// force and power for q and q_m together, with different velocities, and
+// has no grade 2 or 3 left over.
+func TestLorentzTensor(t *testing.T) {
+	r := rand.New(rand.NewSource(63))
+	c := SpeedOfLight
+	for n := 0; n < 2000; n++ {
+		e, b, v, vm := rvec(r, 1e3), rvec(r, 1e-5), rvec(r, 0.1*c), rvec(r, 0.1*c)
+		q, qm := r.NormFloat64()*1e-6, r.NormFloat64()*1e2
+		F, Q := FieldMV(e, b), SourceQ(q, qm, v, vm)
+		f, p := LorentzTensor(F, Q)
+		fe, pe := LorentzVector(q, v, e, b)
+		fm, pm := MagneticLorentzVector(qm, vm, e, b)
+		want := add3(fe, fm)
+		if d := norm3(sub3(f, want)); d > 1e-12*(norm3(fe)+norm3(fm)) {
+			t.Fatalf("force %v, want %v", f, want)
+		}
+		scale := math.Abs(q)*norm3(e)*norm3(v) + math.Abs(qm)*norm3(b)*norm3(vm)
+		if math.Abs(p-pe-pm) > 1e-12*scale {
+			t.Fatalf("power %g, want %g", p, pe+pm)
+		}
+		m := F.Mul(Q.GradeInvolution()).Add(Q.GradeInvolution().Reverse().Mul(F.Reverse()))
+		if g := m.Grade(2).Add(m.Grade(3)); g != g.Scale(0) {
+			for _, x := range g {
+				if math.Abs(x) > 1e-12*c*(norm3(fe)+norm3(fm)+scale) {
+					t.Fatalf("grade 2/3 left over: %v", g)
+				}
+			}
+		}
+	}
+}
+
 // Electric–magnetic duality: the force on a dyon is invariant under the
 // duality rotation of fields and charges (Jackson eq. 6.151), and the
 // rotation by π/2 maps the electric pair onto the magnetic pair.

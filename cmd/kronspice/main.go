@@ -24,8 +24,6 @@
 package main
 
 import (
-	"context"
-	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -35,9 +33,9 @@ import (
 
 	"github.com/fdamador/kronspice/analysis"
 	"github.com/fdamador/kronspice/circuit"
-	"github.com/fdamador/kronspice/em"
 	"github.com/fdamador/kronspice/netlist"
 	"github.com/fdamador/kronspice/output"
+	"github.com/fdamador/kronspice/simrun"
 	"github.com/fdamador/kronspice/solver"
 )
 
@@ -278,28 +276,5 @@ func writeSmithFiles(sr *output.SmithResult, opt options) error {
 	return write(opt.smithCSV, func(w io.Writer) error { return output.WriteSmithCSV(w, sr) })
 }
 
-// errorClass names an error's class with the same words evo.Penalty uses
-// for its penalty classes (CLAUDE.md §4), plus "syntax" for netlist errors,
-// so a caller can branch on the class instead of the message.
-func errorClass(err error) string {
-	switch {
-	case errors.Is(err, netlist.ErrSyntax), errors.Is(err, netlist.ErrBadValue):
-		return "syntax"
-	case errors.Is(err, context.DeadlineExceeded), errors.Is(err, context.Canceled):
-		return "timeout"
-	case errors.Is(err, em.ErrLedgerResidual):
-		return "ledger"
-	case errors.Is(err, analysis.ErrNoConvergence), errors.Is(err, analysis.ErrTimestepTooSmall), errors.Is(err, analysis.ErrTooManySteps):
-		return "no-convergence"
-	case errors.Is(err, solver.ErrSingularMatrix), errors.Is(err, solver.ErrNonFinite):
-		return "singular"
-	case errors.Is(err, circuit.ErrNoGround), errors.Is(err, circuit.ErrFloatingNode), errors.Is(err, circuit.ErrBadValue),
-		errors.Is(err, circuit.ErrBadModel), errors.Is(err, circuit.ErrSelfConnected), errors.Is(err, circuit.ErrDuplicateName),
-		errors.Is(err, circuit.ErrUnknownKind), errors.Is(err, circuit.ErrEmptyCircuit), errors.Is(err, circuit.ErrTooLarge),
-		errors.Is(err, circuit.ErrBadWaveform), errors.Is(err, em.ErrNotQuasiStatic), errors.Is(err, em.ErrOutsideModelValidity),
-		errors.Is(err, analysis.ErrBadACSpec), errors.Is(err, analysis.ErrBadDCSpec), errors.Is(err, analysis.ErrBadTranSpec),
-		errors.Is(err, analysis.ErrUnknownSource), errors.Is(err, analysis.ErrUnknownNode), errors.Is(err, analysis.ErrBadReference):
-		return "invalid"
-	}
-	return "error"
-}
+// errorClass names an error's class (simrun.ErrorClass).
+func errorClass(err error) string { return simrun.ErrorClass(err) }
