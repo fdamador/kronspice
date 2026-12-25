@@ -5,9 +5,10 @@
     python examples/pais_cavity/viz/make_report.py examples/pais_cavity/pais_cavity_report.pdf
 
 Numbers come from examples/pais_cavity/run_output.txt (the program's output),
-README.md, doc/pais-us10144532-comparison.md (the patent's claims and figures)
-and export/pais_ring_4emitters_results.md (torn against full solve). The
-figure is viz/thrust_diagram.py's. Layout from internal/pdfreport/kronreport.py.
+run_output_resonators.txt, README.md, doc/pais-us10144532-comparison.md (the
+patent's claims and figures) and export/pais_ring_4emitters_results.md (torn
+against full solve). The figures are viz/resonators.py's and
+viz/thrust_diagram.py's. Layout from internal/pdfreport/kronreport.py.
 """
 import os
 import sys
@@ -37,6 +38,8 @@ def build(out):
         "<b>Ledger closes:</b> input power equals wall loss to 2.5×10<super>−10</super>.",
         "<b>1 MW into four in-phase emitters</b> stores 6.167 J at Q 1.477×10<super>4</super>, with 148.9 kV and "
         "2.978 MV/m at most.",
+        "<b>4, 6 or 8 resonators round the edge</b> sharing the same 1 MW store the same energy: 4 or 8 make a standing "
+        "wave (148.9 kV at the peak), 6 make one that runs round the edge (105.3 kV).",
         "<b>Sectional steering does not work on a high-Q ring:</b> energy fed into one section fills the ring evenly "
         "(0.250 per quadrant) on or off resonance; only a lossy ring (Q 7.422) keeps 0.817 of it near the emitter.",
         "<b>The patent's figures exceed physical limits:</b> σ = 1 C/m² needs 1.13×10<super>11</super> V/m (wall "
@@ -118,6 +121,33 @@ def build(out):
         "Driving between modes (case C) does not steer the energy either; it only lowers the power the ring accepts, "
         "to 0.1845 W at the same current.",
     ])
+
+    r.h2("The microwave resonators round the edge of the ship")
+    r.p("The emitters are drawn as 4, 6 and 8 microwave resonators spaced evenly round the edge and sharing 1 MW "
+        "(<i>-resonators</i>, resonators.go, run_output_resonators.txt). Each fires as the wave from the last one arrives. "
+        "The 16 waves round the ring divide evenly by 4 and by 8, so those resonators fire together and the wave stands "
+        "still. They do not divide by 6: fed together, 6 resonators cancel (2×10<super>−7</super> of the energy), and fed "
+        "240° apart they send the wave round the edge.")
+    r.table([
+        ["resonators", "timing", "wave", "voltage across the cavity", "power each", "stored energy"],
+        ["4, 90° apart", "together", "standing", "0 to 148.9 kV", "250 kW", "6.167 J"],
+        ["6, 60° apart", "240° after the last", "travelling", "105.2 to 105.3 kV", "166.7 kW", "6.166 J"],
+        ["8, 45° apart", "together", "standing", "0 to 148.9 kV", "125 kW", "6.167 J"],
+    ], [0.14, 0.18, 0.14, 0.24, 0.14, 0.16])
+    r.figure(os.path.join(HERE, "resonators.png"), "The Pais ship with 4, 6 and 8 microwave resonators (gold) round its "
+             "edge. The colours are the simulated voltage across the cavity; the hull and the resonators' shape are an "
+             "illustration. Animation: examples/pais_cavity/viz/resonators.gif.")
+    r.gif_frames(os.path.join(HERE, "resonators.gif"),
+                 [("4 resonators", (36, 324, 352, 614)), ("6 resonators", (394, 324, 710, 614))],
+                 [("start", 0), ("1/8 cycle", 1 / 8), ("1/4 cycle", 1 / 4), ("3/8 cycle", 3 / 8)],
+                 "Four instants of resonators.gif, seen from above. With 4 resonators the bands fade and change sign in "
+                 "place; with 6 they keep their strength and move round the edge.")
+    r.p("The resonators do the same job as the towers of examples/ring_towers and the radiators of examples/double_hull; "
+        "examples/three_rings shows the three side by side. It also carries double_hull's vacuum check to this cavity: with "
+        "as-received copper walls in vacuum, an electron avalanche (multipactor) would grow by up to 1.94 per impact near "
+        "6.1 kV, on the way to 148.9 kV, and about 5 kV of steady voltage between the walls stops it (3 kV does not). "
+        "The patent's xenon filling breaks down in another way, which this check does not cover. A closed cavity gives no "
+        "net push on the ship with any number of resonators.")
 
     r.h2("The patent's figures against physical ceilings (copper case, 1 MW scaling)")
     r.table([
@@ -203,6 +233,7 @@ def build(out):
 
     r.h1("Reproducing the results")
     r.code("go run ./examples/pais_cavity\n"
+           "go run ./examples/pais_cavity -resonators   # 4, 6 and 8 resonators round the edge\n"
            "go run ./examples/pais_cavity -dyon   # hypothetical: the ship as q and q_m\n"
            "go test ./examples/pais_cavity\n"
            "KRONSPICE_EXPORT=1 go test ./examples/pais_cavity -run TestExport   # export/ sheet for case A")
