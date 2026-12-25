@@ -39,6 +39,9 @@ The patent gives no wall gap, height, voltage or drive power.
 
 So the Pais hull is the `double_hull` circuit: the closed ring
 transmission line of `ring_towers`, at craft scale and microwave frequency.
+`examples/three_rings` solves the three with one program, launchers timed by
+one rule, and carries `double_hull`'s vacuum check to this cavity (5 kV of bias
+clears it).
 
 ## Kron analysis
 

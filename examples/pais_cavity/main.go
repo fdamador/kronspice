@@ -40,13 +40,16 @@
 // is the twin.
 //
 //	go run ./examples/pais_cavity
+//	go run ./examples/pais_cavity -dyon   # hypothetical: dyon.go
 package main
 
 import (
+	"flag"
 	"fmt"
 	"log"
 	"math"
 	"math/cmplx"
+	"os"
 	"strings"
 
 	"github.com/fdamador/kronspice/analysis"
@@ -342,6 +345,53 @@ func Debye(theta float64) float64 { return kB * theta / hP }
 
 func main() {
 	log.SetFlags(0)
+	dyon := flag.Bool("dyon", false, "hypothetical: the ship as an electric and magnetic charge with a magnet at the disc's centre (dyon.go)")
+	resonators := flag.Bool("resonators", false, "print 4, 6 and 8 microwave resonators round the ship's edge (resonators.go)")
+	resonatorsJSON := flag.Bool("resonators-json", false, "print them as JSON for viz/resonators.py")
+	fieldPush := flag.Bool("fieldpush", false, "print the steady push on the planets' and the Sun's fields without gas (fieldpush.go)")
+	gasPush := flag.Bool("gaspush", false, "print the one-way force of both designs on a conducting gas, and the power to hover (gaspush.go)")
+	magRod := flag.Bool("magrod", false, "print the inverse: a magnetic rod with capacitor plates round it, E×B against timing (magrod.go)")
+	poleCoil := flag.Bool("polecoil", false, "print a charged pole with a coil round it: E×B, field momentum and net force (polecoil.go)")
+	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
+	flag.Parse()
+	if *resonators || *resonatorsJSON {
+		f := writeResonators
+		if *resonatorsJSON {
+			f = writeResonatorsJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if *fieldPush {
+		writeFieldPush(os.Stdout)
+		return
+	}
+	if *gasPush {
+		writeGasPush(os.Stdout)
+		return
+	}
+	if *magRod {
+		writeMagRod(os.Stdout)
+		return
+	}
+	if *poleCoil {
+		writePoleCoil(os.Stdout)
+		return
+	}
+	if *thrust {
+		if err := writeThrust(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+	if *dyon {
+		if err := runDyon(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	g := Default
 	f := g.Freq()
 	fmt.Printf("US 10,144,532 B2 annular cavity — Kron (Happ two-level) analysis\n")

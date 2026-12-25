@@ -5,7 +5,7 @@ craft's hull can be a waveguide. The design notes of
 [doc/em-push-pull.md](../doc/em-push-pull.md) set one rule for every such
 design: beside the energy ledger it carries a **momentum ledger**, so that
 any net force shows where its momentum goes, as any net energy shows where
-it comes from (CLAUDE.md §3f). This chapter runs five examples under that
+it comes from (CLAUDE.md §3f). This chapter runs its examples under that
 rule: the electrodynamic tether as generator and thruster
 ([tether](../examples/tether)), the same wire coiled up
 ([coiled_tether](../examples/coiled_tether)), towers driving standing waves
@@ -243,6 +243,20 @@ way up and under Kilpatrick, is a 0.470 m gap at mode 1 (9.09 MHz,
 Q 21,729), 451 W of RF and 12,496 V of bias, giving 19,963 V peak; its
 ledger reads 451.0 W = wall loss 448.3 W + feed 2.7 W.
 
+The Pais ship's edge cavity ([pais_cavity](../examples/pais_cavity), chapter
+10) is this gap again at 2 m radius and 381 MHz, with microwave resonators for
+radiators. [three_rings](../examples/three_rings) drives the towers, the
+double hull and the Pais cavity alike. With n waves round the ring and M
+launchers each lags the last by n·360°/M; a lag of 0° or 180° gives a standing
+wave, any other a travelling one:
+
+![One ring, three examples](../examples/three_rings/viz/three_rings.png)
+
+The same amplitude formula gives all three peaks (3.15 V, 2,379 V and
+148.9 kV standing), and the vacuum check asks 5 kV of bias of the Pais cavity
+against 500 V here. The rings are not coupled to each other, and none of them
+pushes a ship.
+
 ## 8.6 One rotor in three gravitational fields
 
 The last example leaves circuits for the frame they sit in. Three
@@ -322,7 +336,24 @@ profile instead of a fit. The dynamo reaches the air through cosmic-ray
 shielding of its conductivity, and every layer keeps its own channel in
 one ledger.
 
-## 8.8 What to keep
+## 8.8 The Tesla ship
+
+[tesla_ship](../examples/tesla_ship) puts a Tesla coil in the craft as its
+centre column. The coil stands on three switched quartz layers of capacitor
+plates over the whole underside, with a 20 kW plasma globe and a primary at
+each end:
+
+![The Tesla ship](../examples/tesla_ship/viz/ship_cutaway.png)
+
+The lit globe is a matched load, so voltage and current stay in step and
+E×B/μ₀ in the column flows one way: 19.96 kW on average upward with the top
+globe lit, 19.89 kW downward with the bottom one. Changing over to a cold
+globe takes about 0.2 s. The momentum ledger decides what that means: the
+energy moves inside the ship, F = −dG/dt, and in vacuum the mean force on the
+ship is zero. Studies beside the design ask what a dynamo in the floor plates,
+three phased coils charging the hull, and a megavolt on the coil would take.
+
+## 8.9 What to keep
 
 - A net force needs a momentum ledger as a net energy needs an energy
   ledger. The tether's drag is paid by the orbit, its thrust by the
@@ -351,8 +382,10 @@ go run ./examples/tether
 go run ./examples/coiled_tether
 go run ./examples/ring_towers
 go run ./examples/double_hull
+go run ./examples/three_rings
 go run ./examples/machine_spacetime
 go run ./examples/earth_machine
+go run ./examples/tesla_ship
 go test ./examples/tether ./examples/coiled_tether ./examples/machine_spacetime ./spacetime
 ```
 

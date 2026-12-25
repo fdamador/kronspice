@@ -1,0 +1,29 @@
+A plasma ball and a primary at each end, one ball lit at a time; all three quartz layers, 9.654 nF
+  both balls alike: 168 turns, 989 pF, 20 kW, held near 8180 K
+  up,   top ball lit, bottom primary on: flow -0.000 to +39.884 kW, mean +19.94; largest against it anywhere 0.0029 kW; primary puts in 20.00 kW, ball takes 19.27 kW; reflected wave 0.81 %
+  down, bottom ball lit, top primary on: flow -39.795 to +0.003 kW, mean -19.90; largest against it anywhere 0.004 kW; primary puts in 20.00 kW, ball takes 19.27 kW; reflected wave 0.76 %
+
+change-over: up, down from 100 ms, up again from 600 ms; igniter 20 kW to 6500 K, primaries off meanwhile
+    99 ms up      : top ball  8176 K, bottom ball   301 K; flow   -0.00 to  +39.88 kW, mean  +19.94
+   150 ms lighting: top ball  6402 K, bottom ball   772 K; flow   +0.00 to   +0.00 kW, mean   +0.00
+   300 ms down    : top ball  4471 K, bottom ball  8042 K; flow  -39.77 to   +0.09 kW, mean  -19.84
+   340 ms down    : top ball  4180 K, bottom ball  8176 K; flow  -39.79 to   +0.00 kW, mean  -19.90
+   350 ms down    : top ball  4115 K, bottom ball  8176 K; flow  -39.79 to   +0.00 kW, mean  -19.90
+   380 ms down    : top ball  3936 K, bottom ball  8176 K; flow  -39.79 to   +0.00 kW, mean  -19.90
+   599 ms down    : top ball  3069 K, bottom ball  8176 K; flow  -39.79 to   +0.00 kW, mean  -19.90
+   800 ms up      : top ball  8176 K, bottom ball  4471 K; flow   -0.00 to  +39.88 kW, mean  +19.94
+  1099 ms up      : top ball  8176 K, bottom ball  3069 K; flow   -0.00 to  +39.88 kW, mean  +19.94
+  change-over 1: igniter takes 169 ms; flow above 95 % of 20 kW after 192 ms; one-way (under 1 % back) after 198 ms
+  change-over 2: igniter takes 45 ms; flow above 95 % of 20 kW after 67 ms; one-way (under 1 % back) after 64 ms
+  igniter time from cold against its power: 5 kW 808 ms; 10 kW 353 ms; 20 kW 169 ms; 50 kW 66 ms; 100 kW 33 ms;
+  a ball switched off is still at 6500 K after 46 ms: swapping back before that needs no igniter
+
+sharing the load: primary at the foot, both balls lit (after 0.5 s)
+  balls made for 10 kW: 152 turns, 1.18e+03 pF, 7795 K; coil at 19.5 kV
+  made for 10 kW each, coil at 19.5 kV: top 7791 K 9.60 kW, bottom 7794 K 9.65 kW; primary puts in 20.00 kW at 19.5 kV; flow -0.00 to +19.97 kW, mean +9.99
+  the 20 kW balls at 19.5 kV: top 7908 K 11.64 kW, bottom 7618 K 7.53 kW; primary puts in 19.95 kW at 20.3 kV; flow -0.01 to +24.19 kW, mean +12.09
+
+all of the load at the foot, beside the primary, top open
+  the open coil is at its quarter wave: 254 Ω at the foot against the ball's 19057 Ω, so it takes the current
+  same primary: foot at 0.731 kV, ball gets 14 W of the 20 kW it needs and goes out; flow at the deck -34.7 to +34.9 kW, mean 0.115 kW (lost in the winding above); top at 54.8 kV
+  holding the foot at 27.6 kV to keep the ball lit: 108 A, top at 2.07 MV, 0.44 MW lost in the winding

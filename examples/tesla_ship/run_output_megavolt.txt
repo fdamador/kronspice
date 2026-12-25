@@ -1,0 +1,46 @@
+The ship's Tesla coil at a megavolt and more
+
+1. The present coil at 20 kW (1.906e+04 Ω, 75.68 kHz, Q 200)
+  globe lit (matched): 27.6 kV; globe off, top open: 441 kV
+  the copper alone (2.4 mm wire) would allow Q 526 and 715 kV
+
+2. Top voltage wanted, top open
+  primary: 4 turns, 0.95 m across, 18.7 µH, series capacitor 0.237 µF
+  0.5 MV: 25.62 kW (formula 25.76; at Q 526 9.79); foot 26.1 A; primary 1.53 kV, 33.5 A peak at 75.84 kHz; 0.72 kV between turns; quartz 77.9 V
+  1.0 MV: 102.5 kW (formula 103; at Q 526 39.2); foot 52.1 A; primary 3.06 kV, 67 A peak at 75.84 kHz; 1.4 kV between turns; quartz 156 V
+  1.5 MV: 230.5 kW (formula 231.8; at Q 526 88.1); foot 78.2 A; primary 4.59 kV, 101 A peak at 75.84 kHz; 2.1 kV between turns; quartz 234 V
+  2.0 MV: 409.8 kW (formula 412.1; at Q 526 157); foot 104 A; primary 6.11 kV, 134 A peak at 75.84 kHz; 2.9 kV between turns; quartz 311 V
+  the voltage goes as √power: twice the volts take four times the power
+
+3. The globe at 1 MV
+  matched globe, E×B always up: 26.2 MW in the globe (27.9 MW in), flow -0.00704 to 52 MW
+  a 20 kW globe made to take only that at 1 MV (25 MΩ): 122 kW in, flow -9.26 to +9.4 MW: up and down again
+
+4. Build-up from rest with the primary held at 67 A (kronspice)
+  63 % after 0.85 ms (Q/πf = 0.84), 95 % after 2.54 ms, 0.9992 MV at 6 ms; books 1.8e-04
+
+5. What breaks down first, inside (air 3 MV/m, wire ridges double the field)
+  winding to the cabin's sleeve, 0.75 m: 7.28 MV/m at 1 MV; plain air gives way at 412 kV
+  winding to the hull below the deck, 4.9 m: 1.1 MV/m at the deck (409 kV there)
+  between turns: 1.4 MV/m in the 1.1 mm between wires
+  plain air at half its strength would need a sleeve of 3.62 m radius round a coil of 1.33 m; the cabin's floor is 2.95 m
+  the sleeve sealed with dry air at 10 bar: holds up to 2.06 MV, 2.1 times 1 MV; 49 kg of air
+  top cap, a 0.78 m ball in the 1.56 m dome: 5.13 MV/m at 1 MV; plain air gives way at 585 kV, 10 bar at 2.93 MV
+  the idle top primary, 0.475 m from the axis: 12.5 MV/m on the winding at 1 MV if it stays grounded there, so it has to come out or float
+
+6. The hull, charged through a rectifier
+  1 MV: q 0.552 mC, 276 J, 0.276 MV/m at the rim; air glows above 18.4 km; fair-weather lift 0.055 N of 9.807e+04; hover needs 981 C
+  2 MV: q 1.1 mC, 1.1e+03 J, 0.551 MV/m at the rim; air glows above 14.0 km; fair-weather lift 0.11 N of 9.807e+04; hover needs 981 C
+  sea-level air holds 10.9 MV on a smooth hull; the rectifier must block twice the voltage
+  air drains 1 % in 4.4 s: a burst of 10 ms at 103 kW every 4.4 s keeps it, 0.23 kW on average
+  low orbit, hull negative (O+ ions)    1 MV leaks 5.33 A, 5.33e+03 kW
+  low orbit, hull positive (electrons)  1 MV leaks 396 A, 3.96e+05 kW
+  solar wind, hull negative (protons)   1 MV leaks 0.0297 A, 29.7 kW
+  solar wind, hull positive (electrons) 1 MV leaks 7.1 A, 7.1e+03 kW
+
+7. Three coils
+  tops at 1 MV: 250 kW together; hull at 1 MV: 264 kW (the circuit scales exactly with its drive)
+  hull at 95 % after 8.1 ms
+  winding field 3.32 MV/m at 1 MV
+  the drawn hull is 5.62 m high at 2.5 m from the axis and the cabin deck 4.07 m: 5 m coils do not fit under the cabin
+  2.2 m coils with 1.2 m balls on top, 1.09 m from the deck to the ball's centre: 3.29 MV/m at 1 MV; plain air gives way at 910 kV

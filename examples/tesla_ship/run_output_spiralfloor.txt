@@ -1,0 +1,51 @@
+Floor plates cut into spiral arms, beside the flat design; 75.68 kHz, winding's foot 1.72 m above the hull skin
+  flat, up  : foot 1.449 A, plates at 4.339 V; flow +19.96 kW (-0.000166 to +39.9); ball 19.843 kW
+     lost in the metal: circling currents in the top, middle, lower plate and hull skin 0.484, 0.00573, 1.98e-05, 6.11e-08 mW, rest of the hull 872 mW; current along the plates 0.0229 mW; books 9.5e-14 of the input
+  flat, down: foot 1.443 A, plates at 4.322 V; flow -19.89 kW (-39.8 to +9.51e-06); ball 19.843 kW
+     lost in the metal: circling currents in the top, middle, lower plate and hull skin 30.8, 0.361, 0.00134, 7.99e-05 mW, rest of the hull 873 mW; current along the plates 0.0227 mW; books 8.9e-14 of the input
+     open top: 75.690 kHz with all switches closed (step-up 254), 76.087 kHz with S-15 alone (252); range 0.52 %
+   +0.25 turns, up  : plates at  4.293 V; coil puts 0.0436 V on the top plate's arms, arms put 0.0365 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.872 W
+   +0.25 turns, down: plates at  4.299 V; coil puts 0.189 V on the top plate's arms, arms put 0.0363 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.892 W
+     open top: 75.689 kHz with all switches closed (step-up 254), 76.086 kHz with S-15 alone (252); range 0.52 %
+   -0.25 turns, up  : plates at  4.365 V; coil puts 0.0436 V on the top plate's arms, arms put 0.0364 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.872 W
+   -0.25 turns, down: plates at  4.331 V; coil puts 0.189 V on the top plate's arms, arms put 0.0363 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.892 W
+     open top: 75.689 kHz with all switches closed (step-up 254), 76.086 kHz with S-15 alone (252); range 0.52 %
+   +1.00 turns, up  : plates at  4.046 V; coil puts 0.175 V on the top plate's arms, arms put 0.146 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.873 W
+   +1.00 turns, down: plates at  4.157 V; coil puts 0.758 V on the top plate's arms, arms put 0.146 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.892 W
+     open top: 75.688 kHz with all switches closed (step-up 254), 76.086 kHz with S-15 alone (252); range 0.53 %
+   -1.00 turns, up  : plates at  4.334 V; coil puts 0.175 V on the top plate's arms, arms put 0.146 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.872 W
+   -1.00 turns, down: plates at  4.285 V; coil puts 0.758 V on the top plate's arms, arms put 0.145 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.892 W
+     open top: 75.689 kHz with all switches closed (step-up 254), 76.086 kHz with S-15 alone (252); range 0.52 %
+   +3.00 turns, up  : plates at  2.539 V; coil puts 0.524 V on the top plate's arms, arms put 0.448 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.876 W
+   +3.00 turns, down: plates at  3.367 V; coil puts 2.27 V on the top plate's arms, arms put 0.445 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.895 W
+     open top: 75.685 kHz with all switches closed (step-up 254), 76.084 kHz with S-15 alone (252); range 0.53 %
+   -3.00 turns, up  : plates at  3.415 V; coil puts 0.524 V on the top plate's arms, arms put 0.442 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.874 W
+   -3.00 turns, down: plates at  3.701 V; coil puts 2.27 V on the top plate's arms, arms put 0.442 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.894 W
+     open top: 75.688 kHz with all switches closed (step-up 254), 76.086 kHz with S-15 alone (252); range 0.53 %
+  +10.00 turns, up  : plates at  16.89 V; coil puts 1.74 V on the top plate's arms, arms put 1.9 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.927 W
+  +10.00 turns, down: plates at  17.66 V; coil puts 7.58 V on the top plate's arms, arms put 1.88 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.944 W
+     open top: 75.649 kHz with all switches closed (step-up 253), 76.075 kHz with S-15 alone (252); range 0.56 %
+  -10.00 turns, up  : plates at  13.23 V; coil puts 1.75 V on the top plate's arms, arms put 1.82 V on the coil; flow +19.956 kW; ball 19.843 kW; lost in the floor and hull 0.915 W
+  -10.00 turns, down: plates at  16.21 V; coil puts 7.58 V on the top plate's arms, arms put 1.84 V on the coil; flow -19.886 kW; ball 19.843 kW; lost in the floor and hull 0.938 W
+     open top: 75.662 kHz with all switches closed (step-up 253), 76.081 kHz with S-15 alone (252); range 0.55 %
+  +20.00 turns, up  : plates at  126.3 V; coil puts 3.49 V on the top plate's arms, arms put 6.37 V on the coil; flow +19.953 kW; ball 19.84 kW; lost in the floor and hull 3.74 W
+  +20.00 turns, down: plates at  124.9 V; coil puts 15.1 V on the top plate's arms, arms put 6.36 V on the coil; flow -19.886 kW; ball 19.84 kW; lost in the floor and hull 3.7 W
+     open top: 75.906 kHz with all switches closed (step-up 244), 76.049 kHz with S-15 alone (252); range 0.19 %
+  -20.00 turns, up  : plates at  114.5 V; coil puts 3.49 V on the top plate's arms, arms put 5.57 V on the coil; flow +19.954 kW; ball 19.84 kW; lost in the floor and hull 3.25 W
+  -20.00 turns, down: plates at  119.4 V; coil puts 15.1 V on the top plate's arms, arms put 5.96 V on the coil; flow -19.886 kW; ball 19.84 kW; lost in the floor and hull 3.47 W
+     open top: 75.867 kHz with all switches closed (step-up 246), 76.061 kHz with S-15 alone (252); range 0.26 %
+  +30.00 turns, up  : plates at  81.55 V; coil puts 5.23 V on the top plate's arms, arms put 1.08 V on the coil; flow +19.953 kW; ball 19.84 kW; lost in the floor and hull 4.01 W
+  +30.00 turns, down: plates at  82.83 V; coil puts 22.7 V on the top plate's arms, arms put 1.07 V on the coil; flow -19.886 kW; ball 19.84 kW; lost in the floor and hull 4.06 W
+     open top: 75.544 kHz with all switches closed (step-up 244), 76.006 kHz with S-15 alone (252); range 0.61 %
+  -30.00 turns, up  : plates at  83.54 V; coil puts 5.23 V on the top plate's arms, arms put 0.919 V on the coil; flow +19.953 kW; ball 19.84 kW; lost in the floor and hull 4.02 W
+  -30.00 turns, down: plates at  82.37 V; coil puts 22.7 V on the top plate's arms, arms put 0.973 V on the coil; flow -19.886 kW; ball 19.84 kW; lost in the floor and hull 4 W
+     open top: 75.537 kHz with all switches closed (step-up 244), 76.024 kHz with S-15 alone (252); range 0.64 %
+
+tilted plates: the displacement current goes round at most 5.4e-04 of a turn at 45° (top layer), 2.7e-03 (bottom layer)
+
+the same with the winding's foot 0.3 m above the hull skin
+   +0 turns, up: plates at 4.339 V; coil puts 0 V on the arms, arms put 0 V on the coil; flow +19.956 kW; open top 75.690 kHz; lost in the floor and hull 0.925 W
+   +1 turns, up: plates at 3.615 V; coil puts 0.693 V on the arms, arms put 0.589 V on the coil; flow +19.956 kW; open top 75.631 kHz; lost in the floor and hull 0.897 W
+   -1 turns, up: plates at 4.77 V; coil puts 0.693 V on the arms, arms put 0.581 V on the coil; flow +19.956 kW; open top 75.635 kHz; lost in the floor and hull 0.895 W
+   +3 turns, up: plates at 1.258 V; coil puts 2.08 V on the arms, arms put 1.82 V on the coil; flow +19.956 kW; open top 75.624 kHz; lost in the floor and hull 0.902 W
+   -3 turns, up: plates at 4.758 V; coil puts 2.08 V on the arms, arms put 1.74 V on the coil; flow +19.956 kW; open top 75.637 kHz; lost in the floor and hull 0.895 W
