@@ -1,0 +1,35 @@
+1. A winding round the outside of the tube (141 cases that hold together)
+  at best it gains 0.16 % of the bank: the squeezed flux stays inside the shell
+
+2. A pickup coil on the tube's axis, inside the plasma: evolved for the largest share of the shot, squeeze at most 5:1
+                                  R mm   L cm   Torr seed T     kV   bank J    out J  share %
+  bank up to   1.2 kJ, seed 1      30.5   14.4   1.16   0.29   39.7     1154     78.9     6.52
+  bank up to   1.2 kJ, seed 2      32.3   26.0   1.00   0.23   40.0     1062     77.0     6.83
+  bank up to    20 kJ, seed 1      78.4   23.2   1.04   0.21   40.0     6776    627.3     9.06
+  bank up to    20 kJ, seed 2      77.8   27.9   1.00   0.27   40.0     6755    613.3     8.70
+  chosen (rounded)                32.5   25.0   1.00   0.23   40.0     1080     77.9     6.81
+
+3. One shot of the chosen tube
+  current 121 kA; field 0.23 to 4.64 T, squeeze 4.2:1, shell stops 7.8 mm from the axis, pickup 6.2 mm; 0.749 µs in all
+  pickup: 77.9 J in its capacitor (kronspice circuit 77.9 J); 14 turns give 25.7 kV on 0.237 µF, 49.6 kA; 104 MW on average over the shot
+  bank 1080 J: left in the bank circuit 474, shell's heat 427, light 0.8, leads 20, pickup's copper 0.3; books 1e-06
+  seed coil's field 65 J, counted as spent each shot; share of the shot 6.81 %, or 11.62 % if all that is left in the bank is saved
+  how far to trust it                   out J  squeeze
+  resistivity doubled                    73.5     4.32
+  resistivity halved                     81.0     4.06
+  leads 100 nH instead of 50             57.6     4.23
+  plasma breaks up at 3:1                 6.7     3.00
+  argon, same mass of gas                 0.0     1.13
+  half the time step                     77.9     4.17
+
+4. The shot into the ship's Tesla coil (4-turn primary, kronspice)
+  globe dark: top reaches 1.36 MV in 30.3 µs (primary 24.4 kV, 2.83 kA); flow 968 J up and 954 J down in 0.4 ms: it sloshes; books 0.0003
+  the gap opened at the first peak: 1.36 MV, 1.72e+03 J up, 1.68e+03 J down
+  globe lit and matched: 70.7 J up, 0.00023 J down, 71.1 J into the globe, top 221 kV, flow up to 2.46 MW
+
+5. The whole ship on its 20 kW
+  17.5 shots a second, one every 57.2 ms, each 0.75 µs of squeeze
+  average flow up with a matched globe: 1.24 kW, against about 20 kW in the present design
+  the same 20 kW put straight into the primary's capacitor: 257 shots a second of the same 1.36 MV; the squeeze takes 14.7 times the energy
+  1.36 MV held steadily needs 191 kW (ship study's formula)
+  force: seed coil's moment 562 A·m² in the Earth's field 1.3e-08 N; all 20 kW leaving one way as light 6.7e-05 N; weight 9.807e+04 N (10 t, declared)
