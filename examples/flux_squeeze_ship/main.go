@@ -11,6 +11,8 @@
 //	go run ./examples/flux_squeeze_ship           # the design: a short tube on the floor
 //	go run ./examples/flux_squeeze_ship -column   # studied variant: a 5 m helium tube inside
 //	                                              # the Tesla coil, 20 Marx generators in oil
+//	go run ./examples/flux_squeeze_ship -marxdata examples/flux_squeeze_ship/viz/data
+//	                                              # curves of the full Marx circuit (marx.go)
 package main
 
 import (
@@ -22,9 +24,12 @@ import (
 func main() {
 	csv := flag.String("csv", "", "write the curves of one shot to this directory")
 	column := flag.Bool("column", false, "the tube inside the Tesla coil, floor to top, with helium and Marx generators (column.go)")
+	marxData := flag.String("marxdata", "", "write the full Marx circuit's curves (marx.go) to this directory for viz/plot_marx.py")
 	flag.Parse()
 	err := error(nil)
-	if *column {
+	if *marxData != "" {
+		err = writeMarxData(*marxData)
+	} else if *column {
 		err = runColumn(os.Stdout)
 	} else {
 		err = runShip(os.Stdout, *csv)
