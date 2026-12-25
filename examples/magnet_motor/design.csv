@@ -1,0 +1,48 @@
+# kronspice magnet_motor design file: one row per parameter, edit the value column only.
+# Run: go run ./examples/magnet_motor -design design.csv -results results.csv
+name,value,unit,description
+supply_voltage,120,V rms,supply: mains voltage
+supply_frequency,60,Hz,supply: mains frequency
+motor_stator_L,0.25,H,motor: main stator winding self-inductance (Hoffmann 1949)
+motor_mutual_M,0.23,H,motor: stator–rotor mutual inductance (must be < sqrt(Ls·Lr))
+motor_rotor_L,0.25,H,motor: rotor coil self-inductance
+motor_stator_R,2,ohm,motor: main stator winding resistance
+motor_rotor_R,3,ohm,motor: rotor coil resistance
+motor_aux_turns_ratio,1,,motor: auxiliary winding turns ÷ main winding turns
+motor_aux_R,4,ohm,motor: auxiliary winding resistance
+motor_run_capacitor,20,uF,motor: run capacitor in the auxiliary winding
+motor_rotor_inertia,0.001,kg·m²,motor: drive motor rotor inertia
+shaft_friction,0.0001,N·m·s,"motor: viscous friction of the whole shaft (bearings, windage)"
+A_rotor_diameter,80,mm,generator A: outer diameter of A's magnet ring (12 magnets)
+A_stack_length,30,mm,generator A: axial length of A's magnets and teeth
+A_magnet_thickness,5,mm,generator A: radial thickness of A's magnets
+A_air_gap,1,mm,generator A: air gap between A's magnets and the stator teeth
+A_tooth_face_fraction,0.8,,generator A: tooth face width ÷ pole pitch
+A_cogging_factor,0.01,,generator A: cogging energy ÷ gap field energy (slot opening)
+coil_turns,30,turns,coils: turns on each of the 12 coils (coils in series)
+coil_slot_area,60,mm²,coils: winding window for one coil
+coil_fill_factor,0.4,,coils: copper ÷ winding window (wire size = area·fill ÷ turns)
+coil_end_turn_factor,1.2,,coils: mean turn length ÷ 2(tooth width + stack length)
+coil_inductance_swing,0.1,,coils: coil inductance swing with tooth alignment ÷ mean inductance
+wire_resistivity,1.72e-08,ohm·m,coils: coil wire resistivity (copper 1.72e-8)
+load_resistance,1000,ohm,coils: resistor load on the coil string
+B_fitted,1,0/1,"stage B: 1 = repelling stage B on the shaft, 0 = removed"
+B_ring_diameter,80,mm,stage B: outer diameter of B's rotor magnet ring (12 magnets)
+B_stack_length,30,mm,stage B: axial length of B's magnets
+B_magnet_thickness,5,mm,stage B: thickness of B's magnets (rotor and stator alike)
+B_spacing,10,mm,stage B: spacing between B's rotor and stator magnets
+B_phase,0,deg,"stage B: shaft angle where B's like poles face, relative to A"
+B_cam_swing,0,mm,stage B: spacing swing by a cam on the shaft (0 = fixed spacing)
+B_cam_phase,0,deg,stage B: shaft angle of the cam's widest spacing
+back_iron_fraction,1,,rotor build: steel back-iron ring thickness ÷ magnet thickness
+shaft_diameter,16,mm,rotor build: shaft (hub) diameter; spokes run from here to the back iron
+spokes,0,count,rotor build: steel spokes per rotor (0 = not counted in the inertia)
+spoke_width,10,mm,rotor build: spoke width (tangential)
+spoke_thickness,5,mm,rotor build: spoke thickness (along the shaft)
+magnet_remanence,1.3,T,materials: magnet remanence Br (NdFeB N42: 1.30)
+magnet_recoil_permeability,1.05,,materials: magnet recoil permeability
+magnet_density,7500,kg/m³,materials: magnet density
+steel_density,7850,kg/m³,"materials: steel density (back iron, spokes)"
+sim_settle,0.6,s,simulation: time run from the running speed before measuring
+sim_measure,0.5,s,simulation: measuring window (meters are whole turns inside it)
+sim_points_per_cycle,400,count,simulation: time points per supply cycle

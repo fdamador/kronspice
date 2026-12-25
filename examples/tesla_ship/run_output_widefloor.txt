@@ -1,0 +1,67 @@
+Three quartz layers over the whole underside: radius 5.9 m in a hull floor of 6 m; 0.0032 of a wavelength in quartz
+  top    layer: 109.4 m² (was 1), 10 mm, 435.7 nF (was 3.984), 2.41 t of quartz
+      S-7   15.62 m², 62.25 nF
+      S-8   15.62 m², 62.25 nF
+      S-9   15.62 m², 62.25 nF
+      S-4   15.62 m², 62.25 nF
+      S-10  15.62 m², 62.25 nF
+      S-11  15.62 m², 62.25 nF
+      S-12  15.62 m², 62.25 nF
+  middle layer: 109.4 m² (was 2), 24.3 mm, 179.3 nF (was 3.279), 5.85 t of quartz
+      S-13  27.34 m², 44.83 nF
+      S-5   54.68 m², 89.66 nF
+      S-14  27.34 m², 44.83 nF
+  bottom layer: 109.4 m² (was 3), 50 mm, 87.15 nF (was 2.391), 12 t of quartz
+      S-15  16.4 m², 13.07 nF
+      S-6   76.55 m², 61 nF
+      S-16  16.4 m², 13.07 nF
+  together 702.2 nF (was 9.654), 20.3 t of quartz (was 0.46)
+
+tuning with an open top: the coil by itself 75.68 kHz (was 67.80, in the 2 m hull)
+  all 13 closed      wide    702.2 nF: 75.690 kHz (+0.01 %; formula 75.690), step-up 255
+  all 13 closed      was     9.654 nF: 68.349 kHz (+0.81 %; formula 68.350), step-up 253
+  bottom layer only  wide    87.15 nF: 75.743 kHz (+0.08 %; formula 75.743), step-up 254
+  bottom layer only  was     2.391 nF: 69.956 kHz (+3.18 %; formula 69.957), step-up 247
+  S-7 alone          wide    62.25 nF: 75.766 kHz (+0.11 %; formula 75.768), step-up 254
+  S-7 alone          was    0.5692 nF: 76.032 kHz (+12.14 %; formula 76.032), step-up 226
+  S-15 alone         wide    13.07 nF: 76.087 kHz (+0.53 %; formula 76.087), step-up 253
+  S-15 alone         was    0.3586 nF: 80.029 kHz (+18.03 %; formula 80.028), step-up 214
+  the resonance is 0.38 kHz wide
+  a switched piece of the bottom layer as strong as the old S-15 (0.359 nF) would be 0.45 m²
+
+the whole design at 20 kW
+  column: 415 turns below the deck, 724 above; 1789 m of wire; 1.45 A peak, 27.6 kV peak, 1.906e+04 Ω
+  B along the axis inside: 0.302 mT below the deck, 0.527 mT above; circling 1.16 µT at the wire, 0.29 µT at 1 m
+  E at the winding: 37.1 kV/m below the deck, 101 kV/m in the sleeve
+  quartz layers, all 13 switches closed: 702.2 nF, 0.00434 kV on them; reflected wave 0.57 %; primary puts in 20 kW, ball takes 19.29 kW; flow at the deck -0.000 to +39.91 kW, mean +19.96
+  quartz layers, S-15 alone: 13.07 nF, 0.233 kV on them; reflected wave 0.57 %; primary puts in 20 kW, ball takes 19.29 kW; flow at the deck -0.000 to +39.91 kW, mean +19.96
+
+A plasma ball and a primary at each end, one ball lit at a time; all three quartz layers, 702.2 nF
+  both balls alike: 164 turns, 842 pF, 20 kW, held near 8180 K
+  up,   top ball lit, bottom primary on: flow -0.000 to +39.911 kW, mean +19.96; largest against it anywhere 0.003 kW; primary puts in 20.00 kW, ball takes 19.29 kW; reflected wave 0.8 %
+  down, bottom ball lit, top primary on: flow -39.773 to +0.002 kW, mean -19.89; largest against it anywhere 0.0029 kW; primary puts in 20.00 kW, ball takes 19.29 kW; reflected wave 0.74 %
+
+change-over: up, down from 100 ms, up again from 600 ms; igniter 20 kW to 6500 K, primaries off meanwhile
+    99 ms up      : top ball  8176 K, bottom ball   301 K; flow   -0.00 to  +39.91 kW, mean  +19.96
+   150 ms lighting: top ball  6402 K, bottom ball   772 K; flow   +0.00 to   +0.00 kW, mean   +0.00
+   300 ms down    : top ball  4471 K, bottom ball  8055 K; flow  -39.76 to   +0.07 kW, mean  -19.85
+   340 ms down    : top ball  4180 K, bottom ball  8176 K; flow  -39.77 to   +0.00 kW, mean  -19.89
+   350 ms down    : top ball  4115 K, bottom ball  8176 K; flow  -39.77 to   +0.00 kW, mean  -19.89
+   380 ms down    : top ball  3936 K, bottom ball  8176 K; flow  -39.77 to   +0.00 kW, mean  -19.89
+   599 ms down    : top ball  3069 K, bottom ball  8176 K; flow  -39.77 to   +0.00 kW, mean  -19.89
+   800 ms up      : top ball  8176 K, bottom ball  4471 K; flow   -0.00 to  +39.91 kW, mean  +19.96
+  1099 ms up      : top ball  8176 K, bottom ball  3069 K; flow   -0.00 to  +39.91 kW, mean  +19.96
+  change-over 1: igniter takes 169 ms; flow above 95 % of 20 kW after 192 ms; one-way (under 1 % back) after 198 ms
+  change-over 2: igniter takes 45 ms; flow above 95 % of 20 kW after 67 ms; one-way (under 1 % back) after 54 ms
+  igniter time from cold against its power: 5 kW 808 ms; 10 kW 353 ms; 20 kW 169 ms; 50 kW 66 ms; 100 kW 33 ms;
+  a ball switched off is still at 6500 K after 46 ms: swapping back before that needs no igniter
+
+sharing the load: primary at the foot, both balls lit (after 0.5 s)
+  balls made for 10 kW: 150 turns, 985 pF, 7796 K; coil at 19.5 kV
+  made for 10 kW each, coil at 19.5 kV: top 7792 K 9.62 kW, bottom 7795 K 9.67 kW; primary puts in 20.00 kW at 19.5 kV; flow -0.00 to +19.99 kW, mean +9.99
+  the 20 kW balls at 19.5 kV: top 7896 K 11.39 kW, bottom 7649 K 7.84 kW; primary puts in 19.96 kW at 20.2 kV; flow -0.00 to +23.64 kW, mean +11.82
+
+all of the load at the foot, beside the primary, top open
+  the open coil is at its quarter wave: 75 Ω at the foot against the ball's 19057 Ω, so it takes the current
+  same primary: foot at 0.215 kV, ball gets 1.22 W of the 20 kW it needs and goes out; flow at the deck -29.4 to +29.7 kW, mean 0.152 kW (lost in the winding above); top at 54.8 kV
+  holding the foot at 27.6 kV to keep the ball lit: 369 A, top at 7.02 MV, 5.08 MW lost in the winding

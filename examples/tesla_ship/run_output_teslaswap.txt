@@ -1,0 +1,13 @@
+Tesla column with the primary and the load interchangeable, cabin shielded
+  deck at 2.5 m; sleeve radius 0.75 m; 200 turns/m below the deck, 290 above, so Z0 = 19.06 kΩ all along
+  quarter wave at 67.8 kHz; field at the winding inside the sleeve 3.64 MV/m at 1 MV
+
+load at the top, primary at the bottom (cycle 5)
+  E×B flow upward at the deck -0.0002199 to 52.86 MW, mean 26.17 MW
+  converter power into the column: bottom +26.25 MW, top -26.02 MW; winding loss 0.2061 MW; residual 0.00087 of the input
+
+load at the bottom, primary at the top (cycle 10)
+  E×B flow upward at the deck -52.2 to 0.002829 MW, mean -26.09 MW
+  converter power into the column: bottom -26.02 MW, top +26.25 MW; winding loss 0.2053 MW; residual 0.00085 of the input
+
+highest voltage on the column through the change-over 1009 kV
