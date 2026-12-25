@@ -1,0 +1,23 @@
+Charged pole with a coil round it (declared: pole 1 m, Q 18 µC, hull radius 2 m,
+toroidal winding r 0.2–0.5 m, z 0.3–0.9 m, 100 kA-turns, 10 kHz)
+
+mid-winding r 0.35 m: E 7.511e+05 V/m radial, B 0.05714 T round the pole
+  peak E×B/μ0 = 3.415e+10 W/m² up; mean over a cycle, in phase: half of that
+  ordinary coil instead: B along the pole, E×B circles the pole, upward part 0
+
+field momentum peak ε0∫E×B dV            1.577e-07 N·s
+force swing on the whole ship ½ωG        ±0.004953 N at 20 kHz, mean 0
+Lorentz forces: pole+hull/ωG 0.99965, winding/ωG 0.99983 (1 = balance)
+
+mean force left over = radiated momentum
+  f            P radiated     mean force     |F|c/P
+  1e+04        2.021e-07      +6.948e-24     1.03e-08
+  1e+06        20.22          +6.947e-12     0.000103
+  1e+07        2.127e+05      +6.872e-06     0.00969
+  3e+07        2.392e+07      +0.004582      0.0574
+  1e+08        1.032e+10      +1.613         0.0468
+  2e+08        3.296e+11      -125.2         0.114
+
+with a conducting gas in the winding (radial current I_r in phase with B):
+  mean force on the gas 9.163 N per kA, up; the ship gets the same, down
+  to lift 10 t (9.807e+04 N): I_r 1.07e+07 A, and the coil reversed so the gas goes down

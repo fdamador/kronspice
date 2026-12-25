@@ -9,6 +9,12 @@ the ring and on the phases. The same experiment inside a craft's double
 wall is [double_hull](../double_hull). Every joule in the ring is supplied
 by the towers and the ledger says so (CLAUDE.md §3c).
 
+**The same ring in a ship.** [double_hull](../double_hull) puts this ring
+between a craft's two hulls, and [pais_cavity](../pais_cavity) round the edge
+of the Pais ship, with 4 to 8 microwave resonators in the towers' place.
+[three_rings](../three_rings) drives all three alike and shows what carries
+over: the tower timing here is the resonator timing there.
+
 ```
 go run ./examples/ring_towers [-json out.json] [-phasors viz/launchers.json]
 go test ./examples/ring_towers
