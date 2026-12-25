@@ -626,6 +626,14 @@ stored energy while the circuit settles. Ngspice twins of both circuits
 are included. The bench test still needed is a replica with true power
 measured over whole cycles.
 
+[magnet_motor](../examples/magnet_motor) puts an AC motor, a magnet
+generator and a stage of repelling magnets on one axle, solved as one
+Kron system (H55). The idea under test is that the repelling stage can
+cancel the loaded generator's drag. Its mean torque over whole turns
+stays within ±0.012 N·m, against a load torque of 0.252 N·m, for every
+size, spacing, phase and cam tried. The books close to 0.2 % of the
+input.
+
 [forward_casimir](../examples/forward_casimir) runs Forward's 1984
 vacuum-fluctuation battery. The leaves are charged, and the Casimir pull
 closes them against a servo. One leaf pair is a Kron (q, a) system with
@@ -740,6 +748,7 @@ go run ./examples/barrett_osc
 go run ./examples/magnetostrictive_transformer
 go run ./examples/al_cell_pump -study pipes
 go run ./examples/bearden_meg
+go run ./examples/magnet_motor
 go run ./examples/forward_casimir
 go run ./examples/stanley_meyer/expansion
 go run ./examples/scalar_disc
