@@ -14,6 +14,7 @@ what is learned on one ring can be read on the others.
 go run ./examples/three_rings
 go test ./examples/three_rings
 python examples/three_rings/viz/three_rings.py
+python examples/three_rings/viz/make_report.py
 ```
 
 ## What each one is, and adds
@@ -108,6 +109,7 @@ voltages (Hatch & Williams resonance with Baglin et al. copper yield,
 | `main_test.go` | agreement with the three examples, one rule and one formula for all, the Pais bias |
 | `viz/three_rings.py`, `.gif`, `.png` | the pictures |
 | `run_output.txt` | the run above |
+| `three_rings_report.pdf` | the report, with stills of the animation (`viz/make_report.py`) |
 
 Circuit comparison with the patent's text:
 `doc/pais-us10144532-comparison.md`.
