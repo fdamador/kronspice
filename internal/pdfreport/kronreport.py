@@ -162,6 +162,37 @@ class Report:
         img.drawWidth, img.drawHeight = w, h
         self.s.append(KeepTogether([img, Paragraph(caption, CAP)]))
 
+    def gif_frames(self, path, crops, at, caption, width_frac=1.0):
+        """An animation as stills: one row per crop, one column per instant.
+
+        crops: [(row label, (left, top, right, bottom) in GIF pixels)], all the
+        same size; at: [(column label, fraction of the loop)]. A PDF does not
+        play a GIF, so name the file in the caption.
+        """
+        from io import BytesIO
+
+        from PIL import Image as PILImage, ImageDraw, ImageFont
+        gif = PILImage.open(path)
+        l, t, right, b = crops[0][1]
+        w, h, gutter, head = right - l, b - t, 26, 26
+        font = ImageFont.truetype(pdfmetrics.getFont("U").face.filename, 15)
+        sheet = PILImage.new("RGB", (gutter + w * len(at), head + h * len(crops)), "white")
+        draw = ImageDraw.Draw(sheet)
+        for j, (label, frac) in enumerate(at):
+            gif.seek(round(frac * gif.n_frames) % gif.n_frames)
+            frame = gif.convert("RGB")
+            draw.text((gutter + w * (j + 0.5), head / 2), label, fill="#1b1b1f", font=font, anchor="mm")
+            for i, (_, box) in enumerate(crops):
+                sheet.paste(frame.crop(box), (gutter + w * j, head + h * i))
+        for i, (label, _) in enumerate(crops):
+            side = PILImage.new("RGB", (h, gutter), "white")
+            ImageDraw.Draw(side).text((h / 2, gutter / 2), label, fill="#1b1b1f", font=font, anchor="mm")
+            sheet.paste(side.rotate(90, expand=True), (0, head + h * i))
+        buf = BytesIO()
+        sheet.save(buf, "PNG")
+        buf.seek(0)
+        self.figure(buf, caption, width_frac)
+
     # output
     def _footer(self, canvas, doc):
         canvas.saveState()
