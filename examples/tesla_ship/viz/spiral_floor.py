@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 """Flat and spiral floor plates beside the Tesla coil (spiralfloor.go).
 
-    python examples/pais_cavity/viz/spiral_floor.py [spiralfloor.json]
+    python examples/tesla_ship/viz/spiral_floor.py [spiralfloor.json]
 
 Without the file it runs `go run . -spiralfloor-json` (about 1.5 min).
 """

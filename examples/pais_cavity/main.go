@@ -346,34 +346,24 @@ func Debye(theta float64) float64 { return kB * theta / hP }
 func main() {
 	log.SetFlags(0)
 	dyon := flag.Bool("dyon", false, "hypothetical: the ship as an electric and magnetic charge with a magnet at the disc's centre (dyon.go)")
+	resonators := flag.Bool("resonators", false, "print 4, 6 and 8 microwave resonators round the ship's edge (resonators.go)")
+	resonatorsJSON := flag.Bool("resonators-json", false, "print them as JSON for viz/resonators.py")
 	fieldPush := flag.Bool("fieldpush", false, "print the steady push on the planets' and the Sun's fields without gas (fieldpush.go)")
 	gasPush := flag.Bool("gaspush", false, "print the one-way force of both designs on a conducting gas, and the power to hover (gaspush.go)")
 	magRod := flag.Bool("magrod", false, "print the inverse: a magnetic rod with capacitor plates round it, E×B against timing (magrod.go)")
 	poleCoil := flag.Bool("polecoil", false, "print a charged pole with a coil round it: E×B, field momentum and net force (polecoil.go)")
-	teslaCol := flag.Bool("teslacol", false, "print a Tesla transformer as the centre column on the floor plates: E×B with an open and a loaded top (teslacol.go)")
-	teslaColJSON := flag.Bool("teslacol-json", false, "print its V and I along the column as JSON for viz/teslacol_diagram.py")
-	teslaSwap := flag.Bool("teslaswap", false, "print the Tesla column with the load at the top (up), then at the bottom (down), cabin shielded (teslaswap.go)")
-	teslaSwapJSON := flag.Bool("teslaswap-json", false, "print its E×B flow against time as JSON for viz/teslacol_diagram.py")
-	teslaField := flag.Bool("teslafield", false, "print where the Tesla column's magnetic field comes from and what the floor plates' electric field does (teslafield.go)")
-	teslaFieldJSON := flag.Bool("teslafield-json", false, "print both field solutions as JSON for viz/teslafield_diagram.py")
-	teslaLayers := flag.Bool("teslalayers", false, "print the Tesla column on three switched quartz layers: how the plates tune its resonance (teslalayers.go)")
-	teslaLayersJSON := flag.Bool("teslalayers-json", false, "print the frequency spectra as JSON for viz/teslalayers_diagram.py")
-	plasmaBall := flag.Bool("plasmaball", false, "print the Tesla column with a 20 kW plasma ball as its load at the top (plasmaball.go)")
-	twoBalls := flag.Bool("twoballs", false, "print the Tesla column with a plasma ball and a primary at each end: up, down, the change-over, shared load (twoballs.go)")
-	twoBallsJSON := flag.Bool("twoballs-json", false, "print its change-over as JSON for viz/ship_cutaway.py")
-	wideFloor := flag.Bool("widefloor", false, "print the two-ball ship with the quartz layers over its whole underside (widefloor.go)")
-	spiralFloor := flag.Bool("spiralfloor", false, "print the study of floor plates cut into spiral arms (spiralfloor.go)")
-	spiralFloorJSON := flag.Bool("spiralfloor-json", false, "print it as JSON for viz/spiral_floor.py")
-	threeCoils := flag.Bool("threecoils", false, "print the study of three rectified Tesla coils charging the hull (threecoils.go)")
-	megavolt := flag.Bool("megavolt", false, "print what the ship's Tesla coil needs to reach a megavolt and more (megavolt.go)")
-	megavoltJSON := flag.Bool("megavolt-json", false, "print it as JSON for viz/megavolt.py")
-	threeCoilsJSON := flag.Bool("threecoils-json", false, "print it as JSON for viz/three_coils.py")
-	plateDynamo := flag.Bool("platedynamo", false, "print the study of the top floor plate as Tesla's unipolar dynamo (platedynamo.go)")
-	plateDynamoJSON := flag.Bool("platedynamo-json", false, "print it as JSON for viz/plate_dynamo.py")
-	wideFloorJSON := flag.Bool("widefloor-json", false, "print its change-over and spectra as JSON for viz/ship_cutaway.py")
-	plasmaBallJSON := flag.Bool("plasmaball-json", false, "print its runs as JSON for viz/plasmaball_diagram.py")
 	thrust := flag.Bool("thrust", false, "hypothetical: print the 1 g push fields as JSON for viz/thrust_diagram.py (thrust.go)")
 	flag.Parse()
+	if *resonators || *resonatorsJSON {
+		f := writeResonators
+		if *resonatorsJSON {
+			f = writeResonatorsJSON
+		}
+		if err := f(os.Stdout); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if *fieldPush {
 		writeFieldPush(os.Stdout)
 		return
@@ -388,116 +378,6 @@ func main() {
 	}
 	if *poleCoil {
 		writePoleCoil(os.Stdout)
-		return
-	}
-	if *megavolt || *megavoltJSON {
-		f := writeMegavolt
-		if *megavoltJSON {
-			f = writeMegavoltJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *threeCoils || *threeCoilsJSON {
-		f := writeThreeCoils
-		if *threeCoilsJSON {
-			f = writeThreeCoilsJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *plateDynamo || *plateDynamoJSON {
-		f := writePlateDynamo
-		if *plateDynamoJSON {
-			f = writePlateDynamoJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *spiralFloor || *spiralFloorJSON {
-		f := writeSpiralFloor
-		if *spiralFloorJSON {
-			f = writeSpiralFloorJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *wideFloor || *wideFloorJSON {
-		f := writeWideFloor
-		if *wideFloorJSON {
-			f = writeWideFloorJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *twoBalls || *twoBallsJSON {
-		f := writeTwoBalls
-		if *twoBallsJSON {
-			f = writeTwoBallsJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *plasmaBall || *plasmaBallJSON {
-		f := writePlasmaBall
-		if *plasmaBallJSON {
-			f = writePlasmaBallJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *teslaLayers || *teslaLayersJSON {
-		f := writeTeslaLayers
-		if *teslaLayersJSON {
-			f = writeTeslaLayersJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *teslaField || *teslaFieldJSON {
-		f := writeTeslaField
-		if *teslaFieldJSON {
-			f = writeTeslaFieldJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *teslaSwap || *teslaSwapJSON {
-		f := writeTeslaSwap
-		if *teslaSwapJSON {
-			f = writeTeslaSwapJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
-		return
-	}
-	if *teslaCol || *teslaColJSON {
-		f := writeTeslaCol
-		if *teslaColJSON {
-			f = writeTeslaColJSON
-		}
-		if err := f(os.Stdout); err != nil {
-			log.Fatal(err)
-		}
 		return
 	}
 	if *thrust {

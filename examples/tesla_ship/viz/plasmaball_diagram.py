@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 """The Tesla column with a 20 kW plasma ball as its load at the top.
 
-    python examples/pais_cavity/viz/plasmaball_diagram.py [runs.json]
+    python examples/tesla_ship/viz/plasmaball_diagram.py [runs.json]
 """
 import json
 import os

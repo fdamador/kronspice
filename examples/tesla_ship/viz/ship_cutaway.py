@@ -4,7 +4,7 @@
 Tesla column (ship_cutaway), up and down side by side with the change-over
 (ship_updown), and the circuit (ship_circuit).
 
-    python examples/pais_cavity/viz/ship_cutaway.py [widefloor.json]
+    python examples/tesla_ship/viz/ship_cutaway.py [widefloor.json]
 
 Our own drawing: the outline follows the proportions of the user's craft
 cutaway (not in the repository), scaled so that the 5 m column fits. Column,

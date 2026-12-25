@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 """Frequency spectrum of the Tesla column on switched quartz layers.
 
-    python examples/pais_cavity/viz/teslalayers_diagram.py [spectra.json]
+    python examples/tesla_ship/viz/teslalayers_diagram.py [spectra.json]
 """
 import json
 import os
