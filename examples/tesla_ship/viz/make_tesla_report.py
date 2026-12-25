@@ -2,10 +2,10 @@
 # Copyright (C) 2026 Franklin Amador
 """Report on the Tesla-column craft design, as a PDF.
 
-    python examples/pais_cavity/viz/make_tesla_report.py [out.pdf]
+    python examples/tesla_ship/viz/make_tesla_report.py [out.pdf]
 
 Numbers come from run_output_teslacol.txt, run_output_teslaswap.txt,
-run_output_teslafield.txt and run_output_fieldpush.txt; figures from
+run_output_teslafield.txt and ../../pais_cavity/run_output_fieldpush.txt; figures from
 teslacol_diagram.py and teslafield_diagram.py.
 """
 import os
@@ -21,7 +21,7 @@ def fig(name):
 
 
 def build(out):
-    r = Report("examples/pais_cavity", "The Tesla-column craft",
+    r = Report("examples/tesla_ship", "The Tesla-column craft",
                "A Tesla coil as the centre column on the floor's capacitor plates, with the primary and the load "
                "interchangeable: where its magnetic field comes from, and what the plates do to E×B",
                "register entry H18", "sizes declared; 1 MV, 67.8 kHz")
@@ -158,10 +158,10 @@ def build(out):
         "tanks and other equipment, and radiation (the hull is about 1,000 times shorter than the wavelength).",
         "<b>Assumed:</b> all sizes, the 1 MV and the 10 t. The craft's outline follows the supplied cutaway, not to scale.",
     ])
-    r.code("go run ./examples/pais_cavity -teslaswap    # up and down\n"
-           "go run ./examples/pais_cavity -teslafield   # magnetic field and plates\n"
-           "go run ./examples/pais_cavity -teslacol     # open, matched and partial loads\n"
-           "go test ./examples/pais_cavity")
+    r.code("go run ./examples/tesla_ship -teslaswap    # up and down\n"
+           "go run ./examples/tesla_ship -teslafield   # magnetic field and plates\n"
+           "go run ./examples/tesla_ship -teslacol     # open, matched and partial loads\n"
+           "go test ./examples/tesla_ship")
     r.p("<b>Sources:</b> N. Tesla, U.S. Patent 593,138 (1897), quarter-wave secondary; J. D. Jackson, <i>Classical "
         "Electrodynamics</i>, 3rd ed., field momentum and Ampère's law.")
     r.build(out)
