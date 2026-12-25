@@ -91,6 +91,50 @@ func TestColumnInside(t *testing.T) {
 	}
 }
 
+// The Marx generators stage by stage: the gaps break in order up the
+// stack within tens of ns, the erected twin carries the ideal run's current,
+// the books close, and the gap losses fed back as a resistance converge.
+func TestMarx(t *testing.T) {
+	u := FullColumn(squeeze.Helium, marxTubes)
+	r := u.Run()
+	m := RingMarx(u)
+	s, err := m.Shot(u, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	x := s.Marx
+	if x.Erect <= 0 || x.Erect > 30e-9 {
+		t.Errorf("erection %.3g s, want 0 < t ≤ 30 ns", x.Erect)
+	}
+	// every self-breaking gap breaks after the trigger; the stack erects
+	// from both ends (the load pulls the top gaps over too)
+	for k := 1; k < len(x.Fire); k++ {
+		if !(x.Fire[k] > 0) || x.Fire[k] > x.Erect {
+			t.Errorf("gap %d breaks at %.3g s", k+1, x.Fire[k])
+		}
+	}
+	if !(x.Fire[1] < x.Fire[2] && x.Fire[len(x.Fire)-1] < x.Fire[len(x.Fire)-2]) {
+		t.Errorf("breaking order %v: want it to start at both ends", x.Fire)
+	}
+	if math.Abs(x.Residual) > 1e-5 {
+		t.Errorf("Marx books %.2g of the bank", x.Residual)
+	}
+	if g := x.Gaps / x.Bank; g < .05 || g > .25 {
+		t.Errorf("gap loss %.3g of the bank, want 5–25 %%", g)
+	}
+	// first pass: the erected twin is the ideal run's own circuit
+	m0, err := m.Run(u, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, "erected twin = tube run", m0.PeakE, r.PeakI/marxTubes, 2e-3)
+	n := len(s.Re)
+	near(t, "gap resistance converged", s.Re[n-1], s.Re[n-2], 5e-3)
+	if !(s.Result.Core < r.Core) {
+		t.Errorf("core %.4g J with the gaps, not below the erected %.4g J", s.Result.Core, r.Core)
+	}
+}
+
 func TestExport(t *testing.T) {
 	export.Test(t, "export",
 		export.Item{Name: "flux_ship_pickup", Build: func() (*circuit.Circuit, error) {
@@ -107,5 +151,52 @@ func TestExport(t *testing.T) {
 			u := FullColumn(squeeze.Helium, marxTubes)
 			p := NewInner(u.Rw, u.R0, 1e3)
 			return Ring{Energy: u.Run().Core, Turns: 4, N: 20, Inner: p, Globe: p.Match()}.Build()
-		}, Control: []string{".tran 0.16u 0.2m 0 0.16u uic"}})
+		}, Control: []string{".tran 0.16u 0.2m 0 0.16u uic"}},
+		// one of the 20 Marx generators stage by stage into its share of the tube
+		export.Item{Name: "flux_ship_marx_full", Build: func() (*circuit.Circuit, error) {
+			u := FullColumn(squeeze.Helium, marxTubes)
+			r := u.Run()
+			return RingMarx(u).Circuit(u, r, 11.2e-9)
+		}, Control: []string{".tran 0.05n 0.5u 0 0.05n uic"}})
+}
+
+// TestCharge checks the charging-limited spacing between generators
+// (charge.go): the RC ladder's 99 % time against its slowest time constant,
+// half the drawn energy stored (resistive charging), and the supply limit.
+func TestCharge(t *testing.T) {
+	m := RingMarx(FullColumn(squeeze.Helium, marxTubes))
+	r, err := m.Charge(m.Vs, 1e3, 2.5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(r.T99/(4.6*r.LadderTau)-1) > 0.05 {
+		t.Errorf("99 %% time %.3g s, ladder 4.6τ %.3g s", r.T99, 4.6*r.LadderTau)
+	}
+	w := 0.5 * float64(m.Stages) * m.Cs * m.Vs * m.Vs
+	if math.Abs(r.Stored/w-0.99*0.99*1.0) > 0.02 || math.Abs(r.Drawn/(2*r.Stored)-1) > 0.03 {
+		t.Errorf("stored %.4g J of %.4g, drawn %.4g J (expect twice stored)", r.Stored, w, r.Drawn)
+	}
+	if dt := w / 20e3; math.Abs(dt-0.054) > 1e-3 {
+		t.Errorf("supply-limited spacing %.4g s, want 54 ms", dt)
+	}
+}
+
+// TestTravelModes checks the two travelling modes (charge.go): mode 1 is the
+// single-can shot of the column table on a 119 ms cycle, mode 2 the 20-can
+// shot on the 1.145 s cycle that the column's shot rate uses.
+func TestTravelModes(t *testing.T) {
+	ms, err := TravelModes(20e3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	one := FullColumn(squeeze.Helium, 1)
+	one.C /= marxTubes
+	all := FullColumn(squeeze.Helium, marxTubes)
+	near(t, "mode 1 cycle", ms[0].Cycle, one.Spent()/20e3, 1e-12)
+	near(t, "mode 2 cycle", ms[1].Cycle, all.Spent()/20e3, 1e-12)
+	near(t, "mode 1 current", ms[0].PeakI, one.Run().PeakI, 1e-9)
+	near(t, "mode 2 current", ms[1].PeakI, all.Run().PeakI, 1e-9)
+	if ms[1].Flow() < 1e3*ms[0].Flow() {
+		t.Errorf("globe flow: mode 2 %.3g W should far exceed mode 1 %.3g W", ms[1].Flow(), ms[0].Flow())
+	}
 }
