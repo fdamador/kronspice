@@ -146,6 +146,17 @@ the one-page summary of the project for language-model tools; Claude Code
 sessions in this repository additionally get the `kronspice` skill in
 `.claude/skills/`.
 
+kronspice is also an MCP server, so Claude Code, Claude Desktop and other
+MCP clients can call it as tools: simulate or check a netlist, list and
+run the examples, evolve a circuit, export a KiCad schematic. In this
+repository Claude Code picks it up from `.mcp.json`; for other clients see
+[doc/mcp.md](doc/mcp.md).
+
+```bash
+go install ./cmd/kronspice-mcp          # or: go run ./cmd/kronspice-mcp
+claude mcp add kronspice -- kronspice-mcp -repo "$PWD"
+```
+
 ## What it simulates
 
 - **Elements:** R, C, L, coupled inductors (K), V and I sources (DC, AC,

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kronspice": {
+      "type": "stdio",
+      "command": "go",
+      "args": ["run", "./cmd/kronspice-mcp"]
+    }
+  }
+}
