@@ -243,6 +243,20 @@ way up and under Kilpatrick, is a 0.470 m gap at mode 1 (9.09 MHz,
 Q 21,729), 451 W of RF and 12,496 V of bias, giving 19,963 V peak; its
 ledger reads 451.0 W = wall loss 448.3 W + feed 2.7 W.
 
+The Pais ship's edge cavity ([pais_cavity](../examples/pais_cavity), chapter
+10) is this gap again at 2 m radius and 381 MHz, with microwave resonators for
+radiators. [three_rings](../examples/three_rings) drives the towers, the
+double hull and the Pais cavity alike. With n waves round the ring and M
+launchers each lags the last by n·360°/M; a lag of 0° or 180° gives a standing
+wave, any other a travelling one:
+
+![One ring, three examples](../examples/three_rings/viz/three_rings.png)
+
+The same amplitude formula gives all three peaks (3.15 V, 2,379 V and
+148.9 kV standing), and the vacuum check asks 5 kV of bias of the Pais cavity
+against 500 V here. The rings are not coupled to each other, and none of them
+pushes a ship.
+
 ## 8.6 One rotor in three gravitational fields
 
 The last example leaves circuits for the frame they sit in. Three
@@ -368,6 +382,7 @@ go run ./examples/tether
 go run ./examples/coiled_tether
 go run ./examples/ring_towers
 go run ./examples/double_hull
+go run ./examples/three_rings
 go run ./examples/machine_spacetime
 go run ./examples/earth_machine
 go run ./examples/tesla_ship

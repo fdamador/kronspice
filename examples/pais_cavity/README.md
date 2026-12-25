@@ -98,6 +98,14 @@ hull and the resonators' shape are an illustration.
 - The stored energy is Q·P/ω whatever the number, and the peak standing voltage
   is √2 times the travelling one. A closed cavity gives no net push either way.
 
+The resonators are the towers of [ring_towers](../ring_towers) and the
+radiators of [double_hull](../double_hull) at another scale: the same ring, the
+same timing rule. [three_rings](../three_rings) shows the three side by side.
+In vacuum this cavity would meet an electron avalanche near 6 kV on the way up,
+and about 5 kV of steady voltage between the walls stops it.
+
+![The three rings](../three_rings/viz/three_rings.png)
+
 ## The ship as an electric and a magnetic charge (`-dyon`, hypothetical)
 
 `dyon.go` puts a strong magnet at the centre of the disc, holds the hull at
