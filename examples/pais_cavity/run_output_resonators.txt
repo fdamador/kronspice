@@ -1,0 +1,19 @@
+Microwave resonators round the edge of the ship: 2 m ring, 5 cm gap, mode 16, 1 MW in all
+
+4 resonators, 90° apart, in phase: a standing wave
+  f 381.315 MHz, Q 1.477e+04, 250 kW each, stored 6.167 J, ledger residual 2.5e-10
+  gap voltage round the ring 0.007931 to 148.9 kV, peak field 2.98 MV/m
+  the same currents all in phase would store 1 of this energy
+
+6 resonators, 60° apart, -240° from one to the next: a travelling wave
+  f 381.352 MHz, Q 1.478e+04, 166.7 kW each, stored 6.166 J, ledger residual 1.4e-09
+  gap voltage round the ring 105.2 to 105.3 kV, peak field 2.11 MV/m
+  the same currents all in phase would store 2.2e-07 of this energy
+
+8 resonators, 45° apart, in phase: a standing wave
+  f 381.315 MHz, Q 1.477e+04, 125 kW each, stored 6.167 J, ledger residual 2.8e-10
+  gap voltage round the ring 0.007931 to 148.9 kV, peak field 2.98 MV/m
+  the same currents all in phase would store 1 of this energy
+
+The number of resonators sets how the power is shared and which way the wave goes.
+The stored energy, Q·P/ω, is the same. A closed cavity exerts no net force on the ship.

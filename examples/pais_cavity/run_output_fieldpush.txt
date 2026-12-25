@@ -1,0 +1,18 @@
+Steady push on outside fields, no gas; 10 t ship weighs 9.81e+04 N
+
+  toroid with the electric rod (rod uncharged on average)            0 N   0.0e+00 of weight
+  magnetic rod, steady 0.1 T, over Earth's magnetic pole       7.1e-08 N   7.2e-13 of weight
+  hull at 1 MV in the ground's 100 V/m                           0.015 N   1.6e-07 of weight
+  hull at 1 MV moving at 7.67 km/s across Earth's B            3.5e-05 N   3.6e-10 of weight
+  same column, 20 kA returning inside the hull (gradient only)   4.2e-06 N   4.3e-11 of weight
+  5 m column, 1 A, low Earth orbit                             0.00015 N   1.5e-09 of weight
+  5 m column, 20 kA, low Earth orbit                                 3 N   3.1e-05 of weight
+  5 m column, 20 kA, close to Jupiter                               42 N   4.3e-04 of weight
+  5 m column, 20 kA, the Sun's field at 1 AU                    0.0005 N   5.1e-09 of weight
+  5 m column, 20 kA, the Sun's field at 0.1 AU                   0.036 N   3.6e-07 of weight
+  hull at 1 MV in the Sun's E at 1 AU (v·B of the solar wind)   3.1e-07 N   3.1e-12 of weight
+
+column at 20 kA boosting along the orbit: least power F·v 23 kW, 25.9 m/s per day for 10 t
+to carry the weight: 3.3e+09 A·m across Earth's B (6.5e+08 A in 5 m laid level, east-west; an upright column's force is level);
+  magnet over the pole 3.5e+15 A·m² (1.4e+12 × the 0.1 T rod)
+Sun's fields at 1 AU: B 5e-09 T, E at most 0.002 V/m; 1 N needs 2e+08 A·m across B (4e+07 A in 5 m) or 5e+02 C

@@ -1,0 +1,12 @@
+Magnetic rod in the centre (declared: 1 m long, radius 0.1 m, 0.1 T), plates on edge round its
+lower half with 1 MV/m in the gaps; at r 0.35 m, halfway from middle to bottom:
+
+sideways B when the rod's B is up: -0.000945 T (inward)
+  E leads B by   mean E×B/μ0 in the gap
+    0°           +3.76e+08 W/m²
+   45°           +2.66e+08 W/m²
+   90°           +0 W/m²
+  135°           -2.66e+08 W/m²
+  180°           -3.76e+08 W/m²
+
+flat plates at the middle and bottom: no upward part at any timing

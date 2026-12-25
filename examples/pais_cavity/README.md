@@ -12,6 +12,8 @@ comparison is in `doc/pais-us10144532-comparison.md`.
 
 ```
 go run ./examples/pais_cavity
+go run ./examples/pais_cavity -resonators   # 4, 6 and 8 resonators round the edge
+go run ./examples/pais_cavity -dyon   # hypothetical: the ship as q and q_m
 go test ./examples/pais_cavity
 ```
 
@@ -77,13 +79,254 @@ a balance against a dummy load dissipating the same power; the standard
 prediction is no weight change beyond P/c of any escaping radiation, with
 every watt booked in and out as heat. Status: *untested*.
 
+### The microwave resonators round the edge (`-resonators`)
+
+![Resonators round the edge](viz/resonators.gif)
+
+One microwave cycle in the edge cavity with 4, 6 and 8 resonators sharing 1 MW
+(still: `viz/resonators.png`). The colours are the simulated gap voltage; the
+hull and the resonators' shape are an illustration.
+
+| Resonators | Timing | Wave | Gap voltage | Each | Stored |
+|---|---|---|---|---|---|
+| 4, 90° apart | in phase | standing | 0 to 148.9 kV | 250 kW | 6.167 J |
+| 6, 60° apart | 240° after the last | travelling | 105.2 to 105.3 kV | 166.7 kW | 6.166 J |
+| 8, 45° apart | in phase | standing | 0 to 148.9 kV | 125 kW | 6.167 J |
+
+- Mode 16 adds up in phase only for 4 or 8 resonators, because 16 is a multiple
+  of both. Six fed in phase cancel (2×10⁻⁷ of the energy), so they are staggered.
+- The stored energy is Q·P/ω whatever the number, and the peak standing voltage
+  is √2 times the travelling one. A closed cavity gives no net push either way.
+
+The resonators are the towers of [ring_towers](../ring_towers) and the
+radiators of [double_hull](../double_hull) at another scale: the same ring, the
+same timing rule. [three_rings](../three_rings) shows the three side by side.
+In vacuum this cavity would meet an electron avalanche near 6 kV on the way up,
+and about 5 kV of steady voltage between the walls stops it.
+
+![The three rings](../three_rings/viz/three_rings.png)
+
+## The ship as an electric and a magnetic charge (`-dyon`, hypothetical)
+
+`dyon.go` puts a strong magnet at the centre of the disc, holds the hull at
+high voltage, and treats the whole ship as one particle of electric charge
+q and magnetic charge q_m in the Lorentz law that follows from the
+energy–momentum tensor (`em.LorentzTensor`):
+
+```
+(1/c) dT/dt = ⟨F Q̂⟩₀,₁ = ½(F Q̂ + Q̄ F†),   Q = q(1 − v/c) + I(q_m/c)(1 − v_m/c)
+force  q(E + v×B) + q_m(B − v_m×E/c²)      power  q E·v + q_m B·v_m      (q_m in A·m)
+```
+
+**This is a hypothetical mode (H2), off by default.** No magnetic charge
+has been observed. A real magnet has two equal and opposite poles, so its
+net q_m is 0; the model counts the lower pole alone. The same coil with
+both poles is the standard prediction beside every number. The law also
+holds only for an **external** F, so the on-board magnet is kept apart
+from the fields that act on the ship from outside.
+
+Declared values (the patent gives no magnet, voltage or mass): disc 2 m
+radius and 0.5 m thick, 10 t; hull at −1 MV, so q = −152.7 µC with
+2.75 MV/m at the rim; 20 T at the centre of a 0.5 m bore, 0.4 m long, so
+each pole is 5.002×10⁶ A·m (6.286 Wb) and q_m = −5.002×10⁶ A·m.
+
+| Question | One pole counted (hypothetical) | Real magnet (standard) |
+|---|---|---|
+| Push from the ship's own magnet | 100 MN on q_m, 100 MN back on the windings, net 10⁻¹⁴ of either | 0 |
+| Lift in the Earth's field (weight 98.07 kN) | 216.6 N from q_m, 0.015 N from q; hovering needs a 453× stronger pole | ≤ 4.7×10⁻⁵ N, and a torque ≤ 100 N·m |
+| Hover height above an identical opposed magnet on the ground | 2.731 m | 2.219 m |
+| Lift at 5 m above it | 16.0 kN | 3.84 kN |
+| Stability there | rises back if pushed down (1.07×10⁵ N/m), slides off sideways (−5.4×10⁴ N/m) | unstable too (Earnshaw) |
+| One 400 km orbit | up to 758 kW in or out, 1.34 GJ swing, net 2×10⁻¹⁵ of the swing | — |
+| Current left in a superconducting ring after passing through | 327.1 kA (μ₀q_m/L = 327.6 kA for the full flux) | 0.7 A of a 21.8 kA peak (0 to numerical error) |
+
+- **No self-propulsion.** The magnet at the centre, like the cavity's
+  microwaves, is part of the ship. Its force on q_m and the reaction on its
+  windings are both computed and cancel (`em.MomentumLedger`). Only a field
+  with its source elsewhere pushes the ship, and that source takes the
+  reaction.
+- **No reduction of inertial mass.** The stored field energy (20.4 MJ
+  magnet, 76 J hull, 0.9 MJ field of q_m) adds 2.4×10⁻¹⁰ kg.
+- **The high voltage matters little.** At 1 MV, q gives 0.015 N in the
+  Earth's field, 1.4×10⁴ times less than q_m.
+- **Standard side effect.** Hull charge and magnet together hold
+  2.1×10⁻⁵ J·s of angular momentum (Feynman's disc), which turns the ship
+  at 10⁻⁹ rad/s if the magnet is switched off.
+- **Bench test.** Tow the magnet through a closed superconducting ring
+  (Cabrera 1982). A net q_m leaves the current μ₀q_m/L; a real magnet
+  leaves none. kronspice solves the ring as a circuit: the item-7 power on
+  q_m equals minus the power entering the circuit to 9×10⁻⁵ (the PWL
+  source's interpolation), and the tug's work equals heat plus ½LI².
+
+### Pushing the ship with an external E field (`thrust.go`)
+
+![External E for a 1 g push up, down, left and right](viz/thrust_diagram.png)
+
+The diagram takes both charges positive and the ship flying toward the
+viewer. Each field is put back into `em.LorentzTensor` and returns the push
+to 10⁻¹⁵. Part 7 of the `-dyon` run sweeps voltage and speed, with two
+targets: holding the 10 t ship against the Sun at 1 AU (59.3 N) and 1 g
+(98.07 kN).
+
+| Force | Setting | E to hold against the Sun | E for 1 g | Force from the solar wind's E (≈ 2 mV/m) |
+|---|---|---|---|---|
+| qE (standard), along E | hull 1 MV | 3.9×10⁵ V/m | 6.4×10⁸ V/m | 3.1×10⁻⁷ N |
+| | 10 MV (27.5 MV/m at the rim) | 3.9×10⁴ | 6.4×10⁷ | 3.1×10⁻⁶ |
+| | 100 MV (275 MV/m at the rim) | 3.9×10³ | 6.4×10⁶ | 3.1×10⁻⁵ |
+| −q_m v×E/c² (hypothetical), across v | 7.7 km/s | 1.4×10⁸ | 2.3×10¹¹ | 8.6×10⁻¹⁰ |
+| | 30 km/s | 3.6×10⁷ | 5.9×10¹⁰ | 3.3×10⁻⁹ |
+| | 300 km/s | 3.6×10⁶ | 5.9×10⁹ | 3.3×10⁻⁸ |
+| | 0.1 c | 3.6×10⁴ | 5.9×10⁷ | 3.3×10⁻⁶ |
+
+- The v×E term passes qE (at 1 MV) only above 2.74×10⁶ m/s, and it
+  steers without changing the speed.
+- The far larger hypothetical term is q_m B: 1 g needs 19.6 mT of external
+  B, the Sun 11.9 µT. The solar wind's 5 nT gives 0.025 N.
+- A 1 g push along the motion at 30 km/s draws 2.94 GW from whatever
+  makes the outside field.
+
+Limits: the ship is a point at the coil's centre (over the bore the ground
+field averages 0.988 of its axis value at 2.73 m); the ground magnet, the
+Earth's dipole and the towing speed are held fixed; q_m is assumed, and no
+mechanism that would give a ship one is modelled.
+
+## An electric rod in the middle of a toroidal coil (`-polecoil`)
+
+User design (2026-12-22): a toroidal coil round a high-voltage rod, the coil's
+B and the rod's E at one frequency and in phase, so that E×B never reverses.
+
+![rod and toroid](viz/polecoil_diagram.png)
+
+- **Direction.** The toroid's B circles the rod and stays inside the winding,
+  strongest at its inner wall (B ∝ 1/r). The rod's E is radial, so E×B points
+  up there and goes as sin²ωt. (An ordinary coil would not do it: its B lies in
+  planes through the axis, as E does, so E×B only circles the rod.) The turns
+  must leave gaps, or the metal screens the rod's E from the space inside; the
+  model takes E unscreened.
+- **Force.** ε0·E×B is field momentum. The force on all charges and currents
+  is −dG/dt less the momentum radiated, G = ε0∫E×B dV. For the declared pole
+  (1 m, 18 µC, about 1 MV), winding (0.1 T at its inner wall) and 10 kHz, G peaks at
+  1.58×10⁻⁷ N·s and the force swings ±0.0050 N at 20 kHz with mean zero. The
+  Lorentz forces on pole + hull and on the winding, computed separately, equal
+  ωG to 4×10⁻⁴ (test).
+- **What is left** on average is the recoil of radiated waves: 0.11 of P/c at
+  200 MHz, 10⁻⁸ of it at 10 kHz. The currents are prescribed, not solved.
+- **With a conducting gas in the winding** (standard: a plasma thruster), a
+  radial current I_r in phase with B is pushed one way in both half cycles,
+  9.2 N per kA here, and the ship the other way. Lifting 10 t needs 1.07×10⁷ A
+  at this field, with the coil reversed so the gas goes down.
+
+## The inverse: a magnetic rod with capacitor plates round it (`-magrod`)
+
+User design (2026-12-22): B runs up and down a centre rod, with capacitor
+plates at its middle and bottom.
+
+![magnetic rod and plates](viz/magrod_diagram.png)
+
+- **Flat plates:** E and B both lie in planes through the axis, so E×B only
+  circles the rod at any timing.
+- **Plates on edge round the lower half:** E circles the rod in the gaps and B
+  comes in sideways, so the mean E×B there is ½·E·B_ρ·cos(phase)/μ0: always up
+  in step, zero a quarter cycle apart, always down in antiphase
+  (3.8×10⁸ W/m² for 0.1 T in the rod and 1 MV/m; B_ρ from two point poles).
+- The plates' E has no curl, so round the ring the upward E×B in the gaps is
+  cancelled by the downward part between the pairs (test). The E induced by the
+  rod's own flux is a quarter cycle from B and averages to zero. The mean force
+  on the ship is again zero in vacuum apart from radiation recoil.
+
+## A force on the ship that is only up (`-gaspush`)
+
+![one-way force](viz/gaspush_diagram.png)
+
+In vacuum F = −dG/dt, so a force that never reverses would need the field's
+momentum to fall for ever; no waveform does that. The gap's only current there
+is the displacement current, a quarter cycle from B. A conducting gas carries
+J = σE in step with E and B, so its push goes as sin²ωt and never reverses.
+With one drive reversed the gas goes down and the ship up: 0 to 18.3 N per kA
+in the toroid (mean 9.2 N), 0 to 0.76 N in the six plate gaps (B at the gaps'
+centre). Holding 10 t on sea-level air drawn through the hull's area takes at
+least 5.5 MW of jet power (actuator disc); on carried gas at 10 km/s, 490 MW
+and 9.8 kg/s; by light alone, 29 TW. Making and heating the plasma is not
+included.
+
+## Pushing on the planets' and the Sun's fields, no gas (`-fieldpush`)
+
+![push on outside fields](viz/fieldpush_diagram.png)
+
+Those fields are steady, so an oscillating drive averages to zero against them
+and the drive must be steady. A steady ship then feels only
+q(E + v×B) + ∇(m·B). The toroid keeps its field inside, so it gets 0; the
+0.1 T rod gets 7×10⁻⁸ N over Earth's pole. A wire inside the ship whose current
+also returns inside is a closed loop: its pushes cancel in a uniform field and
+only the gradient is left (about 4×10⁻⁶ N at 20 kA). If the current leaves
+at the column's ends and returns through the plasma already in space, the force
+is I·L×B: with a 5 m column at 20,000 A, 3 N in low Earth orbit, 42 N close to
+Jupiter, and in the Sun's field 0.036 N at 0.1 AU and 0.0005 N at 1 AU; the
+hull at 1 MV gets 3×10⁻⁷ N from the solar wind's E = −v×B (2 mV/m). TSS-1R drew
+about 1 A from the plasma (`examples/tether`), which gives 0.00015 N here.
+The force is square to the current, so an upright column pushes the ship sideways
+and never lifts it; lift needs a level east–west current across the equator's
+northward B (the ship on its side, or contacts at its rim).
+The ship weighs 98,000 N. Field values are typical ones, declared in
+`fieldpush.go`.
+
+## The domed craft matched to the two designs
+
+![craft layout](viz/craft_layout.png)
+
+From a cutaway the user supplied (not kept here): a centre column, a ring coil
+and a floor of stacked wedge plates. With the ring wound round the axis and the
+plates flat, E×B only circles the column. Rewinding the ring as a toroid with
+the column at high voltage, or standing the floor plates on edge, gives the
+upward E×B of the sections above; the mean force in vacuum stays zero.
+
+With the charge outside instead (`viz/outside_charge.py`):
+
+![charge outside](viz/outside_charge.png)
+
+- On the hull's skin with the toroid inside, E is only outside and B only
+  inside, so E×B = 0. With the toroid round the outside, the hull is the rod:
+  E×B is up all round and the cabin has no field, but the mean force in vacuum
+  is still zero.
+- On a separate body the repulsion kq₁q₂/r² is a real one-way push with its
+  reaction on that body: 2.1 N for 153 µC each at 10 m (point charges); 10 t
+  needs 33 mC each, 216 MV on the hull.
+
+One rod for both jobs (`viz/current_rod.py`): charged, and carrying a current
+from top to bottom that returns in the hull.
+
+![current rod](viz/current_rod.png)
+
+- Its own B circles it, so no toroid is needed. E×B is up for a negative rod
+  with the current down, or a positive rod with it up.
+- B equals the toroid's for the same amperes (57 mT at 0.35 m for 100 kA), but
+  one rod must carry them all.
+- With 1 MV to the hull and 20 kA, V·I = 20 GW flows up between rod and hull.
+  The field momentum is V·I·L/c² = 1.1×10⁻⁶ N·s (5 m): one kick at switch-on,
+  undone at switch-off, no steady force.
+
+## The Tesla ship
+
+The domed craft with a Tesla coil as its centre column, quartz floor plates and
+two plasma globes grew out of the studies above. It has its own example:
+[tesla_ship](../tesla_ship).
+
 ## Files
 
 | File | What it holds |
 |---|---|
 | `main.go` | the ring line, Happ two-level solve, MNA twin netlist, backward-error residual, the limits |
 | `main_test.go` | Kron vs MNA on and off resonance; resonance, Q, ledger and localization; the patent figures |
-| `export_test.go` | netlist, KiCad schematic and results sheet for case A in `export/` |
+| `dyon.go`, `dyon_test.go` | the ship as q and q_m, its magnet, Earth, ground magnet, orbit and ring test, with checks (`run_output_dyon.txt`) |
+| `thrust.go`, `thrust_test.go` | external E for a push (`-thrust` prints the diagram's data), sweep over voltage and speed |
+| `viz/thrust_diagram.py`, `.svg`, `.png`, `thrust.json` | the 1 g push diagram |
+| `polecoil.go`, `polecoil_test.go`, `viz/polecoil_diagram.*` | charged pole with a coil round it: E×B, momentum balance, radiation (`run_output_polecoil.txt`) |
+| `magrod.go`, `magrod_test.go`, `viz/magrod_diagram.*` | the inverse: magnetic rod and plates, E×B against timing (`run_output_magrod.txt`) |
+| `gaspush.go`, `gaspush_test.go`, `viz/gaspush_diagram.*` | one-way force of both designs on a conducting gas, hover power (`run_output_gaspush.txt`) |
+| `fieldpush.go`, `fieldpush_test.go`, `viz/fieldpush_diagram.*` | steady push on planetary and solar fields without gas (`run_output_fieldpush.txt`) |
+| `viz/craft_layout.*`, `viz/outside_charge.*`, `viz/current_rod.*` | the domed craft matched to both designs (field directions only) |
+| `resonators.go`, `resonators_test.go`, `viz/resonators.py`, `.gif`, `.png` | 4, 6 and 8 microwave resonators round the edge: still and animation (`run_output_resonators.txt`) |
+| `export_test.go` | netlist, KiCad schematic and results sheet for case A and the two ring tests in `export/` |
 | `run_output.txt` | the run above |
 
 ## Sources
@@ -102,3 +345,12 @@ every watt booked in and out as heat. Status: *untested*.
   reproduced by J. E. Faller et al., *PRL* 64, 825 (1990), T. J. Quinn,
   A. Picard, *Nature* 343, 732 (1990), and J. M. Nitschke, P. A. Wilmarth,
   *PRL* 64, 2115 (1990).
+- P. Joot, *Geometric Algebra for Electrical Engineers*, v0.3.6.4, Ch. 3 —
+  energy–momentum tensor and Lorentz force; J. D. Jackson, *Classical
+  Electrodynamics*, 3rd ed., §5.9, §6.11 — pole model, magnetic charge.
+- M. G. Kivelson, C. T. Russell (eds.), *Introduction to Space Physics*,
+  Cambridge, 1995, Ch. 4 — typical solar wind at 1 AU (about 400 km/s, a few nT;
+  E = −v×B follows).
+- B. Cabrera, *Phys. Rev. Lett.* 48, 1378 (1982) — superconducting-ring
+  search for magnetic charge; R. P. Feynman, *Lectures*, Vol. II, §17-4,
+  §27-6 — angular momentum of static fields.

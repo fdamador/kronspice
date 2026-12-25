@@ -1,0 +1,61 @@
+Plasma ball as the load at the top: argon at 1 atm, 20 cm across, 20 kW, 67.8 kHz
+  argon conductivity [S/m]: 5000 K 2.87; 6000 K 56.6; 7000 K 385; 8000 K 1.14e+03; 9000 K 2.05e+03; 10000 K 2.94e+03; 12000 K 4.67e+03; 15000 K 7.02e+03;
+  held at 8180 K: conductivity 1.3e+03 S/m, skin depth 54 mm; wall takes 5.97 kW, light 13.4 kW; heat stored changes by 0.164 J/K
+  matching: 168 turns, 13 cm radius, 20 cm long, 5.49 mH with the ball inside; ball 283 Ω and coil 8.4 Ω in series; 989 pF across it
+  column at 27.6 kV; 2.88 % of the load power heats the coil's copper
+
+load against the ball's temperature, forward wave 27.6 kV
+   6000 K: ball  17.8 Ω, takes  3.08 kW, loses  3.16 kW; reflected wave  88 %; flow at the deck -4.59 to +14.12 kW
+   6500 K: ball  51.9 Ω, takes  7.75 kW, loses  3.68 kW; reflected wave  74 %; flow at the deck -2.17 to +20.58 kW
+   7000 K: ball 116.4 Ω, takes 13.58 kW, loses  4.49 kW; reflected wave  52 %; flow at the deck -0.70 to +30.14 kW
+   7500 K: ball 199.0 Ω, takes 17.66 kW, loses  6.56 kW; reflected wave  27 %; flow at the deck -0.15 to +37.22 kW
+   8000 K: ball 266.5 Ω, takes 19.17 kW, loses 13.70 kW; reflected wave   7 %; flow at the deck -0.01 to +39.77 kW
+   8500 K: ball 301.9 Ω, takes 19.13 kW, loses 38.35 kW; reflected wave   9 %; flow at the deck -0.01 to +39.53 kW
+   9000 K: ball 312.7 Ω, takes 18.49 kW, loses 114.98 kW; reflected wave  20 %; flow at the deck -0.08 to +38.25 kW
+  10000 K: ball 303.9 Ω, takes 16.95 kW, loses 848.43 kW; reflected wave  34 %; flow at the deck -0.27 to +35.29 kW
+  below 6013 K the ball goes out, above it heats itself to its working point; reaching it from 300 K takes 3181 J (losses on the way left out)
+  the lit ball survives an interruption of the primary of up to 69.5 ms
+
+lit at 6500 K; wall loss +40 % from 200 ms, −40 % from 400 ms; primary's voltage fixed
+      0 ms:  6500 K, ball  51.9 Ω, takes  7.75 kW; reflected wave 74.2 %; E×B flow at the deck -2.17 to +20.58 kW, mean +9.20; worst downward anywhere 22 kW; forward wave 27.6 kV
+     10 ms:  6849 K, ball  93.8 Ω, takes 11.89 kW; reflected wave 59.4 %; E×B flow at the deck -1.02 to +27.26 kW, mean +13.12; worst downward anywhere 14 kW; forward wave 27.6 kV
+     20 ms:  7476 K, ball 195.0 Ω, takes 17.53 kW; reflected wave 28.6 %; E×B flow at the deck -0.17 to +36.98 kW, mean +18.41; worst downward anywhere 3.2 kW; forward wave 27.6 kV
+     40 ms:  8159 K, ball 281.2 Ω, takes 19.27 kW; reflected wave  1.2 %; E×B flow at the deck -0.00 to +39.89 kW, mean +19.94; worst downward anywhere 0.0037 kW; forward wave 27.6 kV
+    199 ms:  8176 K, ball 282.5 Ω, takes 19.27 kW; reflected wave  0.9 %; E×B flow at the deck -0.00 to +39.88 kW, mean +19.94; worst downward anywhere 0.0031 kW; forward wave 27.6 kV
+    205 ms:  8133 K, ball 279.0 Ω, takes 19.26 kW; reflected wave  2.0 %; E×B flow at the deck -0.00 to +39.88 kW, mean +19.94; worst downward anywhere 0.012 kW; forward wave 27.6 kV
+    220 ms:  8111 K, ball 277.1 Ω, takes 19.25 kW; reflected wave  2.7 %; E×B flow at the deck -0.00 to +39.87 kW, mean +19.94; worst downward anywhere 0.023 kW; forward wave 27.6 kV
+    399 ms:  8110 K, ball 277.0 Ω, takes 19.25 kW; reflected wave  2.7 %; E×B flow at the deck -0.00 to +39.87 kW, mean +19.94; worst downward anywhere 0.023 kW; forward wave 27.6 kV
+    405 ms:  8198 K, ball 284.3 Ω, takes 19.27 kW; reflected wave  0.4 %; E×B flow at the deck -0.00 to +39.88 kW, mean +19.94; worst downward anywhere 0.0023 kW; forward wave 27.6 kV
+    420 ms:  8233 K, ball 286.9 Ω, takes 19.27 kW; reflected wave  1.4 %; E×B flow at the deck -0.00 to +39.87 kW, mean +19.93; worst downward anywhere 0.013 kW; forward wave 27.6 kV
+    599 ms:  8234 K, ball 286.9 Ω, takes 19.27 kW; reflected wave  1.4 %; E×B flow at the deck -0.00 to +39.87 kW, mean +19.93; worst downward anywhere 0.014 kW; forward wave 27.6 kV
+
+lit at 6500 K; wall loss +40 % from 200 ms, −40 % from 400 ms; primary's voltage controlled to hold the ball's resistance
+      0 ms:  6500 K, ball  51.9 Ω, takes 17.44 kW; reflected wave 74.2 %; E×B flow at the deck -4.89 to +46.31 kW, mean +20.71; worst downward anywhere 49 kW; forward wave 41.4 kV
+     10 ms:  8014 K, ball 267.9 Ω, takes 31.28 kW; reflected wave  6.1 %; E×B flow at the deck -0.01 to +64.88 kW, mean +32.44; worst downward anywhere 0.21 kW; forward wave 35.3 kV
+     20 ms:  8282 K, ball 290.2 Ω, takes 23.43 kW; reflected wave  2.8 %; E×B flow at the deck -0.00 to +48.45 kW, mean +24.22; worst downward anywhere 0.051 kW; forward wave 30.4 kV
+     40 ms:  8205 K, ball 284.8 Ω, takes 20.10 kW; reflected wave  0.6 %; E×B flow at the deck -0.00 to +41.59 kW, mean +20.79; worst downward anywhere 0.0041 kW; forward wave 28.2 kV
+    199 ms:  8180 K, ball 282.8 Ω, takes 19.42 kW; reflected wave  0.8 %; E×B flow at the deck -0.00 to +40.20 kW, mean +20.10; worst downward anywhere 0.003 kW; forward wave 27.7 kV
+    205 ms:  8150 K, ball 280.4 Ω, takes 20.51 kW; reflected wave  1.4 %; E×B flow at the deck -0.00 to +42.47 kW, mean +21.23; worst downward anywhere 0.0043 kW; forward wave 28.5 kV
+    220 ms:  8168 K, ball 281.9 Ω, takes 21.53 kW; reflected wave  1.0 %; E×B flow at the deck -0.00 to +44.58 kW, mean +22.29; worst downward anywhere 0.0037 kW; forward wave 29.2 kV
+    399 ms:  8180 K, ball 282.8 Ω, takes 21.81 kW; reflected wave  0.8 %; E×B flow at the deck -0.00 to +45.15 kW, mean +22.58; worst downward anywhere 0.0033 kW; forward wave 29.4 kV
+    405 ms:  8239 K, ball 287.3 Ω, takes 19.76 kW; reflected wave  1.5 %; E×B flow at the deck -0.00 to +40.88 kW, mean +20.44; worst downward anywhere 0.016 kW; forward wave 28.0 kV
+    420 ms:  8205 K, ball 284.8 Ω, takes 17.68 kW; reflected wave  0.5 %; E×B flow at the deck -0.00 to +36.59 kW, mean +18.29; worst downward anywhere 0.0036 kW; forward wave 26.4 kV
+    599 ms:  8180 K, ball 282.8 Ω, takes 17.03 kW; reflected wave  0.8 %; E×B flow at the deck -0.00 to +35.26 kW, mean +17.63; worst downward anywhere 0.0026 kW; forward wave 26.0 kV
+
+the same ball wired straight to the top, no coil: 0.0049 Ω, reflected wave 100 %, takes 0.0204 W; flow at the deck -35.19 to +35.78 kW, mean +0.29
+
+light loss is uncertain: rematched for each value, fixed voltage, end of the same run
+  light ×0.2, control false: design 8764 K, 182 turns; end 8844 K, mean flow 19.93 kW; worst downward after 100 ms 0.023 kW
+  light ×0.2, control true: design 8764 K, 182 turns; end 8764 K, mean flow 17.15 kW; worst downward after 100 ms 0.031 kW
+  light ×1.0, control false: design 8180 K, 168 turns; end 8234 K, mean flow 19.93 kW; worst downward after 100 ms 0.023 kW
+  light ×1.0, control true: design 8180 K, 168 turns; end 8180 K, mean flow 17.63 kW; worst downward after 100 ms 0.016 kW
+  light ×5.0, control false: design 7657 K, 145 turns; end 7696 K, mean flow 19.93 kW; worst downward after 100 ms 0.025 kW
+  light ×5.0, control true: design 7657 K, 145 turns; end 7657 K, mean flow 17.98 kW; worst downward after 100 ms 0.011 kW
+
+the whole design at 20 kW
+  column: 500 turns below the deck, 724 above; 1923 m of wire; 1.45 A peak, 27.6 kV peak, 1.906e+04 Ω
+  B along the axis inside: 0.364 mT below the deck, 0.527 mT above; circling 1.16 µT at the wire, 0.29 µT at 1 m
+  E at the winding: 53.1 kV/m below the deck, 101 kV/m in the sleeve
+  quartz layers, all 13 switches closed: 9.654 nF, 0.352 kV on them; reflected wave 0.51 %; primary puts in 20 kW, ball takes 19.27 kW; flow at the deck -0.000 to +39.89 kW, mean +19.94
+  quartz layers, S-15 alone: 0.3586 nF, 9.48 kV on them; reflected wave 0.51 %; primary puts in 19.41 kW, ball takes 18.7 kW; flow at the deck -0.000 to +38.71 kW, mean +19.36
+  hull 4.9 m from the axis below the deck instead of 2 m: 415 turns there keep 1.906e+04 Ω, and the quarter wave moves to 75.68 kHz

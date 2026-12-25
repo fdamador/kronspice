@@ -1,0 +1,59 @@
+THE SHIP AS A DYON — HYPOTHETICAL (H2, H18): no magnetic charge has been observed.
+Law: (1/c)dT/dt = <F Qhat>_0,1, Q = q(1 - v/c) + I(q_m/c)(1 - v/c), F the EXTERNAL field.
+
+1. The ship (declared)
+  disc 2.0 m radius, 0.50 m thick, 10 t; hull at -1e+06 V: q = -0.0001527 C, rim field 2.75e+06 V/m (air breaks down near 3e6)
+  magnet at the centre: bore 0.50 m, length 0.40 m, 20 T; poles ±5.002e+06 A·m (flux μ0·pole = 6.286 Wb), moment 2.001e+06 A·m²
+  q_m = -5.002e+06 A·m: the lower pole alone = 1.52e+15 Dirac charges h/(eμ0). Real magnet: q_m = 0
+  field energy: magnet 2.044e+07 J, hull charge 76.37 J, field of q_m outside the hull 9.114e+05 J; together they ADD 2.38e-10 kg of mass (E/c²), a fraction 2.4e-14 of the ship
+
+2. The magnet on board, acting on the ship's own q_m (internal: not an external field)
+  on q_m -1.00057e+08 N, on the windings 1.00057e+08 N, net 1.2e-06 N (1e-14 of either)
+  standard side effect: hull E and magnet B hold angular momentum -2.068e-05 J·s; switching the magnet off turns the ship at -1e-09 rad/s
+
+3. In the Earth's field (50 µT dipping 60°, 100 V/m down), weight 9.807e+04 N
+  v =   0 m/s east: q gives (0, 0, 0.0153) N, 0 W; q_m gives (0, -125, 216.6) N, 0 W (east, north, up)
+  v = 300 m/s east: q gives (0, -1.98e-06, 0.0153) N, 0 W; q_m gives (0, -125, 216.6) N, 0 W (east, north, up)
+  lift from q_m 216.6 N = 0.0022 of the weight; hovering would need q_m = 2.26e+09 A·m (453 times this pole)
+  standard: the real magnet's two poles cancel to at most about m·3B/R = 4.7e-05 N, and feel a torque up to 100 N·m like a compass
+
+4. Above an identical magnet on the ground (external, opposed), lift in N
+    height single pole (hyp.) real magnet (standard)
+     1.0 m          1.962e+06              2.235e+06
+     1.5 m          5.888e+05              4.623e+05
+     2.0 m          2.493e+05              1.482e+05
+     3.0 m          7.403e+04               2.95e+04
+     5.0 m          1.601e+04                   3836
+    10.0 m               2002                  240.1
+  hover height for 10 t: single pole 2.731 m, real magnet 2.219 m; the ground magnet carries the full reaction
+  single pole at 2.731 m: vertical stiffness 1.075e+05 N/m, sideways -5.377e+04 N/m (2k_x + k_z = 8e-05 of k_z): it slides off without control
+  point-particle check: the ground field averaged over the bore is 0.988 of its value on the axis there
+  image charge of the hull in the ground: 7 N down
+
+5. One closed orbit, 400 km, 51.6° (dipole Earth)
+  speed 7673 m/s, force up to 211.9 N, power up to 7.58e+05 W, energy swings by 1.338e+09 J, net after the full turn 2.3e-06 J (2e-15 of the swing)
+
+6. Bench test: tow the ship through a closed ring (R 3 m, 1.919e-05 H) at 10 m/s, in kronspice
+  R 1e-03 Ω, single pole (hyp.)     peak 1.041e+04 A, left at the end 1.317 A; tug 3.865e+04 J = heat 3.865e+04 + stored 1.665e-05 (mismatch 1e-06); item-7 power = circuit power to 9e-05
+  R 1e-03 Ω, real magnet (standard) peak 1187 A, left at the end 0.02637 A; tug 636 J = heat 636 + stored 6.671e-09 (mismatch 6e-06)
+  R 1e-09 Ω, single pole (hyp.)     peak 3.271e+05 A, left at the end 3.271e+05 A; tug 1.027e+06 J = heat 618.4 + stored 1.026e+06 (mismatch 1e-05); item-7 power = circuit power to 9e-05
+  R 1e-09 Ω, real magnet (standard) peak 2.184e+04 A, left at the end 0.6801 A; tug 0.3796 J = heat 0.1685 + stored 4.438e-06 (mismatch 5e-05)
+  a full passage would leave μ0q_m/L = 3.276e+05 A in a superconducting ring
+
+7. Thrust sweep: the external field needed, and what space offers at 1 AU
+  targets: hold against the Sun 59.3 N; 1 g 9.807e+04 N. Solar wind: E about 2e-03 V/m, B about 5e-09 T
+  F = qE, along E, at any speed
+    hull V    rim field V/m   E for Sun V/m   E for 1 g V/m   solar wind gives N
+    1e+06     2.75e+06        3.88e+05        6.42e+08        3.1e-07
+    1e+07     2.75e+07        3.88e+04        6.42e+07        3.1e-06
+    1e+08     2.75e+08        3.88e+03        6.42e+06        3.1e-05
+  F = -q_m v×E/c² (hypothetical), across v and across E: steers, does no work
+    v m/s                     E for Sun V/m   E for 1 g V/m   solar wind gives N
+    7.7e+03                   1.38e+08        2.29e+11        8.6e-10
+    3e+04                     3.55e+07        5.87e+10        3.3e-09
+    3e+05                     3.55e+06        5.87e+09        3.3e-08
+    3e+07                     3.55e+04        5.88e+07        3.3e-06
+    it passes qE (hull at 1e+06 V) above 2.74e+06 m/s
+  F = q_m B (hypothetical), along B, at any speed: B for the Sun 1.19e-05 T, for 1 g 0.0196 T; the solar wind's field gives 0.025 N
+  power drawn from the outside field's source by a 1 g push along the motion at 30 km/s: 2.94e+09 W
+  standard (a real magnet, q_m = 0): only the qE table remains
