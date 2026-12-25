@@ -5,8 +5,10 @@
 python examples/double_hull/viz/make_report.py examples/double_hull/double_hull_report.pdf
 
 Numbers come from examples/double_hull/run_output.txt, with the method,
-tests and sources from examples/double_hull/README.md. The example has no
-figures.
+tests and sources from examples/double_hull/README.md. Figures from
+viz/plot_double_hull.py (data: go run ./examples/double_hull -data
+examples/double_hull/viz/data); its two animations (hull_wave.gif,
+multipactor.gif) are shown here by one frame each.
 """
 import os
 import sys
@@ -81,6 +83,14 @@ def build(out):
     ], [0.18, 0.15, 0.14, 0.15, 0.12, 0.12, 0.14])
     r.p("In every run the radiators deliver 1000.0 W, which the wall loss and the bias feed take, and 39.7 mJ of RF energy "
         "is held in the gap (Q·P/ω). The 2.5 kV bias stores its 87.794 mJ once.")
+    r.figure(os.path.join(HERE, "fig1_ring.png"),
+             "Figure 1. The gap voltage round the hull at 1 kW. (a) Amplitude: the travelling wave is flat (1681–1683 V), the "
+             "standing wave has eight nodes and eight antinodes of 2379 V (√2 × the travelling amplitude at the same power, "
+             "since its energy sits at the antinodes). A1, A2, B1, B2 are the four radiators. (b) The wave at four instants: "
+             "the travelling pattern moves round the hull, the standing one breathes in place.", max_height_mm=95)
+    r.figure(os.path.join(HERE, "hull_wave_frame.png"),
+             "Figure 2. One frame of hull_wave.gif: the gap voltage round the hull (top view, gap drawn 12× wide) through one "
+             "RF period (26.5 ns), travelling wave on the left, standing wave on the right.", width_frac=0.8, max_height_mm=80)
 
     r.h2("Multipactor in the vacuum gap (f·d = 3.77 MHz·m)")
     r.p("Worst-phase mean secondary yield per impact, as-received copper, with the impact energy; values above 1 (marked "
@@ -94,6 +104,21 @@ def build(out):
         ["3400 V", "0.08 at 341 eV", "0.08 at 334 eV", "0.08 at 14 eV", "0.06 at 113 eV"],
         ["10000 V", "0.06 at 831 eV", "0.06 at 835 eV", "0.07 at 376 eV", "0.07 at 673 eV"],
     ], [0.12, 0.28, 0.2, 0.2, 0.2])
+    r.figure(os.path.join(HERE, "fig2_multipactor.png"),
+             "Figure 3. Growth per impact over RF amplitude and bias (120 × 41 points, as-received copper). The resonant zones "
+             "(red, inside the black growth = 1 line) lie between about 200 and 1460 V of RF and below about 450 V of bias; the "
+             "1 kW operating amplitudes (dashed) are past them, but the ring-up from zero crosses them. Above them the yield "
+             "stays under 0.3.", max_height_mm=105)
+    r.figure(os.path.join(HERE, "fig4_trajectories.png"),
+             "Figure 4. The worst-phase electron at 772 V, the worst amplitude of the unbiased ring-up. Without bias it "
+             "crosses the gap in half a period every time and strikes at 266–330 eV, where copper gives 2.03 secondaries: "
+             "280 electrons per launched one after 8 impacts. With 500 V of bias the worst launch strikes the outer hull twice "
+             "(450 and 239 eV), then the bias pulls each secondary back to its own wall at 2 eV (δ 0.05) and the population "
+             "dies (8×10<super>−8</super> after 8 impacts). The animation multipactor.gif shows the same two cases as a cloud.",
+             max_height_mm=110)
+    r.figure(os.path.join(HERE, "multipactor_frame.png"),
+             "Figure 5. One frame of multipactor.gif (t = 3.75 RF periods): the unbiased cloud has grown to 139 electrons per "
+             "launched one; the biased one has died out.", width_frac=0.8, max_height_mm=80)
     r.h2("Ring-up")
     r.table([
         ["copper", "ring-up to", "worst growth, no bias", "least bias that clears it"],
@@ -102,6 +127,10 @@ def build(out):
         ["conditioned", "1680 V (travelling)", "1.13 at 760 V", "500 V"],
         ["conditioned", "2375 V (standing antinode)", "1.13 at 759 V", "500 V"],
     ], [0.2, 0.3, 0.25, 0.25])
+    r.figure(os.path.join(HERE, "fig3_ringup.png"),
+             "Figure 6. Growth along the ring-up (every 10 V to the standing antinode) at 0, 250 and 500 V of bias. Unbiased, "
+             "as-received copper grows from about 200 V to 1460 V (peak 2.02 at 760 V); 250 V of bias moves the zone up but "
+             "does not clear it; 500 V clears the whole ring-up. Conditioned copper only just exceeds 1 (1.13).", max_height_mm=90)
     r.p("Kilpatrick's RF limit at 37.7 MHz is 8.1 MV/m; the 2.5 kV-biased standing wave peaks at 0.049 MV/m.")
 
     r.h2("Evolved design")
@@ -117,6 +146,10 @@ def build(out):
         ["ledger", "radiators 451.0 W = wall loss 448.3 W + bias feed 2.720 W"],
         ["bias supply", "delivers C·V² = 0.97 J once: 0.48 J stored, 0.48 J lost in the feed resistor"],
     ], [0.3, 0.7])
+    r.figure(os.path.join(HERE, "fig5_limits.png"),
+             "Figure 7. (a) Kilpatrick's sparking field against frequency, with the example's biased standing wave and the "
+             "evolved 20 kV design, both two orders of magnitude below it. (b) The GA run (population 24, 15 generations, "
+             "seed 1): best and mean fitness per generation; the best is the design in the table.", max_height_mm=90)
 
     r.h1("Ledger and validation")
     r.bullets([
@@ -137,6 +170,8 @@ def build(out):
 
     r.h1("Reproducing the results")
     r.code("go run ./examples/double_hull\n"
+           "go run ./examples/double_hull -data examples/double_hull/viz/data\n"
+           "python examples/double_hull/viz/plot_double_hull.py\n"
            "go test ./examples/double_hull\n"
            "python examples/double_hull/viz/make_report.py examples/double_hull/double_hull_report.pdf")
     r.small("Sources: Paul, Analysis of Multiconductor Transmission Lines, 2nd ed., §4.2; Hatch &amp; Williams (1954); "

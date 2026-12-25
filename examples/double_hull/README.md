@@ -97,6 +97,26 @@ Kilpatrick): best of 332 evaluations is a 0.470 m gap at mode 1
 stored and half lost in the feed resistor; no steady DC current (no gap
 leakage is modeled).
 
+## Figures and animations
+
+`go run ./examples/double_hull -data examples/double_hull/viz/data` writes
+the data (about 1 min), `python examples/double_hull/viz/plot_double_hull.py`
+draws them; all are in `double_hull_report.pdf`.
+
+| | |
+|---|---|
+| ![ring](viz/fig1_ring.png) | Gap voltage round the hull at 1 kW: travelling flat at 1681–1683 V, standing 0–2379 V with eight antinodes |
+| ![wave](viz/hull_wave.gif) | `hull_wave.gif`: one RF period (26.5 ns), travelling vs standing (top view, gap drawn 12× wide) |
+| ![map](viz/fig2_multipactor.png) | Growth per impact over (V_rf, bias): resonant zones from about 200 to 1460 V of RF, below about 450 V of bias |
+| ![ringup](viz/fig3_ringup.png) | Along the ring-up: 250 V of bias moves the zone, 500 V clears it; conditioned copper only reaches 1.13 |
+| ![traj](viz/fig4_trajectories.png) | The worst-phase electron at 772 V: unbiased, half-period crossings at 266–330 eV, ×2.03 per impact (280 after 8); at 500 V bias two strikes, then 2 eV returns (δ 0.05) and the population dies |
+| ![mp](viz/multipactor.gif) | `multipactor.gif`: the same two cases as an electron cloud |
+| ![limits](viz/fig5_limits.png) | Kilpatrick's limit with the example and the evolved design (both ~100× below), and the GA run |
+
+The figure tracer (`figdata.go`, `Trace`, `WorstPhase`) uses the integrator of
+`em.Multipactor` and reproduces its worst-phase growth exactly
+(`TestTraceMatchesMultipactor`).
+
 ## Files
 
 | File | What it holds |
@@ -104,6 +124,9 @@ leakage is modeled).
 | `main.go` | the hull as a ring ladder, the AC and OP solve, the ring-up and bias scans, Kilpatrick's limit, the GA problem |
 | `main_test.go` | circuit against the waveguide formulas, Furman's yield, multipactor zones and bias suppression, Kilpatrick's inverse |
 | `export_test.go` | traveling and standing netlists, KiCad schematics and results sheets in `export/` |
+| `figdata.go` | `-data DIR`: CSVs for the figures (ring phasors, multipactor map, ring-up, electron traces, Kilpatrick, GA history) |
+| `viz/plot_double_hull.py` | figures 1–5, `hull_wave.gif`, `multipactor.gif` and their report stills |
+| `viz/make_report.py`, `double_hull_report.pdf` | the report |
 | `run_output.txt` | the run above |
 
 ## Sources
