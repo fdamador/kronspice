@@ -1,0 +1,29 @@
+
+== load-matched stage B ==
+case                                  Pin W      kVA     PF    rpm   Pout W    TB avg   TB peak   ⟨ωT_B⟩ W   ripple     eff   books W
+load 3000 Ω, B off                    71.68   0.0936  0.766   3573    31.80   0.00000      0.00      0.000   0.0032  0.4436    0.0080
+load 2000 Ω, B off                    89.78   0.1092  0.822   3564    47.40   0.00000      0.00      0.000   0.0033  0.5280    0.0002
+load 1000 Ω, B off                   144.90   0.1625  0.892   3535    93.26   0.00000      0.00      0.000   0.0038  0.6436   -0.0191
+load 500 Ω, B off                    259.82   0.2888  0.900   3465   178.68   0.00000      0.00      0.000   0.0049  0.6877   -0.0556
+load 3000 Ω, B matched 88.7 mm        71.68   0.0935  0.766   3573    31.77  -0.00000      0.08     -0.000   0.0006  0.4433    0.0078
+load 3000 Ω, B maximum 1 mm           72.38   0.0950  0.762   3572    31.85  -0.00732    544.76     -2.726   0.1572  0.4401    0.0166
+load 2000 Ω, B matched 84.6 mm        89.78   0.1092  0.822   3564    47.45   0.00000      0.13      0.000   0.0007  0.5285    0.0016
+load 2000 Ω, B maximum 1 mm           90.55   0.1106  0.819   3564    47.54   0.00897    544.76      3.694   0.1580  0.5251    0.0433
+load 1000 Ω, B matched 77.8 mm       144.92   0.1624  0.892   3535    93.13  -0.00000      0.25     -0.002   0.0008  0.6427   -0.0172
+load 1000 Ω, B maximum 1 mm          145.85   0.1639  0.890   3535    93.53   0.00614    544.76      2.636   0.1607  0.6413    0.0284
+load 500 Ω, B matched 71.1 mm       error: analysis: timestep too small: 1.57e-12 s at t = 1.3239995470216686 s (Newton did not converge: analysis: no convergence)
+load 500 Ω, B maximum 1 mm          error: analysis: timestep too small: 1.66e-12 s at t = 0.3097618496718887 s (Newton did not converge: analysis: no convergence)
+
+                                        T_A N·m    T_B N·m    T_A+T_B     B peak      Pin W     Pout W
+load 3000 Ω, B off                      -0.0850     0.0000    -0.0850       0.00      71.68      31.80
+load 2000 Ω, B off                      -0.1271     0.0000    -0.1271       0.00      89.78      47.40
+load 1000 Ω, B off                      -0.2519     0.0000    -0.2519       0.00     144.90      93.26
+load 500 Ω, B off                       -0.4933     0.0000    -0.4933       0.00     259.82     178.68
+load 3000 Ω, B matched 88.7 mm          -0.0850    -0.0000    -0.0850       0.08      71.68      31.77
+load 3000 Ω, B maximum 1 mm             -0.0849    -0.0073    -0.0922     544.76      72.38      31.85
+load 2000 Ω, B matched 84.6 mm          -0.1271     0.0000    -0.1271       0.13      89.78      47.45
+load 2000 Ω, B maximum 1 mm             -0.1270     0.0090    -0.1180     544.76      90.55      47.54
+load 1000 Ω, B matched 77.8 mm          -0.2519    -0.0000    -0.2519       0.25     144.92      93.13
+load 1000 Ω, B maximum 1 mm             -0.2517     0.0061    -0.2456     544.76     145.85      93.53
+load 500 Ω, B matched 71.1 mm        error: analysis: timestep too small: 1.57e-12 s at t = 1.3239995470216686 s (Newton did not converge: analysis: no convergence)
+load 500 Ω, B maximum 1 mm           error: analysis: timestep too small: 1.66e-12 s at t = 0.3097618496718887 s (Newton did not converge: analysis: no convergence)
