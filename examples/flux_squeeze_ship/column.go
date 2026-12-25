@@ -9,6 +9,8 @@ import (
 	"math"
 	"math/cmplx"
 	"sync"
+
+	"github.com/fdamador/kronspice/examples/flux_squeeze_ship/squeeze"
 )
 
 // What if the squeeze tube stood inside the Tesla coil, on its axis, from the
@@ -28,12 +30,12 @@ type Inner struct {
 // field and a plasma of radius bp and conductivity sigma for the magnetic one
 // (rods along the axis do not circle the flux).
 func NewInner(b, bp, sigma float64) *Inner {
-	p := &Inner{C: 2 * math.Pi * eps0 * ship.Len / math.Log(ship.A/b), L: 1}
+	p := &Inner{C: 2 * math.Pi * squeeze.Eps0 * squeeze.Ship.Len / math.Log(squeeze.Ship.A/b), L: 1}
 	if sigma > 0 {
-		w := 2 * math.Pi * ship.F
-		k := cmplx.Sqrt(complex(0, -w*mu0*sigma)) * complex(bp, 0)
-		j0, j1 := bessel(k)
-		l := 1 - complex(bp*bp/(ship.A*ship.A), 0)*(1-2*j1/(k*j0))
+		w := 2 * math.Pi * squeeze.Ship.F
+		k := cmplx.Sqrt(complex(0, -w*squeeze.Mu0*sigma)) * complex(bp, 0)
+		j0, j1 := squeeze.Bessel(k)
+		l := 1 - complex(bp*bp/(squeeze.Ship.A*squeeze.Ship.A), 0)*(1-2*j1/(k*j0))
 		p.L, p.Res = real(l), w*math.Abs(imag(l))
 	}
 	return p
@@ -41,14 +43,19 @@ func NewInner(b, bp, sigma float64) *Inner {
 
 // Freq is the loaded coil's quarter-wave frequency over the bare one's.
 func (p *Inner) Freq() float64 {
-	c := 1 / (4 * ship.F * ship.Z0)
+	c := 1 / (4 * squeeze.Ship.F * squeeze.Ship.Z0)
 	return 1 / math.Sqrt(p.L*(1+p.C/c))
+}
+
+// Match is the globe resistance that takes the loaded coil's whole wave [Ω].
+func (p *Inner) Match() float64 {
+	return squeeze.Ship.Z0 * math.Sqrt(p.L/(1+p.C*4*squeeze.Ship.F*squeeze.Ship.Z0))
 }
 
 // tall decodes a tube for gas g with at most kV in its bank, driven by marx
 // generators in parallel.
-func tall(g Gas, length, kV, marx float64) func([]float64) Tube {
-	return func(x []float64) Tube {
+func tall(g squeeze.Gas, length, kV, marx float64) func([]float64) squeeze.Tube {
+	return func(x []float64) squeeze.Tube {
 		t := decode(x)
 		a, tc := t.Core.R, t.Core.C*t.CoreL(t.Core.R)
 		e := t.Bank()
@@ -62,16 +69,16 @@ func tall(g Gas, length, kV, marx float64) func([]float64) Tube {
 			tc = math.Pow(1e-7*math.Pow(300, x[7]), 2)
 		}
 		t.C = 2 * e / (t.V0 * t.V0)
-		t.Core = Core{R: a, C: tc / t.CoreL(a), Res: rhoCu * 2 * math.Pi * a / (length * 3e-4)}
+		t.Core = squeeze.Core{R: a, C: tc / t.CoreL(a), Res: squeeze.RhoCu * 2 * math.Pi * a / (length * 3e-4)}
 		return t
 	}
 }
 
 func runColumn(out io.Writer) error {
 	pf := func(f string, a ...any) { fmt.Fprintf(out, f, a...) }
-	line := func(n string, t Tube, r Result) {
+	line := func(n string, t squeeze.Tube, r squeeze.Result) {
 		end := r.Points[len(r.Points)-1].T
-		pf("  %-40s %6.1f %6.2f %6.2f %6.0f %8.0f %6.0f %7.3g %6.2f %7.2f %8.1f %7.2f %7.1g\n", n, t.R0*1e3, t.Fill/torr, t.B0, t.V0/1e3, t.Bank(),
+		pf("  %-40s %6.1f %6.2f %6.2f %6.0f %8.0f %6.0f %7.3g %6.2f %7.2f %8.1f %7.2f %7.1g\n", n, t.R0*1e3, t.Fill/squeeze.Torr, t.B0, t.V0/1e3, t.Bank(),
 			r.PeakI/1e3, r.Peak.B, r.CR, end*1e6, r.Core, 100*r.Core/t.Spent(), r.Closed)
 	}
 	head := func() {
@@ -81,7 +88,7 @@ func runColumn(out io.Writer) error {
 	head()
 	t := Flux()
 	line("hydrogen, the design", t, t.Run())
-	t.Gas = helium
+	t.Gas = squeeze.Helium
 	line("helium, same pressure", t, t.Run())
 	t.Fill /= 2
 	line("helium, same mass", t, t.Run())
@@ -106,10 +113,10 @@ func runColumn(out io.Writer) error {
 	}
 	type job struct {
 		n string
-		t Tube
-		r Result
+		t squeeze.Tube
+		r squeeze.Result
 	}
-	evolve := func(length, want, most, marx float64, gs []Gas, kvs []float64) {
+	evolve := func(length, want, most, marx float64, gs []squeeze.Gas, kvs []float64) {
 		js := make([]job, len(gs)*len(kvs))
 		var wg sync.WaitGroup
 		for i := range js {
@@ -126,20 +133,20 @@ func runColumn(out io.Writer) error {
 			line(j.n, j.t, j.r)
 		}
 	}
-	evolve(.25, 60, 1200, 1, []Gas{hydrogen}, []float64{40, 80, 200})
+	evolve(.25, 60, 1200, 1, []squeeze.Gas{squeeze.Hydrogen}, []float64{40, 80, 200})
 
 	pf("\n3. The tube 5 m long, floor to top\n")
 	head()
 	x := Flux().Stretch(20)
 	x.Core.C, x.Core.Res = x.Core.C*20, x.Core.Res/20
 	line("hydrogen, the design ×20", x, x.Run())
-	evolve(fullHeight, 60, 20e3, 1, []Gas{hydrogen, helium}, []float64{40, 200, 800})
+	evolve(fullHeight, 60, 20e3, 1, []squeeze.Gas{squeeze.Hydrogen, squeeze.Helium}, []float64{40, 200, 800})
 
 	pf("\n4. The column in the Tesla coil: 78 J from the primary, globe dark, primary tuned to the loaded coil\n")
 	pf("  %-52s %8s %8s %8s %9s\n", "", "pF", "f kHz", "top MV", "E MV/m")
 	b := Flux().Rw
 	show := func(n string, p *Inner, short float64) error {
-		pk, f, c, e := 0., ship.F, 0., 0.
+		pk, f, c, e := 0., squeeze.Ship.F, 0., 0.
 		for _, tune := range []float64{.9, .95, 1, 1.05} {
 			q := Ring{Energy: 77.9, Turns: 4, N: 20, Tune: tune, Inner: p, Globe: short}
 			o, err := q.Run(2e-4)
@@ -149,8 +156,8 @@ func runColumn(out io.Writer) error {
 			pk = math.Max(pk, o.Peak)
 		}
 		if p != nil {
-			f, c = ship.F*p.Freq(), p.C
-			e = pk / (b * math.Log(ship.A/b))
+			f, c = squeeze.Ship.F*p.Freq(), p.C
+			e = pk / (b * math.Log(squeeze.Ship.A/b))
 		}
 		pf("  %-52s %8.0f %8.1f %8.3g %9.3g\n", n, c*1e12, f/1e3, pk/1e6, e/1e6)
 		return nil
@@ -184,34 +191,34 @@ const (
 	oilRho     = 880.
 )
 
-func marxRing(pf func(string, ...any), line func(string, Tube, Result), head func(), evolve func(length, want, most, marx float64, gs []Gas, kvs []float64)) error {
+func marxRing(pf func(string, ...any), line func(string, squeeze.Tube, squeeze.Result), head func(), evolve func(length, want, most, marx float64, gs []squeeze.Gas, kvs []float64)) error {
 	pf("\n5. %d Marx generators round the core, all fired together into the 5 m tube (each %d stages of 40 kV)\n", marxTubes, marxStages)
 	head()
-	he := FullColumn(helium, 1)
+	he := FullColumn(squeeze.Helium, 1)
 	line("helium, one generator", he, he.Run())
-	t := FullColumn(helium, marxTubes)
+	t := FullColumn(squeeze.Helium, marxTubes)
 	r := t.Run()
 	line("helium, 20 generators", t, r)
-	h := FullColumn(hydrogen, marxTubes)
+	h := FullColumn(squeeze.Hydrogen, marxTubes)
 	line("hydrogen, 20 generators", h, h.Run())
 	for _, c := range []struct {
 		n string
-		f func(*Tube)
+		f func(*squeeze.Tube)
 	}{
-		{"helium, resistivity doubled", func(u *Tube) { u.EtaMul = 2 }},
-		{"helium, plasma breaks up at 3:1", func(u *Tube) { u.MaxCR = 3 }},
-		{"helium, one of the 20 fails to fire", func(u *Tube) { u.C *= .95; u.Le /= .95; u.Re /= .95 }},
-		{"helium, half the time step", func(u *Tube) { u.StepFrac = .002 }},
+		{"helium, resistivity doubled", func(u *squeeze.Tube) { u.EtaMul = 2 }},
+		{"helium, plasma breaks up at 3:1", func(u *squeeze.Tube) { u.MaxCR = 3 }},
+		{"helium, one of the 20 fails to fire", func(u *squeeze.Tube) { u.C *= .95; u.Le /= .95; u.Re /= .95 }},
+		{"helium, half the time step", func(u *squeeze.Tube) { u.StepFrac = .002 }},
 	} {
 		u := t
 		c.f(&u)
 		line(c.n, u, u.Run())
 	}
-	evolve(fullHeight, 60, 22e3, marxTubes, []Gas{helium, hydrogen}, []float64{800})
+	evolve(fullHeight, 60, 22e3, marxTubes, []squeeze.Gas{squeeze.Helium, squeeze.Hydrogen}, []float64{800})
 
 	rate := shipPower / t.Spent()
 	p := NewInner(t.Rw, t.R0, 1e3)
-	z := ship.Z0 * math.Sqrt(p.L/(1+p.C*4*ship.F*ship.Z0))
+	z := p.Match()
 	lit, err := Ring{Energy: r.Core, Turns: 4, N: 20, Inner: p, Globe: z}.Run(1e-3)
 	if err != nil {
 		return err
@@ -235,9 +242,9 @@ func marxRing(pf func(string, ...any), line func(string, Tube, Result), head fun
 
 // FullColumn is the design's tube 20 times longer at 20 times the voltage,
 // driven by n generators in parallel; other gases at hydrogen's mass.
-func FullColumn(g Gas, n float64) Tube {
+func FullColumn(g squeeze.Gas, n float64) squeeze.Tube {
 	t := Flux().Stretch(marxStages)
-	t.Fill *= hydrogen.Rho(1) / g.Rho(1)
+	t.Fill *= squeeze.Hydrogen.Rho(1) / g.Rho(1)
 	t.Gas = g
 	t.Core.C, t.Core.Res = t.Core.C*marxStages, t.Core.Res/marxStages
 	t.Le, t.Re = t.Le/n, t.Re/n

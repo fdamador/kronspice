@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-kronspice-Commercial
 // Copyright (C) 2026 Franklin Amador
 
-package main
+// Package squeeze is a spark-driven plasma shell that squeezes a trapped axial
+// magnetic field (snowplow, Saha, Spitzer, energy books), with the circuits
+// kronspice runs beside it. examples/flux_squeeze_ship is the ship built on
+// it, examples/plasma_flux the study it came from.
+package squeeze
 
 import (
 	"math"
@@ -9,15 +13,15 @@ import (
 )
 
 const (
-	mu0    = 4e-7 * math.Pi
-	eps0   = 8.8541878128e-12
-	kB     = 1.380649e-23
-	qE     = 1.602176634e-19
-	mE     = 9.1093837e-31
-	hP     = 6.62607015e-34
+	Mu0    = 4e-7 * math.Pi
+	Eps0   = 8.8541878128e-12
+	KB     = 1.380649e-23
+	QE     = 1.602176634e-19
+	ME     = 9.1093837e-31
+	HP     = 6.62607015e-34
 	sigSB  = 5.670374e-8
 	amu    = 1.66053907e-27
-	torr   = 133.322
+	Torr   = 133.322
 	tRoom  = 293.
 	tFloor = 1000. // coldest plasma the model follows [K]
 )
@@ -37,24 +41,24 @@ type Gas struct {
 }
 
 var (
-	argon = Gas{Name: "argon", Mass: 39.948 * amu, Atoms: 1,
+	Argon = Gas{Name: "argon", Mass: 39.948 * amu, Atoms: 1,
 		Chi:  []float64{15.760, 27.630, 40.735, 59.58, 74.84, 91.29, 124.41, 143.46},
 		G:    []float64{1, 6, 9, 4, 9, 6, 1, 2, 1},
 		Line: 1e-31, tab: &table{}}
-	hydrogen = Gas{Name: "hydrogen", Mass: 1.00794 * amu, Atoms: 2,
+	Hydrogen = Gas{Name: "hydrogen", Mass: 1.00794 * amu, Atoms: 2,
 		Chi: []float64{13.598}, G: []float64{2, 1}, tab: &table{}}
-	helium = Gas{Name: "helium", Mass: 4.002602 * amu, Atoms: 1,
+	Helium = Gas{Name: "helium", Mass: 4.002602 * amu, Atoms: 1,
 		Chi: []float64{24.587, 54.418}, G: []float64{1, 2, 1}, Exc: []float64{21.22, 40.81}, F: []float64{.276, .416}, tab: &table{}}
 )
 
 // Rho is the cold gas density at p [Pa] and room temperature.
-func (g Gas) Rho(p float64) float64 { return p * g.Mass * g.Atoms / (kB * tRoom) }
+func (g Gas) Rho(p float64) float64 { return p * g.Mass * g.Atoms / (KB * tRoom) }
 
 // saha returns the mean charge Z and the ionization energy per atom [J] at
 // T and atom density n (Saha equilibrium, no lowering of the potentials).
 func (g Gas) saha(T, n float64) (Z, w float64) {
-	c := 2 * math.Pow(2*math.Pi*mE*kB*T/(hP*hP), 1.5)
-	th := kB * T / qE
+	c := 2 * math.Pow(2*math.Pi*ME*KB*T/(HP*HP), 1.5)
+	th := KB * T / QE
 	at := func(ne float64) (z, w float64) {
 		// logs keep the cold end finite
 		sum, l, chi := 1., 0., 0.
@@ -73,7 +77,7 @@ func (g Gas) saha(T, n float64) (Z, w float64) {
 			z += float64(k+1) * f
 			w += chi * f
 		}
-		return z / sum, w / sum * qE
+		return z / sum, w / sum * QE
 	}
 	a, b := math.Log(n*1e-30), math.Log(n*float64(len(g.Chi)))
 	for i := 0; i < 34; i++ {
@@ -113,7 +117,7 @@ func (g Gas) grid() *table {
 			for j := range g.tab.z[i] {
 				T := tFloor * math.Exp(float64(j)*dLT)
 				z, w := g.saha(T, rho/g.Mass)
-				g.tab.z[i][j], g.tab.e[i][j] = z, math.Log((1.5*(1+z)*kB*T+w)/g.Mass)
+				g.tab.z[i][j], g.tab.e[i][j] = z, math.Log((1.5*(1+z)*KB*T+w)/g.Mass)
 			}
 		}
 	})
@@ -172,13 +176,13 @@ func (g Gas) Eta(T, rho float64) float64 {
 	n := rho / g.Mass
 	z := g.Saha(T, rho)
 	ne := math.Max(z*n, 1)
-	te := kB * T / qE
-	lD := math.Sqrt(eps0 * kB * T / (ne * qE * qE))
+	te := KB * T / QE
+	lD := math.Sqrt(Eps0 * KB * T / (ne * QE * QE))
 	lam := 12 * math.Pi * ne * lD * lD * lD / math.Max(z, 1)
 	ln := math.Max(2, 0.5*math.Log(1+lam*lam))
 	na := n * math.Max(0, 1-z)
-	nu := 4. / 3 * math.Sqrt(8*kB*T/(math.Pi*mE)) * na * 1e-20 * (0.3 + 3*te)
-	return 1.03e-4*math.Max(z, 1)*ln*math.Pow(te, -1.5) + mE*nu/(ne*qE*qE)
+	nu := 4. / 3 * math.Sqrt(8*KB*T/(math.Pi*ME)) * na * 1e-20 * (0.3 + 3*te)
+	return 1.03e-4*math.Max(z, 1)*ln*math.Pow(te, -1.5) + ME*nu/(ne*QE*QE)
 }
 
 // Radiate is the power a shell of volume vol and total surface area gives
@@ -187,7 +191,7 @@ func (g Gas) Eta(T, rho float64) float64 {
 func (g Gas) Radiate(T, rho, vol, area float64) float64 {
 	n := rho / g.Mass
 	z := g.Saha(T, rho)
-	thin := (1.69e-38*z*z*math.Sqrt(kB*T/qE) + g.Line*math.Min(1, z) + g.resonance(T, z)) * z * n * n * vol
+	thin := (1.69e-38*z*z*math.Sqrt(KB*T/QE) + g.Line*math.Min(1, z) + g.resonance(T, z)) * z * n * n * vol
 	if thin <= 0 {
 		return 0
 	}
@@ -202,7 +206,7 @@ func (g Gas) Radiate(T, rho, vol, area float64) float64 {
 // or two electrons at most two neighbouring stages matter, and z gives their
 // shares.
 func (g Gas) resonance(T, z float64) (s float64) {
-	te := kB * T / qE
+	te := KB * T / QE
 	for k, e := range g.Exc {
 		s += 2.56e-30 * g.F[k] * .2 * math.Exp(-e/te) / math.Sqrt(te) * math.Max(0, 1-math.Abs(z-float64(k)))
 	}

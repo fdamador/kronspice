@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-kronspice-Commercial
 // Copyright (C) 2026 Franklin Amador
 
-package main
+package squeeze
 
 import (
 	"math"
@@ -13,7 +13,8 @@ import (
 // 19.06 kΩ, 0.527 mT inside at 20 kW, resonance 0.38 kHz wide.
 type Column struct{ Len, A, F, Z0, B, Width float64 }
 
-var ship = Column{Len: 5, A: 0.25, F: 75.7e3, Z0: 19.06e3, B: 0.527e-3, Width: 0.38e3}
+// Ship is that coil.
+var Ship = Column{Len: 5, A: 0.25, F: 75.7e3, Z0: 19.06e3, B: 0.527e-3, Width: 0.38e3}
 
 // Shorted is a plasma column of radius b and conductivity sigma along the
 // whole coil axis, seen from the coil.
@@ -31,16 +32,16 @@ type Shorted struct {
 // flux left; a quarter wave's frequency goes as 1/√L.
 func (c Column) Load(b, sigma float64) Shorted {
 	w := 2 * math.Pi * c.F
-	k := cmplx.Sqrt(complex(0, -w*mu0*sigma)) * complex(b, 0)
-	j0, j1 := bessel(k)
+	k := cmplx.Sqrt(complex(0, -w*Mu0*sigma)) * complex(b, 0)
+	j0, j1 := Bessel(k)
 	m := 2 * j1 / (k * j0)
 	l := 1 - complex(b*b/(c.A*c.A), 0)*(1-m)
 	r := c.Len / (sigma * math.Pi * b * b)
-	return Shorted{Skin: math.Sqrt(2 / (w * mu0 * sigma)), Shift: 1/math.Sqrt(real(l)) - 1, Q: real(l) / math.Abs(imag(l)), Raxis: r, Short: c.Z0 / r}
+	return Shorted{Skin: math.Sqrt(2 / (w * Mu0 * sigma)), Shift: 1/math.Sqrt(real(l)) - 1, Q: real(l) / math.Abs(imag(l)), Raxis: r, Short: c.Z0 / r}
 }
 
 // bessel is J0 and J1 by their power series (|z| below about 20).
-func bessel(z complex128) (j0, j1 complex128) {
+func Bessel(z complex128) (j0, j1 complex128) {
 	q := -z * z / 4
 	t0, t1 := complex(1, 0), z/2
 	for n := 1; n < 200; n++ {
