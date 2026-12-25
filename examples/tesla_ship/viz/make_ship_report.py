@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 """Report on the whole two-globe design, as a PDF with small pages for a phone.
 
-    python examples/pais_cavity/viz/make_ship_report.py [out.pdf]
+    python examples/tesla_ship/viz/make_ship_report.py [out.pdf]
 
 Numbers come from run_output_widefloor.txt, those before the plates were spread
 from run_output_twoballs.txt and run_output_teslalayers.txt, the dynamo's from
@@ -25,7 +25,7 @@ def fig(name):
 
 
 def build(out):
-    r = kronreport.Report("examples/pais_cavity", "The Tesla ship with two plasma globes",
+    r = kronreport.Report("examples/tesla_ship", "The Tesla ship with two plasma globes",
                           "The design as it stands: a Tesla coil on quartz plates over the whole underside, with a 20 kW plasma globe and a primary at each end",
                           "register entry H18")
 
@@ -282,7 +282,7 @@ def build(out):
         "from rest ran in kronspice and agreed with a second calculation. Heating, bending and hull currents are left out.",
         "<b>Left out:</b> the primaries as real coils, the switches' own time, losses in the hull and plates, and the hull's slope (its average width is used).",
     ])
-    r.small("Commands: go run ./examples/pais_cavity -widefloor, -twoballs, -plasmaball or -platedynamo.")
+    r.small("Commands: go run ./examples/tesla_ship -widefloor, -twoballs, -plasmaball or -platedynamo.")
     r.build(out)
 
 

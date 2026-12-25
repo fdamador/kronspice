@@ -19,7 +19,7 @@ import (
 
 // Three Tesla coils, 120° apart in place and in phase, rectified so that they
 // hold the hull at a steady charge q; q and the assumed magnetic charge q_m
-// (thrust.go, dyon.go; HYPOTHETICAL, H2) are pushed by the Earth's and the
+// (charges.go; HYPOTHETICAL, H2) are pushed by the Earth's and the
 // Sun's fields (user, 2026-12-23). A study beside the one-column design.
 // No tether and no gas thrust, at the user's wish.
 //

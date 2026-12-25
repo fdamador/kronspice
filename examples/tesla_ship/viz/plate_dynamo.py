@@ -2,7 +2,7 @@
 # Copyright (C) 2026 Franklin Amador
 """The top floor plate as Tesla's unipolar dynamo (platedynamo.go).
 
-    python examples/pais_cavity/viz/plate_dynamo.py [platedynamo.json]
+    python examples/tesla_ship/viz/plate_dynamo.py [platedynamo.json]
 
 Without the file it runs `go run . -platedynamo-json`.
 """
