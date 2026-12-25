@@ -427,7 +427,7 @@ func TestExamplesAndRepoTools(t *testing.T) {
 	if cr := c.call("kronspice_evolve", map[string]any{"config_path": "examples/rc/config.json"}, &r); cr.IsError || r.Name != "rc" || !r.Done {
 		t.Errorf("config_path: %+v", r)
 	}
-	for _, p := range []string{"../outside.json", "examples/rc/escape.json", "/etc/passwd"} {
+	for _, p := range []string{"../outside.json", "examples/rc/escape.json", filepath.Join(t.TempDir(), "abs.json")} {
 		if cr := c.call("kronspice_evolve", map[string]any{"config_path": p}, nil); !cr.IsError || !strings.Contains(cr.Content[0].Text, "outside") {
 			t.Errorf("%s: %s", p, cr.Content[0].Text)
 		}

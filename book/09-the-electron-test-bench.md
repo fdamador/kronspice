@@ -438,6 +438,10 @@ particle can be a void with light inside it.
   Python script. It re-derives section 9.7's hydrogen network and the
   H22 quark test of chapter 10 in one place, as a check that can be read
   through in a few minutes.
+- [quantum_optics](../examples/quantum_optics) carries the same step to
+  light: photon sources, beam splitters and detectors as circuit parts,
+  and one of Kron's ladders quantized with a qubit on it. It is standard
+  quantum optics, checked against QuTiP and Qiskit.
 
 ## 9.10 What to keep
 
@@ -471,6 +475,7 @@ go run ./examples/void_charge
 go run ./examples/fdamador_neutrino
 go run ./examples/shoulders_ev
 python3 examples/quantum_circuit_demo/quantum_circuit_demo.py
+go run ./examples/quantum_optics
 go test ./examples/kelvin_ring ./examples/vortex_ring ./examples/space_vortex ./examples/kron_electron ./examples/photon_electron ./examples/light_hydrogen
 ```
 
