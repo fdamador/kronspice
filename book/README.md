@@ -31,8 +31,8 @@ added, it gets a row in `examples/README.md` and a place in a chapter.
 | 6 | [Coils, pulses and gaps](06-coils-pulses-and-gaps.md) | bial_bifilar, pulsed_bifilar, water_lamp, sparkgap_diode, sparkgap_diodebridge, b3_transformer, three_coil_sync, magnetic_gas, bifilar_ladder | written |
 | 7 | [Networks beyond circuits](07-networks-beyond-circuits.md) | acoustic_drive, water_vibration, dna_vibration, rna_vibration, kron_schrodinger | written |
 | 8 | [Craft and space](08-craft-and-space.md) | tether, coiled_tether, ring_towers, double_hull, three_rings, machine_spacetime, earth_machine, tesla_ship | written |
-| 9 | [The electron test bench](09-the-electron-test-bench.md) | kelvin_ring, vortex_ring, space_vortex, kron_electron, photon_electron, light_hydrogen, dirac_qed, zpf_hydrogen, ether_horizon, void_shells, void_charge, fdamador_neutrino, shoulders_ev, quantum_circuit_demo | written |
-| 10 | [Hypotheses under test](10-hypotheses-under-test.md) | eckardt_homopolar, parametric_lcr, pais_cavity, space_power_generator, octave_magnet, toroidal_coherence, barrett_osc, magnetostrictive_transformer, al_cell_pump, rodin_resonance, scalar_disc, ece_rlc, AIAS, bearden_meg, forward_casimir | written |
+| 9 | [The electron test bench](09-the-electron-test-bench.md) | kelvin_ring, vortex_ring, space_vortex, kron_electron, photon_electron, light_hydrogen, dirac_qed, zpf_hydrogen, ether_horizon, void_shells, void_charge, fdamador_neutrino, shoulders_ev, quantum_circuit_demo, quantum_optics | written |
+| 10 | [Hypotheses under test](10-hypotheses-under-test.md) | eckardt_homopolar, parametric_lcr, pais_cavity, space_power_generator, octave_magnet, toroidal_coherence, barrett_osc, magnetostrictive_transformer, al_cell_pump, rodin_resonance, scalar_disc, ece_rlc, AIAS, bearden_meg, magnet_motor, forward_casimir | written |
 
 ## The shape of a chapter
 
