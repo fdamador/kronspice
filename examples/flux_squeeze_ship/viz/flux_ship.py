@@ -281,7 +281,7 @@ label(ax, (-4.6, 0.9), (-6.9, 2.0), "Hull, floor, globes", "unchanged", INK, "ri
 label(ax, (0.0, TOP - 0.15), (3.0, 7.55), "New: insulated top end", "the tube must not touch the coil's top,\nor its plasma shorts the coil", RED, "left")
 label(ax, (0.04, 5.3), (4.4, 6.0), "New: helium tube", "5 m tall, 6.5 cm across, on the coil's axis\npickup coil inside, held at the foot's voltage", TUBE, "left")
 label(ax, (0.25, 4.6), (5.0, 4.75), "Tesla coil", "75.7 to 53 kHz with the tube inside;\n0.79 MV at the top with the globe lit", COPPER, "left")
-label(ax, (0.79, 2.15), (5.4, 3.35), "New: 20 Marx generators", "20 cm across, 2 m tall, in sealed oil\neach 800 kV, 1,080 J; 1.1 t of oil at most", "#a07a10", "left")
+label(ax, (0.79, 2.15), (5.4, 3.35), "New: 20 Marx generators", "one per oil can, 20 cm × 2 m, in sealed oil\n20 stages × 40 kV = 800 kV, 1,080 J", "#a07a10", "left")
 label(ax, (0.46, FOOT + 0.15), (6.1, 2.0), "Bottom primary", "4 turns, takes the pulse", "#d2760f", "left")
 ax.set_xlim(-10.2, 10.2)
 ax.set_ylim(-1.75, 8.35)
@@ -298,7 +298,7 @@ a.add_patch(Circle((0, 0), 0.475, fc="none", ec="#ee8a10", lw=3))
 a.add_patch(Circle((0, 0), 0.25, fc="none", ec=COPPER, lw=3.5))
 a.add_patch(Circle((0, 0), 0.0525, fc="#cdb8f0", ec=TUBE, lw=1.6))
 fig.text(0.30, 0.135, "The core from above, to scale", fontsize=14, weight="bold", va="bottom")
-fig.text(0.30, 0.125, "Yellow: oil cans, 0.7 m from the axis.\nOrange: primary. Copper: Tesla coil.\nPurple: helium tube.", fontsize=12.5, va="top")
+fig.text(0.30, 0.125, "Yellow: oil cans, 0.7 m from the axis,\neach holding one 20-stage Marx generator.\nOrange: primary. Copper: Tesla coil.\nPurple: helium tube.", fontsize=12.5, va="top")
 fig.text(0.60, 0.215, "One shot of all 20, 21.6 kJ of bank energy", fontsize=14, weight="bold")
 for i, (n, v, c) in enumerate((("pickup coil, 20 together", 2059, "#1baf7a"), ("pickup coil, one Marx for all", 1566, "#2a78d6"), ("if the plasma breaks up early", 133, RED))):
     y = 0.175 - 0.034 * i

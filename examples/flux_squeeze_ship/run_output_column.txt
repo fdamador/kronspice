@@ -38,6 +38,7 @@
                                              R mm   Torr seed T     kV   bank J     kA  peak T     CR      µs    out J share %   books
   helium, one generator                      32.5   0.50   0.23    800    21600    120    4.68   4.17    0.76   1565.6    6.84   2e-06
   helium, 20 generators                      32.5   0.50   0.23    800    21600    163    5.93   4.09    0.54   2058.6    8.99   1e-06
+  helium, one of the 20 cans alone           32.5   0.50   0.23    800     1080     34   0.254   1.07    0.42      0.1    0.00   8e-11
   hydrogen, 20 generators                    32.5   1.00   0.23    800    21600    164    5.91   4.11    0.54   2043.0    8.92   6e-07
   helium, resistivity doubled                32.5   0.50   0.23    800    21600    161    5.74   4.16    0.56   1969.6    8.60   5e-06
   helium, plasma breaks up at 3:1            32.5   0.50   0.23    800    21600    163    2.51   2.99    0.42    133.2    0.58   6e-09
@@ -46,6 +47,40 @@
   helium, evolved, to 800 kV                 25.9   1.00   0.32    795    20289    144     5.7   4.18    0.54   1823.8    8.17   1e-05
   hydrogen, evolved, to 800 kV               35.4   1.00   0.29    745    17562    165    2.92   2.84    0.59   2010.7   10.13   2e-06
   each generator: 1080 J, 800 kV, 8.15 kA; 0.87 shots a second on 20 kW
+  full Marx circuit (one generator of 20 drawn stage by stage, its share of the tube as load; marx.go):
+    stage 67.5 nF at 40 kV, 50 nH, 3 mΩ lead; charging resistors 10 kΩ; strays 15 pF per node to the can
+    gaps 12 mm, break at 44 kV (1.1 × stage), gap 1 triggered; Cassie arc, U0 250 V, τ 23 µs (Rompe–Weizel, a = 1 atm·cm²/(V²·s), air at 1 atm)
+    erected generator: Z 17.2 Ω; J. C. Martin's resistive phase τR 6.03 ns at this field
+    a = 1: erects in 11.2 ns (gaps 2–19 break 1.95–11.2 ns)
+      breaking times, gaps 1–19 [ns]: 0.0 1.9 3.6 5.2 6.8 8.4 9.9 11.1 11.2 11.2 11.2 11.2 11.2 11.2 11.2 11.2 11.1 9.6 7.8 (from both ends: the load pulls the top gaps over)
+      per generator: bank 1080 J → load 930 J (erected 1058), gaps 135.6 J, charging resistors 1.06 J, leads 1.06 J; books 7.4e-07 of the bank
+      peak current 7.37 kA (erected 8.29); largest difference 18 % of the peak, the erection delay removed
+      gap losses as a series resistance on the tube: 0.435 Ω over 3 passes (0.453, 0.434, 0.435)
+      tube again with it: peak 154.2 kA (erected 162.9), core 1792 J (erected 2059), compression 4 (erected 4.09)
+    a = 0.5 (declared low end): erects in 20.5 ns (gaps 2–19 break 2.19–20.5 ns)
+      breaking times, gaps 1–19 [ns]: 0.0 2.2 4.1 6.0 7.9 9.8 11.6 13.5 15.3 17.1 19.0 20.5 19.2 17.3 15.4 13.6 11.7 9.8 7.8 (from both ends: the load pulls the top gaps over)
+      per generator: bank 1080 J → load 890 J (erected 1052), gaps 180.1 J, charging resistors 0.92 J, leads 0.93 J; books 3.9e-07 of the bank
+      peak current 7.11 kA (erected 8.34); largest difference 18 % of the peak, the erection delay removed
+      gap losses as a series resistance on the tube: 0.594 Ω over 3 passes (0.63, 0.591, 0.594)
+      tube again with it: peak 151.2 kA (erected 162.9), core 1689 J (erected 2059), compression 3.97 (erected 4.09)
+  charging one can from the +40 kV bus (charge.go; gaps open, no load):
+                                  stage 1   all 99 %   stored J    drawn J
+    Riso 1 kΩ, Rch 10 kΩ          10.64 ms     1014 ms       1067       2170
+    ladder time constant 2·Rch·Cs·(2N/π)² = 219 ms (4.6τ = 1007 ms)
+    Riso 10 kΩ, Rch 10 kΩ        352.57 ms     1061 ms       1066       2147
+    Riso 100 kΩ, Rch 10 kΩ      1185.17 ms     1567 ms       1064       2144
+    Riso 0.1 kΩ, Rch 1.0 kΩ        0.04 ms      101 ms       1067       2215
+    Riso 0.1 kΩ, Rch 0.5 kΩ        0.04 ms       51 ms       1067       2209
+  supply limit on 20 kW: 1080 J a shot -> 108 ms resistive (2W/P), 54 ms resonant or constant-current (W/P)
+  so a can itself charges in >= 54 ms (resonant charging, 20 kW); each shot also pays the seed field (mode 1 below)
+    charging the 20 in turn takes 20 x 54 = 1.08 s, which the 10 kΩ chains (~1 s) just meet
+  two travelling modes on 20 kW (resonant charging; every shot also pays the 1292 J seed field):
+                                                          J/shot   cycle s  shots/s       kA       CR  pickup J  globe kW
+    mode 1: each can alone, as soon as it is charged        2372     0.119     8.43     33.5     1.07    0.0751  0.000553
+    mode 2: charged in turn, all 20 fired together         22892     1.145    0.874      163     4.09  2.06e+03      1.57
+    mode 2's cycle: the 20 cans charged in turn, 54 ms each, then the seed field, 65 ms
+  one can's shot is over in about 0.96 µs (field peak at 0.48 µs), 1.2e+05 times shorter than mode 1's 119 ms: shots one at a time do not add in the tube;
+    to land inside one shot (dt ~ 0.96 µs) a can would have to recharge at 1.1 GW, so the 20 are charged in turn and fired together
   globe lit (matched, 13.4 kΩ with the tube inside): 1797 J up, 0.0055 J down, top 0.788 MV, average flow up 1.57 kW
   globe dark: the whole shot would ring the top to 4.84 MV; 1 MV needs 88 J
   can 20 cm across, 2 m tall: 63 L, at most 55 kg of oil, 1.1 t for 20; ring of 0.7 m radius has 22 cm for each

@@ -8,6 +8,7 @@ import (
 	"io"
 	"math"
 	"math/cmplx"
+	"strings"
 	"sync"
 
 	"github.com/fdamador/kronspice/examples/flux_squeeze_ship/squeeze"
@@ -199,6 +200,9 @@ func marxRing(pf func(string, ...any), line func(string, squeeze.Tube, squeeze.R
 	t := FullColumn(squeeze.Helium, marxTubes)
 	r := t.Run()
 	line("helium, 20 generators", t, r)
+	one := FullColumn(squeeze.Helium, 1)
+	one.C /= marxTubes // one can on its own, as when they fire one at a time
+	line("helium, one of the 20 cans alone", one, one.Run())
 	h := FullColumn(squeeze.Hydrogen, marxTubes)
 	line("hydrogen, 20 generators", h, h.Run())
 	for _, c := range []struct {
@@ -228,6 +232,21 @@ func marxRing(pf func(string, ...any), line func(string, squeeze.Tube, squeeze.R
 		return err
 	}
 	pf("  each generator: %.0f J, 800 kV, %.3g kA; %.2g shots a second on 20 kW\n", t.Bank()/marxTubes, r.PeakI/1e3/marxTubes, rate)
+	if err := marxFull(pf, t, r); err != nil {
+		return err
+	}
+	if err := chargeReport(pf, RingMarx(t), 20e3, marxTubes); err != nil {
+		return err
+	}
+	if err := modesReport(pf, 20e3, RingMarx(t)); err != nil {
+		return err
+	}
+	w1 := t.Bank() / marxTubes
+	dt1 := (w1 + t.SeedCoil()) / 20e3 // mode 1's spacing
+	pf("  one can's shot is over in about %.2g µs (field peak at %.2g µs), %.2g times shorter than mode 1's %.0f ms: shots one at a time do not add in the tube;\n",
+		2*r.Peak.T*1e6, r.Peak.T*1e6, dt1/(2*r.Peak.T), dt1*1e3)
+	pf("    to land inside one shot (dt ~ %.2g µs) a can would have to recharge at %.2g GW, so the 20 are charged in turn and fired together\n",
+		2*r.Peak.T*1e6, w1/(2*r.Peak.T)/1e9)
 	pf("  globe lit (matched, %.3g kΩ with the tube inside): %.4g J up, %.2g J down, top %.3g MV, average flow up %.3g kW\n", z/1e3, lit.Up, lit.Down, lit.Peak/1e6, rate*lit.Up/1e3)
 	pf("  globe dark: the whole shot would ring the top to %.3g MV; 1 MV needs %.3g J\n", dark.Peak/1e6, r.Core*math.Pow(1e6/dark.Peak, 2))
 	vol := math.Pi * canR * canR * canH
@@ -249,4 +268,47 @@ func FullColumn(g squeeze.Gas, n float64) squeeze.Tube {
 	t.Core.C, t.Core.Res = t.Core.C*marxStages, t.Core.Res/marxStages
 	t.Le, t.Re = t.Le/n, t.Re/n
 	return t
+}
+
+// marxFull reports the tube driven through the twenty generators stage by
+// stage (marx.go) beside the erected equivalent used above.
+func marxFull(pf func(string, ...any), t squeeze.Tube, r squeeze.Result) error {
+	m := RingMarx(t)
+	pf("  full Marx circuit (one generator of %d drawn stage by stage, its share of the tube as load; marx.go):\n", marxTubes)
+	pf("    stage %.3g nF at %.0f kV, %.0f nH, %.0f mΩ lead; charging resistors %.0f kΩ; strays %.0f pF per node to the can\n",
+		m.Cs*1e9, m.Vs/1e3, m.Ls*1e9, m.Rs*1e3, m.Rch/1e3, m.Cst*1e12)
+	pf("    gaps %.0f mm, break at %.0f kV (1.1 × stage), gap 1 triggered; Cassie arc, U0 %.0f V, τ %.3g µs (Rompe–Weizel, a = 1 atm·cm²/(V²·s), air at 1 atm)\n",
+		m.GapLength*1e3, m.Vbd/1e3, m.U0, m.Tau*1e6)
+	pf("    erected generator: Z %.3g Ω; J. C. Martin's resistive phase τR %.3g ns at this field\n", m.Z(), m.MartinTau()*1e9)
+	for _, c := range []struct {
+		n string
+		a float64
+	}{{"a = 1", 1e-4}, {"a = 0.5 (declared low end)", 0.5e-4}} {
+		mm := m
+		mm.RWa = c.a
+		mm.Tau = mm.RompeWeizelTau()
+		s, err := mm.Shot(t, 3)
+		if err != nil {
+			return err
+		}
+		x := s.Marx
+		lo, hi := math.Inf(1), 0.
+		for _, f := range x.Fire[1:] { // gap 1 is triggered at t = 0
+			lo, hi = math.Min(lo, f), math.Max(hi, f)
+		}
+		pf("    %s: erects in %.3g ns (gaps 2–%d break %.3g–%.3g ns)\n", c.n, x.Erect*1e9, m.Stages-1, lo*1e9, hi*1e9)
+		order := make([]string, len(x.Fire))
+		for k, f := range x.Fire {
+			order[k] = fmt.Sprintf("%.1f", f*1e9)
+		}
+		pf("      breaking times, gaps 1–%d [ns]: %s (from both ends: the load pulls the top gaps over)\n", len(x.Fire), strings.Join(order, " "))
+		pf("      per generator: bank %.0f J → load %.0f J (erected %.0f), gaps %.1f J, charging resistors %.2f J, leads %.2f J; books %.1e of the bank\n",
+			x.Bank, x.LoadE, x.LoadI, x.Gaps, x.Rch, x.Leads, x.Residual)
+		pf("      peak current %.3g kA (erected %.3g); largest difference %.0f %% of the peak, the erection delay removed\n",
+			x.PeakI/1e3, x.PeakE/1e3, 100*x.CurrentDev)
+		pf("      gap losses as a series resistance on the tube: %.3g Ω over %d passes (%.3g, %.3g, %.3g)\n", s.Re[len(s.Re)-1], len(s.Re), s.Re[0], s.Re[1], s.Re[2])
+		pf("      tube again with it: peak %.4g kA (erected %.4g), core %.0f J (erected %.0f), compression %.3g (erected %.3g)\n",
+			s.Result.PeakI/1e3, r.PeakI/1e3, s.Result.Core, r.Core, s.Result.CR, r.CR)
+	}
+	return nil
 }
