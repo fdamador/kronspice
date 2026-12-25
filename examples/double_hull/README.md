@@ -10,6 +10,12 @@ and what the least RF power is for a target peak voltage. The same
 multipactor model drives the electron pumps of
 [photon_electron](../photon_electron).
 
+**Between the towers and the Pais ship.** The radiators are timed like the
+towers of [ring_towers](../ring_towers); the edge cavity of
+[pais_cavity](../pais_cavity) is this same gap at 2 m radius and 381 MHz.
+[three_rings](../three_rings) drives the three alike and carries this
+example's vacuum check to the Pais cavity.
+
 ```
 go run ./examples/double_hull
 go test ./examples/double_hull
