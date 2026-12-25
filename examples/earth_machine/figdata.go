@@ -174,6 +174,9 @@ func writeFigData(dir string) error {
 	if err := writeStackedData(dir); err != nil {
 		return err
 	}
+	if err := writeFeedbackData(dir); err != nil {
+		return err
+	}
 
 	// Links: the unified network and the dipole → V_I chain.
 	t2, _ := fitTwoHeight(5)

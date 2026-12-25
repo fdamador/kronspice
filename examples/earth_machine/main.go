@@ -378,7 +378,14 @@ func main() {
 	data := flag.String("data", "", "write the figure data (CSV) to this directory and exit")
 	netData := flag.String("netdata", "", "write the layer-8 figure data (CSV) to this directory and exit")
 	magData := flag.String("magdata", "", "write the layer-9 figure data (CSV) to this directory and exit")
+	sound := flag.String("sound", "", "write the stacked-feedback sound files (WAV) to this directory and exit")
 	flag.Parse()
+	if *sound != "" {
+		if err := writeFeedbackSound(*sound); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	if *magData != "" {
 		if err := writeMagnetData(*magData); err != nil {
 			log.Fatal(err)
@@ -424,6 +431,9 @@ func main() {
 	if *layer == 0 || *layer == 6 {
 		if err := runStacked(); err != nil {
 			log.Fatalf("stacked: %v", err)
+		}
+		if err := runStackedFeedback(); err != nil {
+			log.Fatalf("stacked feedback: %v", err)
 		}
 	}
 	if *layer == 0 || *layer == 7 {

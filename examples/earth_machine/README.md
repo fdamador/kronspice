@@ -443,6 +443,69 @@ reason.)
 
 ![Stacked design](viz/fig10_stacked.png)
 
+### With bucking feedback coils (`stacked_feedback.go`)
+
+Stacking locks the field for two reasons. Each coil's stray field on its own
+disk (KS) drains A, and the two coils' shared flux (KM) damps the swing that
+carries the field through zero. With KS removed and A held at 1, KM = 0.03
+still reverses (318 times in t = 5000) and 0.04 never does.
+
+A feedback coil round each disk, in that disk's own loop and wound against the
+stray field (K = −KS), cancels the first cause: both disks feel the same back
+torque M·I1·I2 and A stays at 1. It does nothing to KM, so the field reverses
+only from a gap of about 3 r_o, where KM < 0.03:
+
+| gap [r_o] | KS | KM | reversals, t = 20 000, no coils | with K = −KS | mean interval | CV |
+|---|---|---|---|---|---|---|
+| 0.53 | 0.519 | 0.387 | 0 | 0 | — | — |
+| 2 | 0.081 | 0.062 | 0 | 0 | — | — |
+| 3 | 0.033 | 0.026 | 0 | 1307 | 15.06 | 1.02 |
+| 4 | 0.016 | 0.013 | 0 | 1432 | 13.81 | 1.01 |
+| 6 | 0.005 | 0.004 | 0 | 1433 | 13.81 | 0.96 |
+
+The kronspice circuit at 4 r_o flips the field 18 times by t = 500 (RK4 19).
+Its first flips fall at t = 179.07, 186.42, 190.08 against RK4's 179.06,
+185.34, 189.76; later ones part, as two runs of a chaotic machine do. Ledger:
+drives 1247.27 = heat 1244.61 + Δstored 2.658, residual −0.005, engine
+mismatch 1e-5. The coils add no input: their EMF and torque are one
+speed-voltage pair, paid by the drives (`TestStackedFeedbackFlips`).
+
+![Stacked with feedback coils](viz/fig13_stacked_feedback.png)
+
+![Animation: the field each disk sits in reverses 18 times by t = 500 with the coils; without them A drains and the field locks](viz/stacked_feedback.gif)
+
+`viz/animate_stacked_feedback.py` draws the animation from the same data: the
+arrow on each disk is the field of the main coil around it (red up, blue down),
+beside I1(t) and A = ω1 − ω2 with and without the bucking coils.
+
+**Sound.** `go run ./examples/earth_machine -sound examples/earth_machine/viz`
+(`sound.go`) plays I1(t) as a waveform, one unit of model time per
+millisecond, so t = 20 000 lasts 20 s and the dynamo's oscillation (period
+≈ 4.2) is heard near 240 Hz. A 20 Hz high-pass turns each reversal into a
+thump. [`viz/stacked_feedback_coils.wav`](viz/stacked_feedback_coils.wav): the
+bucking coils at 4 r_o, 1357 sign changes, a wandering buzz (strongest near
+140 Hz) broken by thumps. [`viz/stacked_feedback_nocoils.wav`](viz/stacked_feedback_nocoils.wav):
+no coils, A drained to 0, the field locked: one steady hum near 215 Hz. The
+time scale is chosen for hearing; it is not a claim about real time.
+
+**Soft steel cores** (`steel.go`, declared values). Each main coil wound on
+soft steel: saturation Φ(m) = Is·tanh(m/Is) and eddy currents as a shorted
+secondary (time constant τe = L_c/Re at zero field), 20 % of L in air.
+With no saturation and τe → 0 it is the air-core machine (to 1.8e-3 at
+τe = 1e-4, converging linearly). The steel does smooth the sound, by
+stopping the dynamo: Rikitake's oscillation about each polarity is
+neutral, the reversals ride on its slow growth, and any loss in the field
+path (eddy currents with τe = 0.01, a 400th of a period) or saturation up
+to 8× the steady current turns that growth into decay, so the field locks
+and settles to a steady current. [`viz/stacked_feedback_steel.wav`](viz/stacked_feedback_steel.wav)
+(Is = 2, τe = 0.4): no reversals, settled to I1 = 1.0436 by t = 76, a
+0.08 s ring and then silence. [`viz/stacked_feedback_steel_light.wav`](viz/stacked_feedback_steel_light.wav)
+(Is = 20, τe = 0.001): 36 reversals up to t = 1072, then the buzz fades
+and is gone by 8.3 s. Ledgers close (residual 5e-8 and 1.4e-4 of about
+4×10⁴, eddy heat 0.35 and 10.1). No kronspice circuit twin: the disk's
+speed EMF needs the saturated flux Φ(m) as its coupling, which the machine
+element (linear in its winding current) cannot carry.
+
 The fluid view of the side-by-side machine: [viz/fig9_fluid_machine.png](viz/fig9_fluid_machine.png).
 
 ## Layer 7 — a nonlinear ionosphere (`ionosphere_nl.go`)

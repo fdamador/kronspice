@@ -157,6 +157,21 @@ Stacked
   drains (gap 6: 0.005 by t = 1000) and the field locks. Unequal torques bring
   back only clock-like reversals (gap 0.53, δ 0.5: interval 3.87, CV 0.13).
   Same mechanism explains task 4c (aiding feedback coil locks).
+- Bucking feedback coils (`stacked_feedback.go`, K = −KS, 2026-12-24): A held
+  at 1 at every gap, but coil–coil coupling KM > ~0.035 still locks (KS = 0,
+  A = 1: KM 0.03 → 318 reversals, 0.04 → 0); reversals return from gap 3 r_o
+  (1307–1433 in t = 20 000, CV ≈ 1). Circuit at 4 r_o: 18 flips by t = 500,
+  first at 179.07 (RK4 179.06), ledger residual −0.005 of 1247. Fig. 13
+  (`viz/plot_stacked_feedback.py`, data from `writeFeedbackData`);
+  animation `viz/stacked_feedback.gif` (`viz/animate_stacked_feedback.py`);
+  sound `-sound DIR` (`sound.go`): I1 audified at 1 unit = 1 ms, 20 s WAVs
+  with coils (1357 flips, buzz + thumps) and without (steady 215 Hz hum).
+- Soft steel cores (`steel.go`, `steel_test.go`, 2026-12-24): saturating
+  core Φ = Is·tanh(m/Is) + eddy shorted secondary (τe = L_c/Re), RK4 with
+  ledger; air limit to 1.8e-3. Any steel locks the stacked machine (τe ≥ 0.01
+  or Is ≤ 10): it settles to a steady current (default Is 2, τe 0.4: by
+  t = 76); Is 20, τe 0.001: 36 reversals, settled by t ≈ 8300. Sound files
+  stacked_feedback_steel(.wav, _light.wav). No circuit twin (Φ(m) coupling).
 
 Dynamo networks (layer 8)
 - N = 2 = Rikitake bit for bit (both topologies). kronspice vs RK4 3–8e-3 to

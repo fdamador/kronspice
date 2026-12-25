@@ -59,3 +59,34 @@ func TestStackedLocksPolarity(t *testing.T) {
 		t.Errorf("%d reversals", len(r.Rev))
 	}
 }
+
+// TestStackedFeedbackFlips: bucking feedback coils (K = −KS) at a 4 r_o gap
+// bring the field reversals back. The kronspice circuit flips at least twice
+// by t = 200, its first flip is the RK4 one (within 0.05 in time), and the
+// ledger closes (residual below 1e-4 of the drive work). Without the coils
+// the same machine locks.
+func TestStackedFeedbackFlips(t *testing.T) {
+	if testing.Short() {
+		t.Skip("circuit run to t = 200")
+	}
+	p := StackedFeedback(FeedbackGap, -1)
+	tr, _, err := p.RunCircuit(200, 0.01)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rc := Reversals(tr, 0, 1e-2)
+	rr := Reversals(p.RunRK4(200, 0.01), 0, 1e-2)
+	if len(rc) < 2 || len(rr) < 2 {
+		t.Fatalf("flips: circuit %v, RK4 %v; want at least two", rc, rr)
+	}
+	if d := rc[0] - rr[0]; d > 0.05 || d < -0.05 {
+		t.Errorf("first flip at %.3f, RK4 %.3f", rc[0], rr[0])
+	}
+	in, _, _, res := p.Books(tr)
+	if res > 1e-4*in || res < -1e-4*in {
+		t.Errorf("ledger residual %.3g of drive %.3g", res, in)
+	}
+	if n := Reversals(StackedFeedback(FeedbackGap, 0).RunRK4(2000, 0.01), 200, 1e-2); len(n) != 0 {
+		t.Errorf("without coils: %d reversals, want 0", len(n))
+	}
+}
