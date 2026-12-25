@@ -1,0 +1,7 @@
+.venv/
+models/
+parts/
+parts.txt
+check/
+stills/
+__pycache__/

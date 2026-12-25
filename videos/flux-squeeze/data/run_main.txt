@@ -1,0 +1,54 @@
+1. The paper's own example (p. 4) in kronspice
+  current ×54.12 (paper's formula 54.13), load energy ×28.94 (28.95); integration error 5e-05 of the energy delivered
+
+2. Short tube: 10 cm long, 10 cm across, 0.5 T trapped, 20 kJ bank at 20 kV; best fill pressure of 0.3 to 890 Torr
+                                           Torr       kA   peak T   at µs   R mm kept%   ×seed  field J   %bank     ns
+  argon, pinched by the current            10.0      439     2.17    5.92    5.0     4     0.2     14.6    0.07    800
+  argon, pushed by the spark's heat        10.0        0    0.745    5.53    6.1     2     0.0     2.59    0.01   5618
+  argon, heat all at once, no losses        3.5        0     6.72    0.89    5.0    13     1.8      140    0.70    108
+  hydrogen, pinched by the current         10.0      359     20.2    2.15    5.0    40    16.2 1.26e+03    6.32     77
+  hydrogen, pushed by the spark's heat      0.4        0     2.96    1.43    5.6     7     0.4     33.9    0.17    231
+  hydrogen, heat all at once, no losses     7.1        0     31.7    0.31    6.2    99    62.5 4.89e+03   24.43     51
+  hydrogen without any resistance: 14.7 T at R 9.2 mm (standing balance at its 410 kA: 5.38 T)
+  energy books of the hydrogen run close to 6e-11; shell 6.53 eV, 2.1 mm thick; voltage from the moving shell 36.7 kV
+  the same path as a two-winding circuit in kronspice: 293.9 kA and 20.16 T (run 293.9, 20.16)
+
+3. What sets the peak field (hydrogen, pinched, best fill)
+                                           Torr       kA   peak T   at µs   R mm kept%   ×seed  field J   %bank     ns
+  as above                                 10.0      359     20.2    2.15    5.0    40    16.2 1.26e+03    6.32     77
+  trapped field 0.1 T                       0.3      171     8.44    0.80    5.0    84    71.0      222    1.11     15
+  trapped field 2 T                        79.4      539     6.31    4.69   17.2    37     1.2 1.48e+03    7.38   5452
+  tube 5 cm across                          7.1      177     20.5    0.98    2.5    41    16.8      327    1.64     36
+  tube 20 cm across                        10.0      586     9.07    4.89   14.6    39     7.0  2.2e+03   11.00    665
+  bank 80 kJ at 40 kV                       7.1      510     32.6    1.31    5.0    65    42.4 3.31e+03    4.14     41
+
+4. How far the numbers can be trusted (hydrogen, pinched, 10 Torr)
+                                           Torr       kA   peak T   at µs   R mm kept%   ×seed  field J   %bank     ns
+  shell breaks up at a 5:1 squeeze         10.0      359     6.63    2.03   10.0    53     7.0      545    2.73    111
+  shell breaks up at a 15:1 squeeze        10.0      359       24    2.20    4.3    35    16.8 1.31e+03    6.57    114
+  resistivity halved                       10.0      368     21.3    2.15    5.1    44    18.7 1.46e+03    7.32    124
+  resistivity doubled                      10.0      353     16.6    2.20    5.0    33    11.1      864    4.32     68
+  starts with 30 % of the gas in the shell   10.0      374     21.8    2.18    5.0    44    19.0 1.48e+03    7.42     78
+  starts at 8,000 K                        10.0      359     20.1    2.17    5.0    40    16.1 1.26e+03    6.29     76
+  half the time step                       10.0      359     20.1    2.15    5.0    40    16.2 1.26e+03    6.31     77
+
+5. Full height: the tube 5 m long
+                                           Torr       kA   peak T   at µs   R mm kept%   ×seed  field J   %bank     ns
+  hydrogen, same bank, 20 kJ at 20 kV       0.3      130     1.09   27.03   26.7    62     1.4  5.3e+03   26.50  17282
+  hydrogen, 20 kJ at 100 kV                 0.3      153     1.18    3.58   28.7    78     1.8 7.17e+03   35.83   2760
+  hydrogen, 1 MJ at 100 kV                  0.3      473     18.9   16.77    5.0    38    14.3 5.59e+04    5.59   6122
+  hydrogen, 1 MJ at 1 MV (scaled ×50)      10.0      359     20.2    2.15    5.0    40    16.2 6.32e+04    6.32     77
+  argon, same bank, 20 kJ at 20 kV         39.8     5.88      0.5    0.66   50.0   100     1.0 3.91e+03   19.53  37276
+  argon, 20 kJ at 100 kV                   20.0     31.5      0.5    3.15   49.8    99     1.0 3.88e+03   19.38   7455
+  argon, 1 MJ at 100 kV                    20.0      190      0.7   21.91   16.9    16     0.2      875    0.09  25096
+  argon, 1 MJ at 1 MV (scaled ×50)         10.0      439     2.17    5.92    5.0     4     0.2      730    0.07    800
+
+6. The plasma column inside the ship's Tesla coil (5 m, 0.25 m radius, 75.7 kHz), column 10 cm across
+                                skin mm      shift %   Q left  foot to top Ω
+  spent plasma, 1 kS/m             57.8         0.09      142          0.637 (the coil works at 1.906e+04 Ω)
+  ship's globe gas, 7 kS/m         21.9         1.11       71         0.0909 (the coil works at 1.906e+04 Ω)
+  during the squeeze, 50 kS/m       8.18         1.72      161         0.0127 (the coil works at 1.906e+04 Ω)
+  the coil's resonance is 0.5 % wide; its own field at 20 kW is 0.527 mT, 949 times below the 0.5 T seed
+
+7. Against a published experiment (MAIZE, Chen et al. 2024: argon, 0.75 T, 500 kA in about 150 ns)
+  model at R 3.8 mm: 1.53 T at 234 ns, 29 % of the flux kept; measured 2.6 ± 0.5 T at 225 ns, about half kept
