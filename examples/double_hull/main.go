@@ -163,7 +163,8 @@ const RFeed = 1e7
 // Result is a solved hull.
 type Result struct {
 	F, Q, Z0       float64
-	Vrf            []float64 // RF gap amplitude per node [V]
+	Vrf            []float64    // RF gap amplitude per node [V]
+	V              []complex128 // RF gap phasor per node [V, peak]
 	VrfMax, VrfMin float64
 	Vdc            float64 // bias on the outer hull from the operating point [V]
 	PeakGap        float64 // V_dc + max V_rf [V]
@@ -187,12 +188,13 @@ func (h Hull) Solve() (*Result, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		r := &Result{F: f, Q: h.Q(), Z0: h.Z0(), Vrf: make([]float64, h.N), VrfMin: math.Inf(1), Predicted: h.PredictedVrf()}
+		r := &Result{F: f, Q: h.Q(), Z0: h.Z0(), Vrf: make([]float64, h.N), V: make([]complex128, h.N), VrfMin: math.Inf(1), Predicted: h.PredictedVrf()}
 		l, c, _ := h.perSection()
 		rsec := 2 * h.Rs(f) / h.H * h.Circumference() / float64(h.N)
 		for k := 0; k < h.N; k++ {
 			v, _ := ac.NodeVoltage(h.node(k))
 			il, _ := ac.ElementCurrent(fmt.Sprintf("L%d", k))
+			r.V[k] = v[0]
 			r.Vrf[k] = cmplx.Abs(v[0])
 			r.VrfMax, r.VrfMin = math.Max(r.VrfMax, r.Vrf[k]), math.Min(r.VrfMin, r.Vrf[k])
 			r.PLoss += 0.5 * rsec * cmplx.Abs(il[0]) * cmplx.Abs(il[0])
@@ -372,7 +374,14 @@ func main() {
 	pop := flag.Int("pop", 24, "GA population")
 	gens := flag.Int("gens", 15, "GA generations")
 	minRF := flag.Float64("minrf", 5000, "least RF amplitude in the GA design [V]")
+	data := flag.String("data", "", "write the figure data (CSV) to this directory and exit")
 	flag.Parse()
+	if *data != "" {
+		if err := writeFigData(*data, *target, *minRF, *pop, *gens); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 	h := Example()
 	fmt.Printf("Double hull: radius %.1f m, height %.1f m, gap %.2f m, copper walls, mode %d, %d sections\n", h.R, h.H, h.Gap, h.Mode, h.N)
 	for _, st := range []bool{false, true} {
