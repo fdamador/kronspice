@@ -28,6 +28,7 @@ import sys
 from datetime import date
 from xml.sax.saxutils import escape as esc
 
+from reportlab import rl_config
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -53,6 +54,10 @@ _FONTS = [
      "/usr/share/fonts/truetype/liberation/LiberationSans-Italic.ttf"),
 ]
 _MONO = ["C:/Windows/Fonts/consola.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"]
+
+# Write binary streams, not ASCII85 text: 20 % smaller. GitHub's file view
+# flags a file over about 2 MB as too large and may not draw it.
+rl_config.useA85 = 0
 
 
 def _register():

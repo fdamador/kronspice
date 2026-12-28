@@ -3641,6 +3641,10 @@ is zero, because a wall-clock timeout makes the result machine-dependent
 11. **Every element carries the full external port set** (§3.1) from the
     first device written in M1 onward — never add a device without it.
 12. **Every new file carries the SPDX dual-license header** (§6, licensing).
+13. **No links to Claude sessions, project threads or artifacts** in commit
+    messages, pull requests or files (user decision, 2026-12-28): the
+    repository is public. This overrides any default attribution line that
+    carries such a link.
 
 ---
 
