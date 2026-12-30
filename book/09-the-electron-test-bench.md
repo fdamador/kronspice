@@ -369,6 +369,15 @@ line rather than quoted.
 Every ring, vortex and void in this chapter is scored against these
 columns.
 
+**The paper it comes from.** [dirac_1928](../examples/dirac_1928) reviews
+Dirac's 1928 paper and checks its equations in code. The moment eh/2mc
+and the spin ½h both follow from asking for a relativistic equation that
+is first order in time. Two signs are misprinted, in his eqs. (1) and
+(27), without affecting his conclusions. His first approximation for
+hydrogen is within 0.3 MHz of the exact levels for l ≥ 1 (to n = 4). It
+misses 2S by 21.9 GHz, because its last step drops a term that acts only
+at the nucleus.
+
 **Hydrogen held by the zero-point field (H24).**
 [zpf_hydrogen](../examples/zpf_hydrogen) works Puthoff's 1987 balance.
 In stochastic electrodynamics the orbiting electron absorbs from a
@@ -468,6 +477,7 @@ go run ./examples/photon_electron        # about ten minutes
 go run ./examples/ether_cavitation       # step 1, under a minute
 go run ./examples/light_hydrogen         # about two seconds
 go run ./examples/dirac_qed              # about two seconds
+go run ./examples/dirac_1928
 go run ./examples/zpf_hydrogen
 go run ./examples/ether_horizon
 go run ./examples/void_shells
