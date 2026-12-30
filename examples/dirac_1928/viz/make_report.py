@@ -37,6 +37,8 @@ def build(out):
         "every level we checked with orbital motion (l ≥ 1). The l = 0 levels need a term his final formula leaves out.",
         "<b>He left one problem open and said so.</b> Half of the solutions describe a particle of the opposite charge, and he "
         "set them aside. They turned out to be the positron.",
+        "<b>His hydrogen atom is a circuit.</b> We built his two radial equations as a ladder of coils and capacitors, in the way Gabriel "
+        "Kron [10] did for Schrödinger's equation. It resonates at the exact Dirac levels to within 0.004 MHz.",
     ])
     r.p("We read all 15 pages from a scan of the original. We have not read his Part II, published later that year.")
 
@@ -210,21 +212,103 @@ def build(out):
         "Eq. (16), which produces the magnetism, is therefore the quaternion product, scalar part plus vector part. "
         "This is the same product used for Maxwell's equations in em/. Dirac's four-row matrices are the next algebra up, "
         "the one hyper/ga uses for spacetime.",
-        "<b>It has the form of a Kron network.</b> Dirac's two radial equations on p. 622 have the form of a transmission line. "
-        "Write ψ<sub>β</sub> = r<super>−j</super>v and ψ<sub>α</sub> = r<super>j</super>i, and call v a voltage and i a current:",
+        "<b>It is a Kron network.</b> The next section builds it.",
     ])
-    r.code("dv/dr =  B r^(2j) i                    B = (p0 + V + mc)/h\n"
-           "di/dr = −[(p0 + V − mc)/h] r^(−2j) v")
-    r.p("Where the electron is allowed to be, both coefficients are positive and the line carries a standing wave. "
-        "Further out the second changes sign and the wave dies away. Kron built Schrödinger's equation as a network in "
-        "1945 on the same idea. We have not built the Dirac version. It would be the natural next step, and would give "
-        "hydrogen's fine structure as resonances of a circuit.")
+
+    r.h1("Dirac's hydrogen atom as a Kron circuit")
+    r.p("In 1945 Gabriel Kron turned Schrödinger's equation into an electrical network, with the wave function as the voltage and "
+        "each energy level as a resonance. Dirac's equation has two radial functions where Schrödinger's has one. That suits a "
+        "circuit better, because a circuit already has two quantities: voltage and current.")
+    r.h2("The circuit")
+    r.p("Measure distance as x = r/a₀ (a₀ is the size of the hydrogen atom) and let e be the energy below mc², in hartrees "
+        "(1 hartree = 27.2 eV). Write the large function as ψ<sub>β</sub> = x<super>−j</super> v and the small one as "
+        "ψ<sub>α</sub> = αx<super>j</super> i, where this α is the fine-structure constant, about 1/137. Dirac's "
+        "two equations on p. 622 become those of a transmission line, with v as voltage and i as current:")
+    r.code("dv/dx =  [ 2 + α²(e + 1/x) ] x^(2j) i          series coils\n"
+           "di/dx = −[ e + 1/x ] x^(−2j) v                 capacitors (1/x) and coils (e) to ground")
+    r.figure(os.path.join(HERE, "ladder.png"),
+             "The ladder. Each value is also multiplied by the cell's length and by x<super>2j</super> (series) or x<super>−2j</super> "
+             "(to ground). The box stands for everything closer to the nucleus than the first node.", max_height_mm=72)
+    r.bullets([
+        "<b>Every part is an ordinary coil or capacitor,</b> with a positive value and no loss.",
+        "<b>The nucleus is the row of capacitors.</b> Its attraction is the 1/x in their values.",
+        "<b>The binding energy is the row of coils to ground.</b>",
+        "<b>The spin direction is the taper.</b> The two spin directions of a P electron, j = 1 and j = −2, are two ladders whose "
+        "coils grow or shrink along the line.",
+        "<b>The current is Dirac's small pair of components.</b>",
+    ])
+    r.p("Like Kron, we drive the network at one fixed frequency and treat the energy as an adjustable part. The levels are "
+        "the settings of e at which it resonates.")
+    r.h2("It gives the exact levels")
+    r.table([
+        ["Level", "Dirac's j", "Circuit (MHz)", "Exact Dirac (MHz)", "Difference (MHz)"],
+        ["1S, total 1/2", "−1", "−43,798.301", "−43,798.301", "−0.0002"],
+        ["2S, total 1/2", "−1", "−13,686.988", "−13,686.987", "−0.0010"],
+        ["2P, total 1/2", "+1", "−13,686.987", "−13,686.987", "−0.0001"],
+        ["2P, total 3/2", "−2", "−2,737.339", "−2,737.339", "−0.0001"],
+        ["3S, total 1/2", "−1", "−4,866.475", "−4,866.472", "−0.0037"],
+    ], [0.2, 0.13, 0.22, 0.23, 0.22])
+    r.p("These are measured from Schrödinger's value for each level, with the cell size extrapolated to zero. The other four n = 3 levels "
+        "agree to 0.0014 MHz or better. The circuit is not limited to small corrections. For a single electron around a point charge of 92 "
+        "(uranium) it gives 0.741134627 mc², the same as the exact formula to all nine digits.")
+    r.p("The 2S and 2P levels with total 1/2 come from two different ladders, yet they resonate together. That is Dirac's "
+        "famous coincidence, and the real atom breaks it by 1,057.845 MHz. This circuit cannot show that gap, because it "
+        "contains only what Dirac's equation contains.")
+    r.h2("The fine structure sits in the series coils")
+    r.p("Leave out the α² part of the series coils and what remains is Kron's 1945 network, in this form. That part is tiny, about 1 part in "
+        "40,000 at x = 1. We put its two pieces in one at a time:")
+    r.figure(os.path.join(HERE, "coil_terms.png"),
+             "The n = 2 resonances with different series coils. Only the 1/x piece splits them.", max_height_mm=84)
+    r.table([
+        ["Series coils", "2S and 2P, total 1/2 (MHz)", "2P, total 3/2 (MHz)", "Splitting (MHz)"],
+        ["2 (Kron 1945)", "0.00", "0.00", "0.00"],
+        ["2 + α²e", "+2,737.31", "+2,737.31", "0.00"],
+        ["2 + α²/x", "−16,424.41", "−5,474.69", "10,949.72"],
+        ["2 + α²(e + 1/x) (Dirac)", "−13,686.99", "−2,737.34", "10,949.65"],
+    ], [0.3, 0.28, 0.23, 0.19])
+    r.p("The e piece is the same in every coil. It acts like a slight change of the electron's mass and moves all the levels "
+        "together. The 1/x piece is the nucleus's attraction showing up a second time, now in the coils, and it makes all of "
+        "the splitting. So the circuit answers where fine structure comes from: the attraction acts on both of "
+        "Dirac's functions, and Schrödinger's equation lets it act on one.")
+    r.p("The energy stored in those extra coils also measures something. Its share of the total is the "
+        "chance of finding the electron in the small pair of components. For the ground state the circuit gives 1.3313 in 100,000. The "
+        "exact value, (1 − E/mc²)/2, is 1.3313 in 100,000.")
+    r.h2("The rejected solutions are a different kind of line")
+    r.p("Far from the nucleus the line is uniform, and its parts depend only on the total energy W. Its three "
+        "forms are the three cases Dirac faced:")
+    r.figure(os.path.join(HERE, "bands.png"),
+             "Phase lag along a uniform 200-cell ladder, solved by Kron's node method, against Dirac's momentum with the sign of W. "
+             "Power flows outward at every point plotted.", max_height_mm=78)
+    r.p("Below −mc² the parts trade places: the series coils become capacitors and the capacitors to ground become coils. Waves "
+        "travel again, but the phase now runs against the power. Engineers call this a backward-wave line. It matches the "
+        "rejected solutions, whose velocity is opposite to their momentum. The network makes Dirac's difficulty plain. The "
+        "second kind of line is built into the same equations, so it cannot simply be left out.")
+    r.h2("Kron's methods agree")
+    r.p("We solved one coarse version of the network (83 to 88 nodes, 250 to 266 branches) five ways: by reducing the ladder step by "
+        "step from the nucleus, by Kron's node method, by his mesh method, by tearing, and by kronspice's ordinary circuit analysis. For four "
+        "levels they agree to 6 parts in 10<super>14</super> of a hartree, which is 0.0004 MHz.")
+    r.p("Tearing is the interesting one. Cutting the coil at 2.15 a₀ splits the atom into an inner and an outer circuit that are "
+        "solved separately. Only one equation is needed to join them, and a level is where it balances. This is the "
+        "matching method commonly used to solve Dirac's radial equations by computer, arrived at from circuit theory.")
+    r.h2("What this does and does not show")
+    r.bullets([
+        "<b>It adds no new physics.</b> The circuit is Dirac's equation in another form, so agreement with his levels tests our "
+        "construction and not his theory.",
+        "<b>It is a calculation, not a bench design.</b> The splitting comes from coil changes of about 1 part in 40,000, "
+        "far finer than ordinary parts allow.",
+        "<b>The energy is set by changing parts.</b> It is not the frequency of the generator. We did not find a fixed set of coils "
+        "and capacitors whose own resonant frequencies are the Dirac levels.",
+        "<b>The coarse network is not accurate by itself.</b> Its cells shift the levels by far more than the fine structure. The "
+        "results above need fine cells and the extrapolation.",
+    ])
 
     r.h1("How the checks were done")
     r.p("The operator equations were applied to random four-component polynomials, where multiplying by x and "
         "differentiating are exact. The largest mismatch was 1 part in 10<super>14</super>. This tests the equations on "
         "examples and is not a formal proof, but a wrong sign or factor would show at once. The hydrogen levels use "
-        "the exact formulas with today's constants.")
+        "the exact formulas with today's constants. The three n = 2 ladders are saved as SPICE netlists and KiCad schematics in the "
+        "example's export folder, with coils and capacitors exchanged so that a SPICE program can start them. The exchange leaves "
+        "the resonances unchanged.")
     r.code("go run ./examples/dirac_1928        go test ./examples/dirac_1928")
 
     r.h1("Sources")
@@ -248,6 +332,8 @@ def build(out):
         "The project's model results: CLAUDE.md, register entries H13, H21 and H23; book/09-the-electron-test-bench.md.",
         "Y. D. Chong, Quantum Mechanics III, section 5.2, “Dirac's Theory of the Electron”, Physics LibreTexts (CC BY-SA "
         "4.0), version of 1 May 2021. Read in full.",
+        "G. Kron, “Electric Circuit Models of the Schrödinger Equation”, Phys. Rev. 67, 39–43 (1945): the network that the "
+        "Dirac ladder extends. Tearing: G. Kron, Diakoptics, Macdonald (1963).",
     ], 1):
         r.small("[%d] %s" % (i, t))
     r.build(out)

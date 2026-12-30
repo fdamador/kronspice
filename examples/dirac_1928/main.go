@@ -4,7 +4,8 @@
 // Command dirac_1928 checks P. A. M. Dirac's "The Quantum Theory of the
 // Electron" (Proc. R. Soc. A 117, 610, 1928) equation by equation: the matrix
 // algebra, Lorentz invariance, the magnetic moment, spin ½, the radial
-// equations and the first-order hydrogen levels. Standard physics.
+// equations and the first-order hydrogen levels, then solves the radial
+// equations as a Kron ladder circuit. Standard physics.
 package main
 
 import (
@@ -81,8 +82,16 @@ func main() {
 	}
 	fmt.Printf("  (5.2.15), (5.2.16) at p = 1, c = 3: defect %.2f as printed, %.1e with the factor c\n", eq15Defect(1, 3, 0), eq15Defect(1, 3, 1))
 
+	diss, bands, err := ladderParts()
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	if *viz != "" {
 		if err := writeCSV(*viz, rows); err != nil {
+			log.Fatal(err)
+		}
+		if err := writeLadderCSV(*viz, diss, bands); err != nil {
 			log.Fatal(err)
 		}
 	}

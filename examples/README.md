@@ -66,7 +66,7 @@ the rest through `go run ./examples/<name>`, and all have
 | Example | Scope | CLAUDE.md | Run |
 |---|---|---|---|
 | [dirac_qed](dirac_qed) | The standard electron built as the electron ledger's benchmark (not a hypothesis): Dirac's spectrum and spin, Landau levels with g = 2 exactly, hydrogen n = 1, 2 by shooting, QED's g − 2 with the one- and two-loop terms computed and higher orders cited, and the Penning-trap measurement as kronspice circuits. | standard prediction (electron bench) | run |
-| [dirac_1928](dirac_1928) | A review of Dirac's 1928 electron paper with its equations checked in code: spin ½ and g = 2 derived, two printed sign errors, hydrogen's first approximation graded against the exact levels; report PDF. | standard prediction (electron bench) | run |
+| [dirac_1928](dirac_1928) | A review of Dirac's 1928 electron paper with its equations checked in code: spin ½ and g = 2 derived, two printed sign errors, hydrogen's first approximation graded against the exact levels, his radial equations as a Kron ladder that resonates at those levels; report PDF. | standard prediction (electron bench) | run |
 | [kelvin_ring](kelvin_ring) | Kelvin's 1899 charged-ring molecule: induction (eΦ/2π, Larmor) and his Zeeman test, gyrostat against the full Lorentz force. | §6 (Kelvin) | run |
 | [vortex_ring](vortex_ring) | Kelvin's 1867 vortex atoms through his ring-electromagnet analogy: ring speed from inductance, leapfrogging rings. | §6 (Kelvin) | run |
 | [kron_electron](kron_electron) | A ring of circulating charge as a Kron machine: Kelvin's ring twin test, frame-I torque, electron rings against Dirac (g ≤ 1). | H21 | run |

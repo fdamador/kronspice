@@ -6,7 +6,7 @@ report is [dirac_1928_report.pdf](dirac_1928_report.pdf).
 [dirac_qed](../dirac_qed) computes the same electron with modern methods.
 
 ```
-go run ./examples/dirac_1928 -viz examples/dirac_1928/viz   # under a second
+go run ./examples/dirac_1928 -viz examples/dirac_1928/viz   # a few seconds
 go test ./examples/dirac_1928
 python3 examples/dirac_1928/viz/plots.py
 python3 examples/dirac_1928/viz/make_report.py examples/dirac_1928/dirac_1928_report.pdf
@@ -44,13 +44,40 @@ squaring, so Dirac's imaginary electric moment never appears. Two slips:
 (5.2.15) and (5.2.16) lack a factor c, and the spinors u_k and v_k of
 (5.2.34) overlap by v/c. The perpendicular partner of u_k is v_−k.
 
-## Next step (not built)
+## Dirac's hydrogen atom as a Kron circuit
 
-With ψβ = r^(−j)v and ψα = r^j i, the radial pair of p. 622 has the form
-of a non-uniform transmission line, v′ = B r^(2j) i and
-i′ = −[(p0 + V − mc)/h] r^(−2j) v. A Kron ladder for it, like his 1945
-Schrödinger network, would show hydrogen's fine structure as circuit
-resonances.
+`ladder.go` builds the radial pair of p. 622 as a ladder, extending Kron's
+1945 Schrödinger network. With x = r/a0, e the energy below mc² in Hartree,
+ψβ = x^(−j) v and ψα = α x^j i:
+
+```
+dv/dx =  [2 + α²(e + 1/x)] x^(2j) i     series coils
+di/dx = −[e + 1/x] x^(−2j) v            capacitors (1/x) and coils (e < 0) to ground
+```
+
+![The ladder](viz/ladder.png)
+
+It is driven at one frequency and e is an element value, as Kron did; a
+level is a setting of e at which it resonates.
+
+- **Levels:** all nine for n = 1 to 3 agree with the exact Dirac values to
+  0.004 MHz, cell size extrapolated to zero. A point charge of 92 gives
+  0.741134627 mc², exact to nine digits.
+- **Fine structure sits in the series coils.** Without their α² part all
+  n = 2 levels coincide. The α²e piece moves them together (+2,737.31 MHz);
+  the α²/x piece makes the whole splitting.
+- **The current is the small pair ψα.** The energy in the α² part of the
+  coils is its share of the electron, (1 − E/mc²)/2.
+- **The rejected solutions are a backward-wave line:** below −mc² the
+  series coils become capacitors and the capacitors to ground become coils.
+- **Five solutions agree to 6e-14 Hartree** on a coarse network: ladder
+  reduction, Kron's node and mesh forms, tearing at 2.15 a0 (one
+  interconnection equation), and kronspice's MNA on the dual network.
+
+It is Dirac's equation in another form, so it adds no physics, gives no
+2S–2P gap, and is no bench design: the coil changes are about 1 part in
+40,000. Netlists and KiCad schematics are in `export/` (dual form, coils
+and capacitors exchanged; `KRONSPICE_EXPORT=1 go test` rewrites them).
 
 ## Not read
 

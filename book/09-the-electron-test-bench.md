@@ -376,7 +376,9 @@ is first order in time. Two signs are misprinted, in his eqs. (1) and
 (27), without affecting his conclusions. His first approximation for
 hydrogen is within 0.3 MHz of the exact levels for l ≥ 1 (to n = 4). It
 misses 2S by 21.9 GHz, because its last step drops a term that acts only
-at the nucleus.
+at the nucleus. The example also builds his two radial equations as a
+Kron ladder. It resonates at the exact Dirac levels to 0.004 MHz, and the
+whole n = 2 splitting comes from an α²/x part of the series coils.
 
 **Hydrogen held by the zero-point field (H24).**
 [zpf_hydrogen](../examples/zpf_hydrogen) works Puthoff's 1987 balance.

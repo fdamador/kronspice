@@ -11,7 +11,7 @@ Part 2. Lorentz invariance (pp. 615-617), boost along x1
 
 Part 3. The operator equations, acting on a random polynomial 4-spinor
   (16)  p. 618  defect 2.3e-15  (σ,B)(σ,C) = (B,C) + i(σ, B×C), here B = C = m
-  §4    p. 619  defect 9.2e-15  squaring (14) adds (eh/c)(σ,H) + (ieh/c)ρ1(σ,E) to (1)
+  §4    p. 619  defect 9.5e-15  squaring (14) adds (eh/c)(σ,H) + (ieh/c)ρ1(σ,E) to (1)
   (17)  p. 619  defect 7.2e-16  m × m = ihm
   (18)  p. 620  defect 1.5e-15  mF − Fm = ihρ1 σ×p
   §5    p. 620  defect 1.3e-15  σF − Fσ = −2iρ1 σ×p
@@ -67,3 +67,48 @@ Part 8. The modern account: Chong, Quantum Mechanics III, section 5.2 (LibreText
    1.00000    0.70711                7.9e-17       0.70711
   10.00000    0.99504                0.0e+00       0.99504
   (5.2.15), (5.2.16) at p = 1, c = 3: defect 0.21 as printed, 1.0e-17 with the factor c
+
+Part 9. The radial equations of p. 622 as a Kron ladder (coils and capacitors only)
+  levels [MHz from -a^2/2n^2] at which the network resonates, cell size taken to zero
+  level     Dirac j       network          exact    difference
+  1S1/2     -1     -43798.301     -43798.301     -0.0002
+  2P3/2     -2      -2737.339      -2737.339     -0.0001
+  2S1/2     -1     -13686.988     -13686.987     -0.0010
+  2P1/2      1     -13686.987     -13686.987     -0.0001
+  3D5/2     -3       -540.707       -540.707     +0.0002
+  3P3/2     -2      -1622.129      -1622.128     -0.0014
+  3S1/2     -1      -4866.475      -4866.472     -0.0037
+  3P1/2      1      -4866.473      -4866.472     -0.0014
+  3D3/2      2      -1622.127      -1622.128     +0.0002
+  charge 92 (point nucleus), 1S1/2: network 0.741134627 mc^2, exact 0.741134627 mc^2
+
+Part 10. What the coils do: n = 2 levels [MHz] with parts of the series coils left out
+  series coil                      2S1/2        2P1/2        2P3/2    2P3/2 - 2P1/2
+  rest energy only (Kron 1945)       0.00         0.00         0.00         0.00
+  + a^2 e                         2737.31      2737.31      2737.31         0.00
+  + a^2/x                       -16424.41    -16424.41     -5474.69     10949.72
+  both (Dirac 1928)             -13686.99    -13686.99     -2737.34     10949.65
+  share of the electron in the small pair psi_alpha, from the energy in the coils:
+    1S1/2  1.33131e-05   (exact (1 - E/mc^2)/2 = 1.33130e-05)
+    2S1/2  3.32832e-06   (exact (1 - E/mc^2)/2 = 3.32827e-06)
+    2P1/2  3.32824e-06   (exact (1 - E/mc^2)/2 = 3.32827e-06)
+    2P3/2  3.32819e-06   (exact (1 - E/mc^2)/2 = 3.32822e-06)
+
+Part 11. One coarse network (cells of 0.15 in ln x) solved five ways: E [Hartree]
+  1S1/2  reduction -0.5004764407971; differences: node 0e+00, mesh 6e-14, torn 0e+00, kronspice MNA (dual) -3e-15
+         83 nodes, 250 branches, 167 meshes; cut at 2.15 a0 into 2 pieces, 1 interconnection equation; torn currents 6e-15, Tellegen 6e-18
+  2S1/2  reduction -0.1254735919939; differences: node -6e-17, mesh -6e-14, torn -6e-17, kronspice MNA (dual) -6e-17
+         88 nodes, 265 branches, 177 meshes; cut at 2.15 a0 into 2 pieces, 1 interconnection equation; torn currents 5e-15, Tellegen 5e-17
+  2P1/2  reduction -0.1247684566503; differences: node 1e-16, mesh 1e-16, torn 1e-16, kronspice MNA (dual) 1e-16
+         88 nodes, 266 branches, 178 meshes; cut at 2.15 a0 into 2 pieces, 1 interconnection equation; torn currents 1e-14, Tellegen 1e-17
+  2P3/2  reduction -0.1247667964085; differences: node 7e-17, mesh -6e-14, torn 7e-17, kronspice MNA (dual) -2e-16
+         88 nodes, 265 branches, 177 meshes; cut at 2.15 a0 into 2 pieces, 1 interconnection equation; torn currents 6e-15, Tellegen 2e-17
+
+Part 12. Far from the nucleus: the free line for every total energy W
+  W/mc^2   series       shunt         phase lag [mc/h]   Dirac's momentum   |V out/in|
+   -2.0    capacitors   coils          -1.73207         -1.73205           1.00000
+   -1.2    capacitors   coils          -0.66333         -0.66332           1.00000
+   -0.5    coils        coils          -0.00000         decay 0.86603      0.17692
+   +0.5    coils        coils          -0.00000         decay 0.86603      0.17692
+   +1.2    coils        capacitors     +0.66333         +0.66332           1.00000
+   +2.0    coils        capacitors     +1.73207         +1.73205           1.00000
