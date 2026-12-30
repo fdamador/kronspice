@@ -41,6 +41,8 @@ def build(out):
         "until the nucleus no longer holds the electron.",
         "<b>One point to refine:</b> the video's “about 1 %” of your weight is the sum of the quark masses. Counted "
         "inside the proton, lattice calculations put the share tied to those masses near 9 %.",
+        "<b>There are counterarguments,</b> and we list them with sources. The strongest is that a circuit with the same "
+        "equations is a picture of the mechanism, not evidence for it. The hat's exact shape is also only loosely tested.",
     ])
 
     r.h1("The video and its numbers")
@@ -159,7 +161,7 @@ def build(out):
     ], [0.7, 0.3])
     r.p("The electron adds 0.05 % of a hydrogen atom. One more detail: without the Higgs field the W and Z would not be "
         "entirely massless. The strong force alone would give them about 28 and 32 MeV, some 3,000 times less than they "
-        "have.")
+        "have [31].")
 
     r.h1("A version for the bench")
     r.p("The negative coil is an ideal part. A Josephson junction, a thin gap between superconductors, does its job with "
@@ -176,6 +178,80 @@ def build(out):
         "gives the free motion a small frequency of its own. A test would look for two tones and watch their ratio fall "
         "toward zero as β approaches 1. These runs have no noise, no spread between junctions and no quantum effects, "
         "all of which a real chip has.")
+
+    r.h1("What supports each idea")
+    r.p("None of the physics in this paper is ours. Each idea has its own published source, and most have been measured. "
+        "Numbers in brackets point to the list at the end.")
+    r.table([
+        ["Idea", "Where it comes from", "How well it is tested"],
+        ["A field settled away from zero gives force carriers mass", "Anderson 1963 [1]; Englert and Brout, Higgs, and "
+         "Guralnik, Hagen and Kibble 1964 [2, 3, 4]", "W and Z masses measured to about 1 part in 10,000 or better [5]"],
+        ["The field's ringing is a particle", "Higgs 1964 [3]",
+         "found in 2012 by two experiments, at 5.9 and 5.0 standard deviations [6, 7]"],
+        ["Heavier particles couple more strongly", "the same theory",
+         "agrees over three orders of magnitude of mass, to about 10 % [8]; ATLAS finds the same picture [9]"],
+        ["Light matter particles get mass this way too", "the same theory",
+         "muon: evidence at 3.4 standard deviations [10]. Electron, up and down quarks: not seen yet"],
+        ["Superconductors ring in the same way", "review [11]",
+         "seen with terahertz pulses in NbTiN in 2013 [12] and in NbN [13]"],
+        ["A Higgs model can run on a circuit", "this paper, as classical circuits",
+         "a small quantum version, two sites, was run on a superconducting chip in 2026 [14]"],
+        ["A loop with a π junction picks a state by itself", "our bench version",
+         "a spontaneous current was measured in niobium loops with one π junction [15]. Our three-branch ring has not "
+         "been built"],
+        ["Kron's network solves the atom", "Kron 1945 [16]", "0.0529 nm and 13.605 eV, the known values"],
+        ["Most of your weight is not from the field", "lattice calculation [17]",
+         "about 9 % is tied to quark masses; the split of the rest is debated, see below"],
+    ], [0.29, 0.31, 0.40])
+
+    r.h1("Counterarguments")
+    r.p("There are serious ones. Some are aimed at circuit pictures like ours, some at the usual way of telling the story, "
+        "and some at the theory itself.")
+    r.h2("Against using a circuit")
+    r.bullets([
+        "<b>“Sharing equations does not make them the same thing.”</b> A 2016 study of the superconductor comparison calls it "
+        "purely formal: the mathematics matches and the physics does not [18]. <b>We agree, and it applies here.</b> The "
+        "circuit shows that the reasoning holds together. It cannot show that nature uses it.",
+        "<b>“Nothing really falls.”</b> The same study says that symmetry breaking in the Higgs theory is not a process in "
+        "time, unlike in a superconductor. Our section “The fall” is a real event in a circuit. For the Higgs field, read "
+        "it only as a picture of why one direction ends up chosen.",
+        "<b>“The answers were put in.”</b> Partly true. The boson, Z and electron masses are inputs, so matching them proves "
+        "nothing about nature. The W mass and the mixing are outputs, and they come from the theory's own formula.",
+    ])
+    r.h2("Against the usual story")
+    r.bullets([
+        "<b>“The symmetry never breaks.”</b> A theorem by Elitzur says a local gauge symmetry cannot break by itself, and "
+        "Friederich argues that the textbook wording is therefore wrong [19]. Lyre goes further and calls the mechanism a "
+        "re-shuffling of variables that explains little [20]. A recent reply says that a global part of the symmetry is "
+        "physical and does break [21]. The debate is about what the words mean. The predicted masses are the same on every "
+        "side.",
+        "<b>“About 1 %” or 9 %?</b> The answer depends on how the proton's energy is divided, and several divisions have "
+        "been published [22]. One group argues that the “quantum anomaly” share is not a genuine part of the mass [23]; "
+        "the author of that division defends it [24]. All agree that quark masses alone fall far short.",
+        "<b>“Superconductors may be ringing for another reason.”</b> Fluctuations in the electron density could give a "
+        "similar signal. Tests with polarized light in NbN favored the Higgs-type ringing [13].",
+    ])
+    r.h2("Against the theory itself")
+    r.bullets([
+        "<b>The hat's shape is not confirmed.</b> The boson's pull on itself fixes that shape. The combined ATLAS and CMS "
+        "search allows anything from −0.71 to 6.1 times the predicted strength [25]. The hat is the simplest shape that "
+        "fits, and others still do.",
+        "<b>It does not explain the masses.</b> Each matter particle's coupling is read off from its measured mass. The "
+        "theory says how the electron gets mass, and not why it is 0.511 MeV.",
+        "<b>Neutrinos do not fit.</b> In the simplest theory they have exactly no mass [26], yet they are seen to change "
+        "type in flight, which requires mass. Something must be added.",
+        "<b>The boson looks too light.</b> Quantum corrections should push its mass up toward the highest energy in the "
+        "theory. This “hierarchy problem” is the main reason to consider a boson made of smaller parts, or other "
+        "replacements [27]. No sign of one has been confirmed.",
+        "<b>The valley may not be the lowest point.</b> With the measured masses, calculations put our vacuum close to the "
+        "edge and probably only long-lived [28]. Unknown physics at very high energy could change that answer [29].",
+        "<b>One W measurement disagrees.</b> CDF reported 80,433.5 ± 9.4 MeV in 2022, well above the theory's 80,353 ± 6. "
+        "CMS then found 80,360.2 ± 9.9, in agreement with the theory [30]. The reason for CDF's value is not known. Our "
+        "79,829 MeV cannot settle it, because the circuit leaves out corrections far larger than the disagreement.",
+    ])
+    r.p("<b>Where this leaves the paper.</b> The mechanism's main predictions are well tested for the W, the Z and the heavy "
+        "matter particles. The hat's exact shape, the light particles and the origin of the couplings are open. The "
+        "circuits make the mechanism visible, and they are not evidence for it.")
 
     r.h1("Limits")
     r.bullets([
@@ -198,18 +274,64 @@ def build(out):
     r.p("The folder's export directory holds the circuits as SPICE netlists and KiCad schematics.")
 
     r.h1("Sources")
-    r.bullets([
-        "PiFerret, “What the Higgs Boson Really Is (It's Not What Gives You Weight)”, YouTube short K5uEwbojO50, "
-        "25 December 2026.",
+    r.p("The video: PiFerret, “What the Higgs Boson Really Is (It's Not What Gives You Weight)”, YouTube short "
+        "K5uEwbojO50, 25 December 2026. References 6 to 15 and 18 to 30 were checked against their "
+        "abstracts or opening pages, not read in full.")
+    refs = [
+        "P. W. Anderson, “Plasmons, gauge invariance, and mass”, Phys. Rev. 130, 439 (1963).",
+        "F. Englert, R. Brout, “Broken symmetry and the mass of gauge vector mesons”, Phys. Rev. Lett. 13, 321 (1964).",
+        "P. W. Higgs, “Broken symmetries and the masses of gauge bosons”, Phys. Rev. Lett. 13, 508 (1964).",
+        "G. S. Guralnik, C. R. Hagen, T. W. B. Kibble, “Global conservation laws and massless particles”, Phys. Rev. "
+        "Lett. 13, 585 (1964).",
         "Particle Data Group: Gauge and Higgs Boson Summary Table, 2026 (masses, widths, self-coupling, electron decay "
         "limit); Electroweak Model review, 2025 (Fermi constant, α at the Z); Quark Summary Table, 2024.",
+        "ATLAS Collaboration, “Observation of a new particle…”, Phys. Lett. B 716, 1 (2012), arXiv:1207.7214.",
+        "CMS Collaboration, “Observation of a new boson at a mass of 125 GeV…”, Phys. Lett. B 716, 30 (2012), "
+        "arXiv:1207.7235.",
+        "CMS Collaboration, “A portrait of the Higgs boson… ten years after the discovery”, Nature 607, 60 (2022), "
+        "arXiv:2207.00043.",
+        "ATLAS Collaboration, “A detailed map of Higgs boson interactions… ten years after the discovery”, Nature 607, 52 "
+        "(2022), arXiv:2207.00092.",
+        "ATLAS Collaboration, “Evidence for the dimuon decay of the Higgs boson…”, Phys. Rev. Lett. 135, 231802 (2025), "
+        "arXiv:2507.03595.",
+        "D. Pekker, C. M. Varma, “Amplitude/Higgs modes in condensed matter physics”, arXiv:1406.2968.",
+        "R. Matsunaga et al., “Higgs amplitude mode in BCS superconductors Nb<sub>1−x</sub>Ti<sub>x</sub>N…”, Phys. Rev. "
+        "Lett. 111, 057002 (2013), arXiv:1305.0381.",
+        "R. Matsunaga et al., “Polarization-resolved terahertz third-harmonic generation… NbN”, Phys. Rev. B 96, 020505 "
+        "(2017), arXiv:1703.02815.",
+        "M. Asaduzzaman et al., “Hybrid analog-digital simulation of the Abelian Higgs model”, arXiv:2603.12391 (2026).",
+        "A. Bauer et al., “Spontaneous supercurrent induced by ferromagnetic π-junctions”, Phys. Rev. Lett. 92, 217001 "
+        "(2004), arXiv:cond-mat/0312165.",
+        "G. Kron, “Electric circuit models of the Schrödinger equation”, Phys. Rev. 67, 39 (1945).",
         "Y.-B. Yang et al., “Proton mass decomposition from the QCD energy momentum tensor”, Phys. Rev. Lett. 121, "
         "212001 (2018), arXiv:1808.08677.",
-        "C. Quigg, R. Shrock, “Gedanken worlds without Higgs”, Phys. Rev. D 79, 096002 (2009), arXiv:0901.3958.",
-        "D. Pekker, C. M. Varma, “Amplitude/Higgs modes in condensed matter physics”, arXiv:1406.2968.",
-        "P. W. Anderson, “Plasmons, gauge invariance, and mass”, Phys. Rev. 130, 439 (1963).",
-        "G. Kron, “Electric circuit models of the Schrödinger equation”, Phys. Rev. 67, 39 (1945).",
-    ])
+        "D. Fraser, A. Koberinski, “The Higgs mechanism and superconductivity: a case study of formal analogies”, Stud. "
+        "Hist. Phil. Mod. Phys. 55, 72 (2016).",
+        "S. Friederich, “Gauge symmetry breaking in gauge theories: in search of clarification”, arXiv:1107.4664.",
+        "H. Lyre, “Does the Higgs mechanism exist?”, arXiv:0806.1359 (2008).",
+        "S. G. A. Borsboom, S. De Haro, “Global gauge symmetry breaking in the Abelian Higgs mechanism”, "
+        "arXiv:2504.17483.",
+        "A. Metz, B. Pasquini, S. Rodini, “Revisiting the proton mass decomposition”, Phys. Rev. D 102, 114042 (2020), "
+        "arXiv:2006.11171.",
+        "C. Lorcé, A. Metz, B. Pasquini, S. Rodini, “Energy-momentum tensor in QCD: nucleon mass decomposition and "
+        "mechanical equilibrium”, JHEP 11 (2021) 121, arXiv:2109.11785.",
+        "X. Ji, “Proton mass decomposition: naturalness and interpretations”, arXiv:2102.07830.",
+        "ATLAS and CMS Collaborations, “Combination of ATLAS and CMS searches for Higgs boson pair production at 13 TeV”, "
+        "arXiv:2602.23991 (2026). Range at 95 % confidence.",
+        "M. C. Gonzalez-Garcia, R. Wendell, “Neutrino masses, mixing, and oscillations”, Particle Data Group review, 2025.",
+        "C. Csáki, C. Grojean, J. Terning, “Alternatives to an elementary Higgs”, Rev. Mod. Phys. 88, 045001 (2016), "
+        "arXiv:1512.00468.",
+        "D. Buttazzo et al., “Investigating the near-criticality of the Higgs boson”, JHEP 12 (2013) 089, "
+        "arXiv:1307.3536.",
+        "V. Branchina, E. Messina, A. Platania, “Top mass determination, Higgs inflation, and vacuum stability”, JHEP 09 "
+        "(2014) 182, arXiv:1407.4112.",
+        "CMS Collaboration, “High-precision measurement of the W boson mass with the CMS experiment”, Nature 652, 321 "
+        "(2026); it also quotes the CDF value and the theory's prediction.",
+        "C. Quigg, R. Shrock, “Gedanken worlds without Higgs”, Phys. Rev. D 79, 096002 (2009), arXiv:0901.3958 (the W and "
+        "Z masses without the field).",
+    ]
+    for i, t in enumerate(refs, 1):
+        r.small("[%d] %s" % (i, t))
     r.build(out)
 
 

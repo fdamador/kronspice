@@ -45,6 +45,22 @@ Its numbers are right. Four points to add:
   28 and 32 MeV (Quigg & Shrock 2009). The electron would have none.
 - The real ringing lasts about 2.2 × 10⁻²² s.
 
+## Counterarguments
+
+The paper gives each with its source and our answer.
+
+- Against the circuit: shared equations are a formal likeness, not shared physics
+  (Fraser & Koberinski 2016); the Higgs field's symmetry breaking is not an event
+  in time, so Part 2's fall is only a picture; the boson, Z and electron masses
+  are inputs.
+- Against the usual story: a local gauge symmetry cannot break by itself
+  (Elitzur's theorem; Friederich 2012, Lyre 2008, reply by Borsboom & De Haro
+  2026); how to divide the proton's mass is debated.
+- Against the theory: the hat's shape is loosely tested (self-coupling −0.71 to
+  6.1 times the prediction, ATLAS + CMS 2026); the couplings are not explained;
+  neutrino masses, the hierarchy problem and vacuum stability are open; CDF's
+  2022 W mass disagrees with CMS and the theory.
+
 ## Limits
 
 - The circuits obey the same equations as the field, so agreement checks the
@@ -65,6 +81,8 @@ Its numbers are right. Four points to add:
 - `viz/` figures, their data and scripts
 
 ## Sources
+
+The paper's list has 31 numbered references. The main ones:
 
 - PDG 2026 gauge and Higgs boson summary table; PDG 2025 electroweak review; PDG
   2024 quark summary table.
