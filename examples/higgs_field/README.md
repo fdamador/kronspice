@@ -2,8 +2,8 @@
 
 A review of PiFerret's YouTube short "What the Higgs Boson Really Is (It's Not
 What Gives You Weight)" (K5uEwbojO50, 25 December 2026), with each of its steps
-rebuilt as a circuit. This is standard physics: no hypothesis is tested and no
-register entry is touched. The short was read through its captions, description
+rebuilt as a circuit. This is standard physics. Part 10 sets the field's vortex
+beside Tewari's space-vortex electron (register entry H13). The short was read through its captions, description
 and still frames.
 
 The paper is [higgs_field_report.pdf](higgs_field_report.pdf).
@@ -11,7 +11,7 @@ The paper is [higgs_field_report.pdf](higgs_field_report.pdf).
 ## Run
 
 ```bash
-go run ./examples/higgs_field                                   # about 15 s; output in run_output.txt
+go run ./examples/higgs_field                                   # about 40 s; output in run_output.txt
 go run ./examples/higgs_field -data examples/higgs_field/viz/data   # also writes the figures' CSV files
 go test ./examples/higgs_field
 python examples/higgs_field/viz/plots.py                        # figures (matplotlib)
@@ -33,6 +33,17 @@ Scale: 1 GeV of mass = 1 kHz of ringing, 1 GeV of field = 1 µWb.
 | 7 W, Z, photon | capacitors 1/g², 1/g′², three coils 4/v² | W 79.83 (measured 80.36, −0.66 %, tree level); Z put in; photon massless |
 | 8 Atom | Kron's 1945 network with the electron's mass scaled | radius ∝ 1/mass; 0.192 MeV gives 0.141 nm; unbound below about 1/20 of the real mass |
 | 9 Weight | quark masses against the proton | 0.96 % (lattice QCD puts the share tied to u, d, s masses at 9 %) |
+| 10 Vortex | sheet of 20 × 20 hats, field wound once round the middle | a void opens by itself; matches the round vortex to 0.005 v; unwound, no void |
+
+## Tewari's void (H13)
+
+The same mechanism, a wound flow that must leave a hole, with the same law
+(twist, or speed, times distance constant). It does not support his electron: the
+Higgs vortex is a line 2.2 × 10⁻¹⁸ m across, not a sphere of 4.0 × 10⁻¹³ m; its
+core is space with the field at zero, not a hole in space; at the measured boson
+mass it is unstable (James, Perivolaropoulos & Vachaspati 1992); and his
+g = 1.875 against the measured 2.0023 is untouched by it. The sheet has no W or Z
+field.
 
 ## Review of the short
 
@@ -73,8 +84,9 @@ The paper gives each with its source and our answer.
 
 ## Files
 
-- `hat.go` Parts 1 to 5, `gauge.go` Parts 6 and 7, `atom.go` Part 8, `main.go`
-- `export/` netlists and KiCad schematics. The two hat circuits start from set
+- `hat.go` Parts 1 to 5, `vortex.go` Part 10, `gauge.go` Parts 6 and 7, `atom.go` Part 8, `main.go`
+- `export/` netlists and KiCad schematics. The hat and vortex circuits start (the vortex
+  netlist is a 2 × 2 sheet) from set
   initial conditions and have no DC operating point (coils and capacitors form a
   closed ring), so their results sheets say the operating point could not be
   computed; run them as transients.
@@ -82,7 +94,7 @@ The paper gives each with its source and our answer.
 
 ## Sources
 
-The paper's list has 31 numbered references. The main ones:
+The paper's list has 35 numbered references. The main ones:
 
 - PDG 2026 gauge and Higgs boson summary table; PDG 2025 electroweak review; PDG
   2024 quark summary table.

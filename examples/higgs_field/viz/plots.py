@@ -286,6 +286,32 @@ def fig_atom():
     save(fig, "atom.png")
 
 
+def fig_vortex():
+    d = data("vortex.csv")
+    n = int(round(math.sqrt(len(d["x"]))))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(9.4, 3.9), gridspec_kw={"width_ratios": [1, 1.1], "wspace": 0.45})
+    cm = LinearSegmentedColormap.from_list("b", ["#ffffff", "#cde2fb", BLUE])
+    e = n / 2
+    im = a.imshow(d["f"].reshape(n, n).T, origin="lower", extent=(-e, e, -e, e), cmap=cm, vmin=0, vmax=1)
+    k = (np.round(d["x"] - 0.5) % 2 == 0) & (np.round(d["y"] - 0.5) % 2 == 0)
+    a.quiver(d["x"][k], d["y"][k], d["fx"][k], d["fy"][k], pivot="mid", scale=15, width=0.006, color=INK)
+    a.grid(False)
+    a.set_xlabel("cells")
+    a.set_ylabel("cells")
+    a.set_title("400 hats; arrows: the field's direction")
+    fig.colorbar(im, ax=a, label="field strength (v)", fraction=0.046)
+    o = np.argsort(d["r"])
+    b.plot(d["r"][o], d["round"][o], color=ORANGE, label="round vortex, exact equation")
+    b.plot(d["r"], d["f"], "o", color=BLUE, ms=4, mec="white", mew=0.5, label="kronspice cells")
+    b.set_xlim(0, 5.2)
+    b.set_ylim(0, 1.05)
+    b.set_xlabel("distance from the middle (healing lengths)")
+    b.set_ylabel("field strength (v)")
+    b.set_title("The void in the middle")
+    b.legend(loc="lower right", fontsize=8.5)
+    save(fig, "vortex.png")
+
+
 if __name__ == "__main__":
-    for f in (fig_hat, fig_fall, fig_ring, fig_three, fig_mass, fig_wz, fig_atom):
+    for f in (fig_hat, fig_fall, fig_ring, fig_three, fig_mass, fig_wz, fig_atom, fig_vortex):
         f()

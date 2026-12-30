@@ -68,3 +68,12 @@ Part 8. The electron and the atom (y_e = 2.935e-06)
 Part 9. What the field weighs
   proton: quark masses 2u + d = 9.02 MeV of 938.27 = 0.96 %; electron in hydrogen: 0.054 %
   lattice QCD (Yang et al. 2018): u, d and s scalar condensates 9(2)(1) %, quark energy 33 %, gluon energy 37 %, anomaly 23 %
+
+Part 10. The field wound once round a point (20 x 20 hats, healing length 2 cells)
+  start: full strength everywhere, wound once; no void put in
+  settled: field at the four middle cells 0.2061 v (0.35 healing lengths out; round vortex 0.2027), zero between them; winding 1.0000
+  circuit against direct descent on the energy: 2.6e-08 v; against the round vortex within 5 cells: 0.005 v
+  twist x distance: constant to 7.3e-02 (Tewari's u*r = constant)
+  heat 0.00581 J, energy drop 0.00579 J (0.3 % apart, all in the ledger's mismatch -2e-05 J)
+  not wound: the field stays at 1.000000 v, no void
+  sizes: healing length sqrt2*hbar/(m_h c) = 2.23e-18 m, half strength at 2.12e-18 m; Tewari's void 4.03e-13 m, 1.8e+05 times larger

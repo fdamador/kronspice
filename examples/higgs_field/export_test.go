@@ -24,6 +24,10 @@ func TestExport(t *testing.T) {
 			Build: func() (*circuit.Circuit, error) { return h.Build(true, 2/(h.Wh*h.C), Start{X: 1e-3 * h.V}) }},
 		export.Item{Name: "higgs_hat_junctions", Control: []string{".tran 1p 10n 0 1p uic"},
 			Build: func() (*circuit.Circuit, error) { return j.Build(1e3, Start{X: 1e-4 * device.FluxQuantum}) }},
+		export.Item{Name: "higgs_vortex_sheet", Control: []string{".tran 200n 64u 0 200n uic"},
+			Build: func() (*circuit.Circuit, error) {
+				return Sheet{H: h, N: 2, Xi: 1, Wind: 1}.Build(1 / (h.Wh * h.C))
+			}},
 		export.Item{Name: "w_z_photon", Control: []string{".ac lin 1 50k 50k"},
 			Build: func() (*circuit.Circuit, error) { return Predict(AlphaInv, VEV(), MZmeas).Build("w3") }},
 	)

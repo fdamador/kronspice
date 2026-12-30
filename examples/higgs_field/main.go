@@ -3,8 +3,8 @@
 
 // Command higgs_field builds the Higgs field of a YouTube short (PiFerret,
 // "What the Higgs Boson Really Is", 25 December 2026) as circuits, and checks
-// the short's statements one by one. This is the standard account: no
-// hypothesis is tested and no register entry is touched.
+// the short's statements one by one. This is the standard account. Part 10
+// sets its vortex beside Tewari's space-vortex electron (hypothesis H13).
 //
 //	Part 1  the bowl and the hat: three identical branches in delta
 //	Part 2  the fall: symmetry kept by the law, lost by the state
@@ -15,6 +15,7 @@
 //	Part 7  W, Z and photon
 //	Part 8  the electron's mass and the size of the atom
 //	Part 9  what the field weighs
+//	Part 10 the field wound round a point: a void opens (beside H13)
 package main
 
 import (
@@ -322,7 +323,7 @@ func run(dir string) error {
 	q := 2*MuMeV + MdMeV
 	fmt.Printf("  proton: quark masses 2u + d = %.2f MeV of %.2f = %.2f %%; electron in hydrogen: %.3f %%\n", q, MpMeV, 100*q/MpMeV, 100*MeMeV/(MpMeV+MeMeV))
 	fmt.Println("  lattice QCD (Yang et al. 2018): u, d and s scalar condensates 9(2)(1) %, quark energy 33 %, gluon energy 37 %, anomaly 23 %")
-	return nil
+	return vortexPart(dir)
 }
 
 func sumU(h Hat, r, th float64) float64 {

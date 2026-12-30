@@ -93,6 +93,17 @@ Notes on the table:
   before the main bench test can be run. Measured: Δω = eB/2m_e c per
   unit of m_l, with σ± lines circularly polarised.
 
+## A void from a wound field (`examples/higgs_field` Part 10)
+
+A sheet of circuits with the Higgs field's energy, wound once round a point,
+opens a void there by itself, and its twist falls as 1/r like the flow u·r =
+constant of eqs. 1–3. So the step "a vortex leaves a hole" is sound in a field
+whose strength can fall to zero. The differences: the hole is a line, not a
+sphere; its width is 2.2 × 10⁻¹⁸ m against r_e = 4.03 × 10⁻¹³ m; the field is
+zero in it, but space is still there; and at the measured boson mass such a
+vortex is unstable (James, Perivolaropoulos & Vachaspati, arXiv:hep-ph/9212301).
+It leaves the g-factor and proton-charge disagreements as they are.
+
 ## Claims that do not discriminate
 
 These parts of the paper agree with measurement, but they also agree with

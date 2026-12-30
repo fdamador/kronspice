@@ -23,7 +23,7 @@ def fig(name):
 def build(out):
     r = Report("examples/higgs_field", "The Higgs field as a circuit",
                "A review of a two-minute video, rebuilt and measured in kronspice", "CLAUDE.md §3a.1",
-               "standard physics; no hypothesis tested")
+               "standard physics, compared with hypothesis H13")
 
     r.h1("Summary")
     r.p("PiFerret's short “What the Higgs Boson Really Is (It's Not What Gives You Weight)” says that the Higgs field "
@@ -43,6 +43,8 @@ def build(out):
         "inside the proton, lattice calculations put the share tied to those masses near 9 %.",
         "<b>There are counterarguments,</b> and we list them with sources. The strongest is that a circuit with the same "
         "equations is a picture of the mechanism, not evidence for it. The hat's exact shape is also only loosely tested.",
+        "<b>A wound field opens a void.</b> Turned once round a point, the field drops to zero there by itself. This is the "
+        "same mechanism as in Tewari's space-vortex electron, but not evidence for his electron.",
     ])
 
     r.h1("The video and its numbers")
@@ -179,6 +181,37 @@ def build(out):
         "toward zero as β approaches 1. These runs have no noise, no spread between junctions and no quantum effects, "
         "all of which a real chip has.")
 
+    r.h1("A spinning field opens a void")
+    r.p("Paramahamsa Tewari proposed that the electron is a whirl in a space fluid. In his model speed times distance is "
+        "constant, and where the flow reaches the speed of light the fluid parts and leaves a spherical void [32]. The "
+        "Higgs circuit can test the first half of that idea: does winding a field round a point open a hole by itself?")
+    r.p("We joined 400 hats into a sheet, set the field to full strength everywhere, and wound its direction once round the "
+        "middle. No void was put in. The circuit settled with the field at zero in the middle and full strength outside. "
+        "The same sheet without the winding stayed at full strength.")
+    r.figure(fig("vortex"), "Left: the settled sheet. Right: field strength against distance, circuit and exact equation.",
+             max_height_mm=80)
+    r.p("The cells near the middle match the exact round vortex to 0.005 of full strength. The twist follows Tewari's law, "
+        "twist times distance constant, to 1 % near the middle and 7 % by the sheet's edge. This kind of vortex has been known "
+        "in theory since 1973 [33], and vortices of the same family are made in stirred cold gases [34]. The "
+        "sheet leaves out the W and Z fields, which in the real theory would also carry part of the twist.")
+    r.table([
+        ["", "Vortex in the Higgs circuit", "Tewari's electron"],
+        ["What makes the hole", "the twist becomes too steep for the field to hold", "the flow reaches the speed of light"],
+        ["Law outside the hole", "twist × distance constant", "speed × distance constant: the same"],
+        ["Shape", "a line through space", "a sphere"],
+        ["Size", "2.2 × 10<super>−18</super> m, set by the boson's mass", "4.0 × 10<super>−13</super> m, fitted to the "
+         "electron's charge; 180,000 times larger"],
+        ["What is inside", "space, with the Higgs field at zero and extra energy", "nothing, no space fluid"],
+        ["Does it last", "no: at the measured boson mass it is unstable in the real theory [35]", "assumed stable"],
+        ["Electron's magnetism, g", "not predicted", "1.875; measured 2.0023"],
+    ], [0.2, 0.42, 0.38])
+    r.p("<b>What this supports.</b> The general mechanism is sound: a winding with a fixed number of turns must "
+        "leave a hole where the field vanishes. It does not support Tewari's electron. The size, shape and contents differ, "
+        "and his model's magnetism is 6 % from a value known to better than a part in a billion. Collisions also show no "
+        "electron structure down to about 10<super>−20</super> m, far below his radius. The Higgs field also differs from a fluid, "
+        "because it looks the same to every moving observer and so has no state of rest to flow against. Tewari's model "
+        "stays in the project's register as hypothesis H13, untested as a whole.")
+
     r.h1("What supports each idea")
     r.p("None of the physics in this paper is ours. Each idea has its own published source, and most have been measured. "
         "Numbers in brackets point to the list at the end.")
@@ -267,7 +300,7 @@ def build(out):
     ])
 
     r.h1("How to run it")
-    r.code("go run ./examples/higgs_field                          # every number here, about 15 s\n"
+    r.code("go run ./examples/higgs_field                          # every number here, about 40 s\n"
            "go run ./examples/higgs_field -data examples/higgs_field/viz/data\n"
            "go test ./examples/higgs_field\n"
            "python examples/higgs_field/viz/plots.py")
@@ -275,7 +308,7 @@ def build(out):
 
     r.h1("Sources")
     r.p("The video: PiFerret, “What the Higgs Boson Really Is (It's Not What Gives You Weight)”, YouTube short "
-        "K5uEwbojO50, 25 December 2026. References 6 to 15 and 18 to 30 were checked against their "
+        "K5uEwbojO50, 25 December 2026. References 6 to 15 and 18 to 30, 34 and 35 were checked against their "
         "abstracts or opening pages, not read in full.")
     refs = [
         "P. W. Anderson, “Plasmons, gauge invariance, and mass”, Phys. Rev. 130, 439 (1963).",
@@ -329,6 +362,13 @@ def build(out):
         "(2026); it also quotes the CDF value and the theory's prediction.",
         "C. Quigg, R. Shrock, “Gedanken worlds without Higgs”, Phys. Rev. D 79, 096002 (2009), arXiv:0901.3958 (the W and "
         "Z masses without the field).",
+        "P. Tewari, “Structural relation between the vacuum space and the electron”, Physics Essays 31, 108 (2018). Checked "
+        "in examples/space_vortex and doc/tewari-references.md.",
+        "H. B. Nielsen, P. Olesen, “Vortex-line models for dual strings”, Nucl. Phys. B 61, 45 (1973).",
+        "K. W. Madison, F. Chevy, W. Wohlleben, J. Dalibard, “Vortex formation in a stirred Bose-Einstein condensate”, Phys. "
+        "Rev. Lett. 84, 806 (2000), arXiv:cond-mat/9912015.",
+        "M. James, L. Perivolaropoulos, T. Vachaspati, “Detailed stability analysis of electroweak strings”, "
+        "arXiv:hep-ph/9212301 (1992): unstable for a boson heavier than 23 GeV.",
     ]
     for i, t in enumerate(refs, 1):
         r.small("[%d] %s" % (i, t))

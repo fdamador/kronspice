@@ -149,3 +149,29 @@ func TestAtom(t *testing.T) {
 	e, _ := a.Ground()
 	near(t, "circuit", c, e, 1e-9)
 }
+
+// A wound sheet opens a void that was not put in; an unwound one does not.
+func TestWoundFieldOpensVoid(t *testing.T) {
+	s := Sheet{H: NewHat(MHiggs, VEV()), N: 12, Xi: 2, Wind: 1}
+	f, err := s.Settle(8, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	near(t, "winding", s.Winding(f, 0), 1, 1e-9)
+	g := s.Relax(4000)
+	for i := range f.X {
+		for j := range f.X {
+			if d := math.Hypot(f.X[i][j]-g.X[i][j], f.Y[i][j]-g.Y[i][j]); d > 1e-6 {
+				t.Fatalf("cell %d, %d: circuit and descent differ by %.2g v", i, j, d)
+			}
+		}
+	}
+	_, r := Radial(0.002, 9)
+	near(t, "middle", math.Hypot(f.X[6][6], f.Y[6][6]), r[177], 0.02) // r = 0.354 ξ
+	near(t, "heat", f.Heat, s.Energy(s.Start())-s.Energy(f), 0.03)
+	s.N, s.Wind = 6, 0
+	if f, err = s.Settle(4, 40); err != nil {
+		t.Fatal(err)
+	}
+	near(t, "unwound", math.Hypot(f.X[3][3], f.Y[3][3]), 1, 1e-6)
+}
