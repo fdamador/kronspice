@@ -59,6 +59,7 @@ the rest through `go run ./examples/<name>`, and all have
 | [kron_nmr](kron_nmr) | NMR and ESR as Kron's frame II(b): Bloch's equations as a three-winding machine, rotating frame, T1/T2, pickup coil. | §3b, H21 | run |
 | [machine_spacetime](machine_spacetime) | One rotor in three gravitational fields: clocks, precession, Sagnac, burst and tidal margins; its own curvature and frame dragging. | §3l | run |
 | [zeta_resonance](zeta_resonance) | The Riemann zeta zeros as circuit resonances (standard mathematics, no claim): zeros from Hardy's Z(t) against Odlyzko; an LC ladder ringing at the first 50 (any spectrum fits, so it explains nothing); spacing statistics — reciprocal networks GOE, with gyrators GUE like the zeros. | §3a.1 | run |
+| [higgs_field](higgs_field) | The Higgs field as circuits (standard physics, a review of a YouTube short): three branches in delta store the Mexican hat, its ringing is the boson and its free motion a three-phase set; a passive Josephson version; the Higgs mechanism on a two-rail chain; W, Z and photon (W −0.66 %, tree level); Kron's atom as the electron's mass goes to zero. | §3a.1 | run |
 
 ## The electron test bench and the hypothesis register
 

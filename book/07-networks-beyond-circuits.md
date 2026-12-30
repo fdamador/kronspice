@@ -442,6 +442,7 @@ go run ./examples/dna_vibration -stacks=false
 go run ./examples/rna_vibration -stacks=false
 go run ./cmd/kronspice -json examples/kron_schrodinger/netlists/h2plus_coarse.cir
 go run ./examples/kron_schrodinger
+go run ./examples/higgs_field
 ```
 
 The water netlists `d2o.cir`, `hdo.cir` and `h218o.cir` sit beside
@@ -479,6 +480,27 @@ GUE (0.614 against 0.600), beside the zeros (0.617). A circuit whose
 resonances behaved like the zeros would need non-reciprocal elements: the
 circuit form of the Berry–Keating remark that a Hilbert–Pólya operator cannot
 be time-reversal invariant.
+
+## The Higgs field as a three-phase circuit
+
+The field that gives particles their mass has a circuit too, and it is an
+old one. [higgs_field](../examples/higgs_field) joins three equal branches
+in a closed ring, each a capacitor, an iron-core coil and a negative coil.
+The voltages round a ring add to zero, and with that the direction of the
+field drops out of the stored energy: what is left is the "Mexican hat", a
+peak with a round valley about it.
+
+- Across the valley the circuit rings. Scaled so that 1 GeV is 1 kHz, that
+  is the Higgs boson, at 125.12 kHz.
+- Along the valley nothing pushes back. The motion is a balanced
+  three-phase voltage at any frequency, so it has no mass.
+- Tied to the electric field of a light-like wave, that free motion
+  disappears and the wave becomes heavy. This is how the W and Z get their
+  mass. The circuit puts the W at 79.83 GeV against 80.36 measured, the
+  0.66 % being quantum corrections a classical circuit does not have.
+
+This is the standard account, and the circuit's agreement with it is no new
+evidence: both obey the same equations.
 
 ## Sources
 
