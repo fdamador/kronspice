@@ -24,7 +24,8 @@ python3 examples/dirac_1928/viz/make_report.py examples/dirac_1928/dirac_1928_re
 - **Two sign errors are printed.** Eq. (1) lacks a minus sign on its time
   term; eq. (3) has it. Eq. (27) does not follow from (26). It should
   read χ = B^(+½)χ₁ and −[jV′/Bhr − ½V″/Bh + ¾(V′/Bh)²]. His conclusions
-  do not depend on either. A short search found no earlier correction.
+  do not depend on either. Both are in the Royal Society's own copy
+  (doi:10.1098/rspa.1928.0023). A short search found no earlier correction.
 - **His first approximation is good for l ≥ 1:** within 0.3 MHz of the
   exact levels to n = 4. For S states (28) gives zero and misses 2S by
   21,901 MHz, because putting in V = e²/cr drops a term that acts only at

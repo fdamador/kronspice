@@ -140,7 +140,7 @@ def build(out):
         "label −k. The page's later results are not affected.")
 
     r.h1("Two sign errors in Dirac's paper")
-    r.p("We found these by redoing the algebra. A short search turned up no published correction, but we have not "
+    r.p("We found these by redoing the algebra, and confirmed the printed signs in the Royal Society's copy. A short search turned up no published correction, but we have not "
         "searched the literature thoroughly.")
     r.table([
         ["Equation", "As printed", "Should be", "How we know"],
@@ -230,7 +230,8 @@ def build(out):
     r.h1("Sources")
     for i, t in enumerate([
         "P. A. M. Dirac, “The Quantum Theory of the Electron”, Proc. R. Soc. A 117, 610–624 (1928), received 2 January 1928. "
-        "Read in full from the scan at mathweb.ucsd.edu/~nwallach/Dirac1928.pdf. Part II: Proc. R. Soc. A 118, 351–361 "
+        "Read in full from a scan. The equations in question were checked again in the Royal Society's own copy, "
+        "doi:10.1098/rspa.1928.0023. Part II: Proc. R. Soc. A 118, 351–361 "
         "(1928), not read.",
         "H. Kragh, “The Genesis of Dirac's Relativistic Theory of Electrons”, Arch. Hist. Exact Sci. 24, 31–67 (1981). Pages "
         "44–67 were used through a machine-made summary, so check them before quoting.",
