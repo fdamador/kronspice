@@ -1,0 +1,49 @@
+== turns: printed values kept; turns, ratio and firing time free (seed 1, 48 × 30, 546 s, 45 designs on the front) ==
+  load 0.004561 W of 400.3 W in (0.0 %)
+    careful re-run failed: analysis: timestep too small: 4.97e-17 s at t = 0.014427381002161207 s (Newton did not converge: analysis: no convergence)
+    turns 45 : 22, load transformer 2.99 : 1, C1 0.1 µF, C2 20 µF, tank 50 Hz, fires at 3.04 ms; C1 9.26 kV, C2 5 V, flux 0.00 V·s, books 1e-05, drift 1e-05
+  load 0.003042 W of 243.3 W in (0.0 %)
+    careful re-run: load 0.003047 W of 243.3 W in, over the limits by 0
+    turns 44 : 23, load transformer 3.32 : 1, C1 0.1 µF, C2 20 µF, tank 50 Hz, fires at 3.55 ms; C1 5.92 kV, C2 5 V, flux 0.00 V·s, books 1e-04, drift 3e-05
+== parts: same connections; C1, C2 and tank frequency free too (seed 1, 48 × 30, 1154 s, 41 designs on the front) ==
+  load 40.84 W of 711.5 W in (5.7 %)
+    careful re-run: load 40.85 W of 711.7 W in, over the limits by 0
+    turns 43 : 21, load transformer 4.76 : 1, C1 0.54 µF, C2 0.127 µF, tank 4227 Hz, fires at 9.87 ms; C1 7.17 kV, C2 936 V, flux 0.00 V·s, books 1e-04, drift 1e-06
+  load 4.193 W of 16.94 W in (24.8 %)
+    careful re-run: load 4.187 W of 16.9 W in, over the limits by 0
+    turns 71 : 19, load transformer 3.91 : 1, C1 0.0344 µF, C2 0.0842 µF, tank 2623 Hz, fires at 9.88 ms; C1 4.42 kV, C2 606 V, flux 0.01 V·s, books 2e-04, drift 6e-04
+== parts: same connections; C1, C2 and tank frequency free too (seed 2, 48 × 30, 1079 s, 45 designs on the front) ==
+  load 32.47 W of 372.7 W in (8.7 %)
+    careful re-run failed: analysis: timestep too small: 6.25e-17 s at t = 0.02701659495395147 s (Newton did not converge: analysis: no convergence)
+    turns 49 : 18, load transformer 4.75 : 1, C1 0.274 µF, C2 0.0917 µF, tank 4809 Hz, fires at 9.04 ms; C1 7.31 kV, C2 928 V, flux 0.00 V·s, books 1e-04, drift 1e-05
+  load 3.132 W of 10.94 W in (28.6 %)
+    careful re-run: load 3.135 W of 10.94 W in, over the limits by 0
+    turns 78 : 17, load transformer 4.86 : 1, C1 0.02 µF, C2 0.055 µF, tank 3553 Hz, fires at 9.80 ms; C1 4.67 kV, C2 532 V, flux 0.00 V·s, books 2e-04, drift 1e-03
+== diode: all parts free, a diode in the heavy wire (seed 1, 48 × 30, 763 s, 36 designs on the front) ==
+  load 16.16 W of 218.7 W in (7.4 %)
+    careful re-run failed: analysis: too many time steps: 20000000 accepted steps at t = 0.06608188793343461 s
+    turns 17 : 22, load transformer 6.81 : 1, C1 0.177 µF, C2 0.405 µF, tank 444.5 Hz, fires at 9.90 ms; C1 6.99 kV, C2 977 V, flux 0.11 V·s, books 2e-04, drift 2e-05
+  load 3.032 W of 13.79 W in (22.0 %)
+    careful re-run: load 3.029 W of 13.78 W in, over the limits by 0
+    turns 59 : 20, load transformer 5.75 : 1, C1 0.0306 µF, C2 0.0764 µF, tank 2605 Hz, fires at 9.90 ms; C1 4.23 kV, C2 676 V, flux 0.02 V·s, books 5e-05, drift 8e-04
+== diodewire: all parts free, a diode and a wire in place of the earth (seed 1, 48 × 30, 1487 s, 46 designs on the front) ==
+  load 358.2 W of 790.2 W in (45.3 %)
+    careful re-run: load 358.3 W of 790.4 W in, over the limits by 0
+    turns 53 : 15, load transformer 1.23 : 1, C1 0.645 µF, C2 2.93 µF, tank 4712 Hz, fires at 8.51 ms; C1 6.88 kV, C2 869 V, flux 0.04 V·s, books 1e-04, drift 4e-07
+  load 14.77 W of 18.85 W in (78.4 %)
+    careful re-run failed: analysis: timestep too small: 9.17e-17 s at t = 0.009290641048647342 s (Newton did not converge: analysis: no convergence)
+    turns 56 : 12, load transformer 2.11 : 1, C1 0.0365 µF, C2 0.566 µF, tank 3473 Hz, fires at 9.26 ms; C1 4.53 kV, C2 861 V, flux 0.01 V·s, books 9e-05, drift 8e-04
+== wire: all parts free, a wire in place of the earth, no diode (seed 1, 48 × 30, 483 s, 44 designs on the front) ==
+  load 597.4 W of 1099 W in (54.4 %)
+    careful re-run failed: analysis: timestep too small: 1.69e-17 s at t = 0.012727737516674817 s (Newton did not converge: analysis: no convergence)
+    turns 51 : 21, load transformer 0.805 : 1, C1 1.26 µF, C2 5.42 µF, tank 4298 Hz, fires at 9.90 ms; C1 5.75 kV, C2 616 V, flux 0.01 V·s, books 1e-04, drift 7e-06
+  load 30.51 W of 37.05 W in (82.3 %)
+    careful re-run failed: analysis: timestep too small: 6.07e-17 s at t = 0.08388588045989046 s (Newton did not converge: analysis: no convergence)
+    turns 85 : 11, load transformer 1.46 : 1, C1 0.0542 µF, C2 1.79 µF, tank 3798 Hz, fires at 9.90 ms; C1 5.21 kV, C2 508 V, flux 0.01 V·s, books 2e-04, drift 2e-04
+== wire: all parts free, a wire in place of the earth, no diode (seed 2, 48 × 30, 439 s, 47 designs on the front) ==
+  load 449.5 W of 924.1 W in (48.6 %)
+    careful re-run: load 449.6 W of 924.3 W in, over the limits by 0
+    turns 33 : 9, load transformer 1.06 : 1, C1 0.791 µF, C2 2.17 µF, tank 4407 Hz, fires at 9.52 ms; C1 6.72 kV, C2 806 V, flux 0.01 V·s, books 2e-04, drift 8e-06
+  load 9.601 W of 11.82 W in (81.2 %)
+    careful re-run: load 9.616 W of 11.84 W in, over the limits by 0
+    turns 137 : 8, load transformer 1.27 : 1, C1 0.0221 µF, C2 1.85 µF, tank 5000 Hz, fires at 9.90 ms; C1 4.62 kV, C2 264 V, flux 0.00 V·s, books 1e-04, drift 8e-04

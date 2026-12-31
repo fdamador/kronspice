@@ -1,0 +1,17 @@
+Kapanadze drawing: gap pulser, core stack, 50 Hz tank between two earth rods
+.model dhv D(IS=1e-09 N=5 RS=2)
+RT w0 w1 0.001
+VG g 0 AC 1 0 SIN(0 1.4142135623730951 50 0 0 0)
+RE1 g w0 58.03927932625602
+LW w1 w2 1.5e-05
+C2 w2 e 2e-05
+RFE w2 e 800
+RW1 w2 t1 0.5
+L2A t1 e 0.5066059182116889
+L2B o1 0 0.03768143193310083
+K2 L2A L2B 0.987
+RW2 o1 o 0.03
+RL o 0 3.6
+RE2 e 0 58.03927932625602
+.ac lin 1 50 50
+.end

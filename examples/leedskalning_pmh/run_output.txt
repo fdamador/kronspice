@@ -1,0 +1,49 @@
+Two 1500-turn coils in series in a closed loop, the end of each joined to the start of the other; 9 V battery (1.7 Ω) across the two joints
+Holder: U 11.40 cm² × 78.9 cm, bar 14.52 cm² × 11.4 cm, coils 3.63 Ω each, gaps 25 µm each
+
+1. Charge and hold
+   battery on:   B 1.666 T, pull on the bar  2303 N
+   battery off:  B 0.603 T, pull on the bar   326 N (at 3 s after)
+   current 2.56 A from the battery, 1.28 A in each coil, 0e+00 A round the loop once it is removed
+   battery gave 38.53 J: coils 18.08, eddy currents 2.60, hysteresis 0.87 J
+
+2. Pull the bar off, put it back without the battery, pull again (bulb 12 Ω)
+   pull        B before  B after  peak A  peak V   bulb J  coil J  eddy J  iron J  hand J  stored J  unbalanced J
+   1            0.603     0.069    0.412    4.95   0.1863  0.0282  0.3434  0.1767  0.6561  -0.0809  +0.0024
+   2            0.110     0.039    0.068    0.81   0.0040  0.0006  0.0074  0.0178  0.0220  -0.0080  +0.0001
+   3            0.061     0.027    0.036    0.43   0.0010  0.0002  0.0019  0.0070  0.0067  -0.0035  +0.0000
+   4            0.041     0.020    0.024    0.29   0.0004  0.0001  0.0008  0.0037  0.0031  -0.0020  +0.0000
+   5            0.031     0.016    0.018    0.22   0.0002  0.0000  0.0004  0.0023  0.0018  -0.0013  +0.0000
+   recharged    0.603     0.069    0.412    4.95   0.1863  0.0282  0.3434  0.1767  0.6561  -0.0809  +0.0024
+
+3. How long it holds (same step limits in every run)
+   10 s      B 0.6016 T (changes by -1e-05 in the second half), stored energy changes by -3e-06 J, heat just before the pull 1e-14 W, bulb 0.1852 J
+   1 hour    B 0.6016 T (changes by +4e-16 in the second half), stored energy changes by +3e-15 J, heat just before the pull 1e-14 W, bulb 0.1852 J
+   1 day     B 0.6016 T (changes by +2e-15 in the second half), stored energy changes by -1e-15 J, heat just before the pull 1e-14 W, bulb 0.1852 J
+   10 days   B 0.6016 T (changes by +0e+00 in the second half), stored energy changes by +0e+00 J, heat just before the pull 1e-14 W, bulb 0.1852 J
+
+4. Does the bulb light? (own solver, tungsten filament of a 6.3 V 0.25 A bulb)
+   filament: 0.21 J to reach 2200 K, cold 2.2 Ω, hot 25.2 Ω
+   pull speed   peak A   bulb J   filament K
+   0.001 m/s     0.115   0.0411     635  dark
+   0.010 m/s     0.273   0.1037    1100  red
+   0.030 m/s     0.372   0.1351    1304  orange
+   0.100 m/s     0.487   0.1633    1474  orange
+   0.300 m/s     0.591   0.1808    1573  orange
+   1.000 m/s     0.691   0.1912    1630  orange
+   3.000 m/s     0.764   0.1950    1649  orange
+
+5. What the holding depends on (1 m/s pull, 3 s hold)
+   case                         B held   grip N   bulb J   hand J   filament K
+   as built                      0.603    326.2   0.1863   0.6561    1631
+   6.3 V car battery (booklet)   0.603    326.2   0.1864   0.6562    1632
+   loop open at one joint        0.604    327.3   0.2289   0.6709    1605
+   joints 5 µm (lapped)          0.633    365.2   0.2080   0.7279    1707
+   joints 100 µm (paper)         0.508    217.8   0.1254   0.4530    1360
+   joints 0.5 mm                 0.277     48.0   0.0277   0.1176     596
+   softer iron, K = 100 A/m      0.217     42.0   0.0255   0.0841     605
+   harder steel, K = 1000 A/m    0.946    803.5   0.4212   1.6315    2213
+   solid bar                     0.605    327.8   0.1869   1.7728       -
+
+6. Check: kronspice against the separate solver, 12 Ω bulb
+   bulb energy 0.1863 / 0.1860 J, peak current 0.4125 / 0.4123 A

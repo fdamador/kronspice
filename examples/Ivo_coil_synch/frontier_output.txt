@@ -1,0 +1,13 @@
+== Most power inside the ratings, by load (both searches start from the two reference designs; best of seeds 1–2, population 48, 24 generations) ==
+      30 Ω no HV       208 V ×  6.931 A =  1441 W  (alone: HV    0, half-bridges 1441 W)  in   -0 + 1498 W  over 0.000  | f 92.5 kHz NO 40 NS 48 NP 10 gap 50.4 mm CO 7.76e-10 F VH 0.0 VB 100.0
+      30 Ω with HV     204 V ×  6.809 A =  1391 W  (alone: HV    0, half-bridges 1388 W)  in   -1 + 1492 W  over 0.000  | f 175.7 kHz NO 53 NS 48 NP 6 gap 60.0 mm CO 7.16e-11 F VH 2.7 VB 100.0
+     100 Ω no HV       381 V ×  3.807 A =  1449 W  (alone: HV    0, half-bridges 1449 W)  in   -0 + 1495 W  over 0.000  | f 121.7 kHz NO 60 NS 38 NP 20 gap 18.5 mm CO 2.43e-09 F VH 0.0 VB 99.0
+     100 Ω with HV     371 V ×  3.714 A =  1380 W  (alone: HV    0, half-bridges 1362 W)  in    4 + 1489 W  over 0.000  | f 175.8 kHz NO 85 NS 44 NP 5 gap 60.0 mm CO 1.49e-12 F VH 7.2 VB 100.0
+     300 Ω no HV       660 V ×  2.201 A =  1453 W  (alone: HV    0, half-bridges 1453 W)  in   -0 + 1500 W  over 0.000  | f 99.5 kHz NO 96 NS 46 NP 8 gap 12.0 mm CO 2.47e-12 F VH 0.0 VB 100.0
+     300 Ω with HV     600 V ×  2.000 A =  1200 W  (alone: HV   13, half-bridges  962 W)  in   49 + 1393 W  over 0.000  | f 175.7 kHz NO 110 NS 34 NP 11 gap 60.0 mm CO 8.15e-09 F VH 22.0 VB 48.8
+    1000 Ω no HV      1203 V ×  1.203 A =  1448 W  (alone: HV    0, half-bridges 1448 W)  in   -0 + 1497 W  over 0.000  | f 239.6 kHz NO 100 NS 28 NP 11 gap 25.2 mm CO 5.19e-11 F VH 0.0 VB 94.4
+    1000 Ω with HV    1023 V ×  1.023 A =  1046 W  (alone: HV   56, half-bridges  620 W)  in   42 + 1368 W  over 0.000  | f 175.7 kHz NO 98 NS 22 NP 6 gap 60.0 mm CO 6.7e-09 F VH 31.5 VB 32.5
+    3000 Ω no HV      2058 V ×  0.686 A =  1412 W  (alone: HV    0, half-bridges 1412 W)  in   -0 + 1497 W  over 0.000  | f 250.0 kHz NO 107 NS 28 NP 14 gap 18.5 mm CO 7.75e-11 F VH 0.0 VB 100.0
+    3000 Ω with HV    1625 V ×  0.542 A =   881 W  (alone: HV  176, half-bridges  270 W)  in  -19 + 1189 W  over 0.000  | f 176.0 kHz NO 110 NS 26 NP 6 gap 60.0 mm CO 4.45e-09 F VH 47.7 VB 34.0
+   10000 Ω no HV      3204 V ×  0.320 A =  1026 W  (alone: HV    0, half-bridges 1026 W)  in   -0 + 1190 W  over 0.000  | f 250.0 kHz NO 110 NS 22 NP 6 gap 18.1 mm CO 2.47e-10 F VH 0.0 VB 100.0
+   10000 Ω with HV     538 V ×  0.054 A =    29 W  (alone: HV    0, half-bridges   25 W)  in    4 +  160 W  over 0.000  | f 176.1 kHz NO 110 NS 10 NP 5 gap 60.0 mm CO 1.7e-12 F VH 3.3 VB 7.3

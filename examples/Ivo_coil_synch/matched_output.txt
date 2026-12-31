@@ -1,0 +1,56 @@
+All three coils cut to one frequency, 8.230 MHz; a quarter wave in the oil is 6.14 m.
+
+coil                       radius   turns     own resonance   wire
+1  parallel bifilar, HV    276.4 mm  2 × 3.52  8.2300 MHz     6.11 m each
+2  output                  126.4 mm  7.72      8.2300 MHz     6.13 m
+3  series bifilar B (A)     45.2 mm  21.87     8.2300 MHz     6.21 m each
+winding height 600 mm; closed can Ø1.11 m; Tesla secondary 10.9 turns
+
+At the shared frequency, 1000 Ω load, largest output inside the ratings (limit: half-bridge volts):
+coil 1's drive alone            357 V   0.36 A    128 W   in: HV  606 W, half-bridges    0 W
+coil 3's drive alone            343 V   0.34 A    118 W   in: HV    0 W, half-bridges  375 W
+both, in step                   700 V   0.70 A    490 W   in: HV  499 W, half-bridges  435 W
+both, a quarter cycle apart     495 V   0.50 A    245 W   in: HV  368 W, half-bridges  628 W
+both, half a cycle apart         14 V   0.01 A      0 W   in: HV  713 W, half-bridges  315 W
+efficiency 0.52; free end of coil 1 1720 V peak; drives 252 and 255 V peak
+coil 1 is fed 84 V, 8.58 A at its lower end; coil 3 180 V, 3.69 A (A and B together), rms
+without the can at most 55.12 W would be radiated
+
+Load at the shared frequency:
+      30 Ω     24 V  0.792 A    19 W
+     100 Ω     79 V  0.786 A    62 W
+     300 Ω    230 V  0.768 A   177 W
+    1000 Ω    700 V  0.700 A   490 W
+    3000 Ω   1045 V  0.348 A   364 W
+   10000 Ω   1103 V  0.110 A   122 W
+
+Drive frequency, coils unchanged:
+   -6.0 %    64 W
+   -4.0 %    21 W
+   -2.0 %    72 W
+   +0.0 %   490 W
+   +2.0 %   112 W
+   +4.0 %     3 W
+   +6.0 %    11 W
+
+One wire cut wrong, drive at the shared frequency / at its new best within 10 %:
+  coil 1 -5 %    347 /  551 W
+  coil 1 -1 %    443 /  519 W
+  coil 1 +1 %    485 /  485 W
+  coil 1 +5 %    408 /  425 W
+  coil 2 -5 %    250 /  317 W
+  coil 2 -1 %    441 /  442 W
+  coil 2 +1 %    533 /  533 W
+  coil 2 +5 %    687 /  687 W
+  coil 3 -5 %    334 /  518 W
+  coil 3 -1 %    364 /  439 W
+  coil 3 +1 %    229 /  336 W
+  coil 3 +5 %    233 /  239 W
+
+Coils at the first machine's close spacing, also matched and quarter wave:
+  at 2 MHz 58.9 W: against 490 W with the coils spaced apart
+
+Finer slices:
+  10 slices: turns 3.517, 7.720, 21.869; 490 W
+  14 slices: turns 3.514, 7.722, 21.936; 493 W
+  20 slices: turns 3.510, 7.725, 21.825; 411 W

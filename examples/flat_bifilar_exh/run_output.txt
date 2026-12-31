@@ -1,0 +1,295 @@
+THE COIL
+  90 turns (bifilar: 2 strands of 45), radius 0.55 to 5.00 m, pitch 50 mm, 1569 m of 10 AWG, 74.0 kg of copper (725 N)
+  3.0 m above a ground plane; L = 32.76 mH; wire 5.01 Ω at DC, 8.35 Ω at 20 kHz
+  corona inception at a wire surface field of 4.96 MV/m (Peek, surface factor 0.9)
+
+HOW FAR APART THE TURNS MUST BE (bifilar, driven at the centre)
+  pitch  turns   wire     L        f1      gain   far end at corona onset, at f1   between strands
+   12.5 mm  356   6221 m 509.49 mH   2.03 kHz    7.1       45 kV peak (source 6.39 kV)       22.1 kV
+   25.0 mm  178   3118 m 128.36 mH   6.60 kHz   27.2       60 kV peak (source 2.22 kV)       30.5 kV
+   50.0 mm   90   1569 m  32.76 mH  20.03 kHz   60.1       70 kV peak (source 1.17 kV)       36.3 kV
+  100.0 mm   46    795 m   8.58 mH  56.33 kHz   74.7       71 kV peak (source 0.95 kV)       37.8 kV
+  200.0 mm   22    401 m   2.34 mH 145.60 kHz   51.5       69 kV peak (source 1.33 kV)       38.0 kV
+
+STEP 1: AC, 1 kHz to 300 kHz
+  bifilar_centre: first resonance 20.03 kHz, gain 60.1; power books close to 4e-14; kronspice twin at f1 2e-10
+    half the magnetic energy lies within 2.60 m at 1 kHz, 2.95 m at f1; electric 4.71 and 3.74 m; all 4.71 and 3.39 m
+    the magnetic half crosses the middle radius (2.77 m): 14.4 kHz outward
+    farthest out below 200 kHz: 3.81 m at 48.7 kHz
+    share of all energy beyond the middle radius never falls below 0.62
+    radiation, not in the model, would take at most 3.7e-04 of the input
+  bifilar_rim: first resonance 20.55 kHz, gain 48.1; power books close to 3e-14; kronspice twin at f1 8e-10
+    half the magnetic energy lies within 3.57 m at 1 kHz, 3.02 m at f1; electric 4.71 and 3.55 m; all 4.71 and 3.32 m
+    the magnetic half crosses the middle radius (2.77 m): 25.2 kHz inward, 55.7 kHz outward
+    farthest out below 200 kHz: 4.10 m at 122.3 kHz
+    share of all energy beyond the middle radius never falls below 0.62
+    radiation, not in the model, would take at most 2.9e-04 of the input
+  ordinary_centre: first resonance 45.04 kHz, gain 147.0; power books close to 2e-13; kronspice twin at f1 3e-12
+    half the magnetic energy lies within 2.35 m at 1 kHz, 2.75 m at f1; electric 4.71 and 4.94 m; all 4.71 and 4.13 m
+    the magnetic half crosses the middle radius (2.77 m): 46.5 kHz outward
+    farthest out below 200 kHz: 3.86 m at 102.9 kHz
+    share of all energy beyond the middle radius never falls below 0.67
+    radiation, not in the model, would take at most 2.2e-04 of the input
+  ordinary_rim: first resonance 58.13 kHz, gain 178.4; power books close to 2e-13; kronspice twin at f1 1e-12
+    half the magnetic energy lies within 4.06 m at 1 kHz, 3.67 m at f1; electric 4.71 and 3.09 m; all 4.71 and 3.38 m
+    the magnetic half crosses the middle radius (2.77 m): never
+    farthest out below 200 kHz: 4.06 m at 1.0 kHz
+    share of all energy beyond the middle radius never falls below 0.65
+    radiation, not in the model, would take at most 2.6e-04 of the input
+  bifilar, driven at the centre, at other heights above the ground plane:
+       1 m: first resonance 23.30 kHz, magnetic half crosses the middle at
+       3 m: first resonance 20.03 kHz, magnetic half crosses the middle at 14.4 kHz
+      10 m: first resonance 19.52 kHz, magnetic half crosses the middle at 20.0 kHz
+  reference: with the same current in every turn the magnetic half radius is 2.99 m
+
+INSIDE ONE CYCLE at f1 = 20.03 kHz (bifilar, centre drive, per 1 V of source)
+  half-energy radius swings from 2.95 m (magnetic share 1.00) to 3.74 m (magnetic share 0.00), twice per cycle
+  E×H through the middle radius: mean 0.000761 W outward, peak 0.0886 W outward (116 times the mean);
+    at that peak: induction between turns 0.0757, charge and net radial current 0.0288, guided along the wires -0.0159 W
+
+THE FREQUENCY OF THE LARGEST OUTWARD E×H FLOW (bifilar, driven at the centre)
+  far end open, every peak: 20.03 kHz 30 %, 186.71 kHz 32 %, 265.89 kHz 38 %
+  far end open: 265.89 kHz; 38 % of what the source can give crosses the middle radius, heating the outer turns; 1.1e-17 of it leaves the rim
+  with the best resistor at the rim, every peak:
+    frequency   resistor   in the load   through the middle   at corona onset: source     rim     outward   rings / wires*
+     20.03 kHz  1.406e+06 Ω      13.0 %            20.6 %                         2.3 kV   70.5 kV       3 kW   +0.69 / +0.31
+    183.47 kHz   61.24 Ω      66.7 %            75.7 %                        14.0 kV    7.1 kV     371 kW   +3.71 / -2.71
+    191.32 kHz   62.75 Ω      78.2 %            86.7 %                        12.5 kV    6.5 kV     338 kW   +0.40 / +0.60
+    266.44 kHz   476.3 Ω      78.2 %            92.7 %                         7.8 kV   16.2 kV     140 kW   +9.43 / -8.43
+    * share of the flow in the ring-averaged field and guided along the wires
+  most outward power at the voltage limit: 371 kW at 183.47 kHz
+
+STEP 2: ONE-SIGN PULSES of 50 kV, driven at the centre, far end open
+  coil      pulse            energy in / back / heat [J]   first out*   peak outward   far end   between turns   corona at
+  bifilar   short     2.0 µs     1.48 /  0.17 /  1.11         0.60 µs      1050 kW      48 kV       23.6 kV         72 kV
+  bifilar   half     25.0 µs     6.64 /  5.25 /  1.07         0.75 µs      1347 kW      69 kV       26.8 kV         68 kV
+  bifilar   long   1000.0 µs    20.10 / 19.06 /  0.40         0.75 µs      1362 kW      69 kV       19.2 kV         76 kV
+  bifilar   train    25.0 µs   120.54 / 70.73 / 10.95         1.00 µs      3949 kW     249 kV      112.9 kV         17 kV
+  ordinary  short     2.0 µs     0.60 /  0.03 /  0.13         2.20 µs       354 kW      52 kV        7.7 kV         67 kV
+  ordinary  half     25.0 µs     3.18 /  2.44 /  0.31         2.25 µs       622 kW      97 kV        6.6 kV         61 kV
+  ordinary  long   1000.0 µs    18.55 / 18.01 /  0.22         2.25 µs       628 kW     110 kV        6.1 kV         56 kV
+  ordinary  train    25.0 µs   127.79 / 101.76 / 13.22         2.50 µs      3985 kW     172 kV       18.4 kV         21 kV
+  * when half of all the stored energy first lies beyond the middle radius
+
+AGAINST GRAVITY: the wire alone weighs 725 N
+  a beam of E×H leaving the coil downward pushes with P/c: 2.17e+11 W are needed
+  at f1, driven to corona onset (source 1.17 kV, far end 70 kV): 4.89 J stored, 1045 W mean outward, radiated at most 0.00093 W
+    outward field momentum ∫S_r dV/c² peaks at 3.7e-12 kg·m/s, the same all round the axis, so it sums to no force
+    any field momentum is at most W/c = 1.6e-08 kg·m/s; turning it over twice a cycle gives at most 0.0041 N, with a mean of zero
+    ground plane 3 m below: currents push up 0.138 N, charges pull down 0.0315 N
+  at the frequency of the largest outward flow (183.47 kHz, loaded, at corona onset): up 0.000443 N, down 0.0117 N; outward power/c = 0.0012 N
+
+  Levitation over a thick aluminium plate, far end returned to the source, current for lift = wire weight:
+    height   frequency   current rms   wire heat   plate heat   terminal voltage   of corona limit
+     3.0 m      100 Hz       875 A     3837.9 kW       3.9 kW       26.2 kV peak       0.34
+     3.0 m     1000 Hz       877 A     3851.6 kW      12.2 kW      254.9 kV peak       3.34
+     1.0 m      100 Hz       352 A      620.2 kW       3.9 kW        7.4 kV peak       0.10
+     1.0 m     1000 Hz       352 A      622.4 kW      12.2 kW       70.1 kV peak       0.96
+     0.5 m      100 Hz       267 A      358.4 kW       3.9 kW        4.0 kV peak       0.06
+     0.5 m     1000 Hz       268 A      359.7 kW      12.2 kW       34.8 kV peak       0.50
+     0.2 m      100 Hz       223 A      248.9 kW       3.9 kW        2.1 kV peak       0.04
+     0.2 m     1000 Hz       223 A      249.8 kW      12.2 kW       14.6 kV peak       0.27
+     0.1 m      100 Hz       208 A      217.4 kW       3.9 kW        1.7 kV peak       0.04
+     0.1 m     1000 Hz       208 A      218.2 kW      12.2 kW        7.9 kV peak       0.18
+  at the 55 A rms this wire carries continuously the lift is at most 7.0 % of the wire's weight (0.1 m above the plate, 100 Hz)
+
+STANDING AND TRAVELLING WAVES (bifilar, driven at the centre)
+  far end    frequency   gain   zeros of the current along the wire   peak flow / mean flow, middle   energy flowing back
+  open        20.03 kHz   60.1                   0                                116.4                       97.3 %
+  open       178.92 kHz    0.9                   1                                 16.5                       81.7 %
+  open       265.35 kHz    4.2                   3                                 86.5                       96.4 %
+  17410 Ω     20.03 kHz    0.7                   0                                  2.2                        3.2 %
+
+STEP 3: AN ARBITRARY SIGNAL GENERATOR at the centre, aiming E×H outward
+  64 smooth bumps 1.25 µs apart, an 84 µs signal, watched 60 µs longer; energies are shares of what the generator offers (∫e²/4R)
+  the best signal for each load at the rim:
+    load      largest net outward: net / back / in load     one way (back counted 21 times): net / back / in load
+    open              21.0 % /  95.2 % /   0.0 %                         0.0 % / 97.75 % /   0.0 %
+    60 Ω              80.7 % /  57.8 % /  71.8 %                         8.4 % /  0.00 % /   3.6 %
+    125 Ω             71.8 % /  43.3 % /  65.2 %                        25.1 % /  2.50 % /  23.9 %
+    250 Ω             53.9 % /  38.9 % /  46.9 %                        43.0 % /  0.03 % /  41.7 %
+    500 Ω             55.8 % /  76.4 % /  47.0 %                        31.0 % /  0.08 % /  30.2 %
+    1000 Ω            54.4 % /  79.9 % /  44.4 %                        20.8 % /  0.19 % /  20.3 %
+    2000 Ω            44.7 % /  86.3 % /  31.7 %                         7.6 % /  0.00 % /   7.6 %
+  against ordinary signals, all with 250 Ω at the rim:
+    signal                    net outward   flows back   in the load    at the corona limit: generator   peak outward   outward per shot
+    2 µs pulse                    15.6 %       53.2 %        14.8 %                        49.4 kV         2510 kW          3.49 J
+    sine burst 20.03 kHz           0.4 %       71.4 %         0.4 %                        78.5 kV          508 kW          2.00 J
+    sine burst 183.5 kHz          49.6 %       38.2 %        43.3 %                        23.5 kV         2344 kW         21.58 J
+    chirp 10 to 300 kHz           28.9 %       26.5 %        27.5 %                        36.4 kV         3513 kW         30.27 J
+    smooth hump, 84 µs            11.0 %        0.0 %         9.1 %                        87.5 kV         2990 kW        132.16 J
+    shaped, largest net           53.9 %       38.9 %        46.9 %                        18.4 kV         1647 kW         22.18 J
+    shaped, one way               43.0 %        0.0 %        41.7 %                        36.3 kV         2449 kW         51.77 J
+  held on: with the whole coil at one potential corona starts at 210 kV; 3817 Ω at the rim then draws the wire's 55 A
+    (the feed and load leads stand alone at that voltage and need a pipe about 18 mm across)
+      1 µs rise:  1.18 % flows back, then 11.59 MW steadily outward; surface field peaks at 3.44 of the limit
+     10 µs rise:  0.00 % flows back, then 11.25 MW steadily outward; surface field peaks at 1.81 of the limit
+     30 µs rise:  0.00 % flows back, then 11.22 MW steadily outward; surface field peaks at 1.48 of the limit
+    100 µs rise:  0.00 % flows back, then 11.22 MW steadily outward; surface field peaks at 1.01 of the limit
+
+LIFT DESIGN: thick aluminium over an aluminium plate, 10 m bifilar, every turn in series
+  the lift carries metal, cooling water and a frame of 25 % of both; tubes at 50 °C; the heat includes crowding by neighbours and plate
+  conductor (50 Hz, centre 0.25 m up)   pitch   turns   metal + water    current    heat: coil    plate    per kg floated   per m²*   rise in air alone
+    rod 2.6 mm                         50 mm   90      22 +    0 kg     142 A     188.8 kW     1.0 kW       6815 W       2.43 kW    1480 K
+    rod 10.0 mm                        50 mm   90     333 +    0 kg     548 A     189.0 kW    15.3 kW        491 W       2.44 kW     383 K
+    rod 20.0 mm                        50 mm   90    1331 +    0 kg    1096 A     196.8 kW    61.3 kW        155 W       2.54 kW     200 K
+    tube 30 × 3 mm                     60 mm   74     898 +  591 kg    1391 A     332.0 kW    68.5 kW        215 W       4.28 kW     270 K
+    tube 50 × 5 mm                    100 mm   46    1517 +  999 kg    2990 A     418.9 kW   115.8 kW        170 W       5.40 kW     336 K
+    tube 40 × 8 mm                     80 mm   56    2139 +  446 kg    2436 A     308.3 kW   119.0 kW        132 W       3.97 kW     249 K
+    tube 40 × 8 mm                     60 mm   74    2837 +  591 kg    2110 A     357.6 kW   157.8 kW        120 W       4.61 kW     218 K
+    tube 80 × 10 mm                   120 mm   38    3941 + 1877 kg    5449 A     622.0 kW   267.8 kW        122 W       8.02 kW     373 K
+    * of winding; a wide sheet of any thickness at DC resistance and 20 °C would need 2ρ·density·g·(1+frame)/μ0 = 1.49 kW/m²
+  the 40 × 8 mm tube at 80 mm pitch against frequency, 0.25 m up:
+       25 Hz:  2440 A, coil 257.2 kW, plate  84.1 kW, plate skin depth 16.9 mm
+       50 Hz:  2436 A, coil 308.3 kW, plate 119.0 kW, plate skin depth 12.0 mm
+      100 Hz:  2433 A, coil 385.3 kW, plate 168.3 kW, plate skin depth  8.5 mm
+      200 Hz:  2431 A, coil 469.2 kW, plate 238.0 kW, plate skin depth  6.0 mm
+      400 Hz:  2430 A, coil 618.6 kW, plate 336.6 kW, plate skin depth  4.2 mm
+     1000 Hz:  2429 A, coil 1014.2 kW, plate 532.1 kW, plate skin depth  2.7 mm
+  and against height, 50 Hz:
+    0.10 m:  2206 A, coil  252.9 kW, plate 119.0 kW
+    0.15 m:  2283 A, coil  270.9 kW, plate 119.0 kW
+    0.25 m:  2436 A, coil  308.3 kW, plate 119.0 kW
+    0.50 m:  2829 A, coil  415.7 kW, plate 119.0 kW
+    1.00 m:  3717 A, coil  717.7 kW, plate 119.0 kW
+    2.00 m:  6040 A, coil 1895.5 kW, plate 119.0 kW
+  THE DESIGN: 40 × 8 mm tube, 56 turns, 985 m, 2585 kg with water + 646 kg frame, 31688 N, floating 0.25 m up on 2436 A rms at 50 Hz (R_ac/R_dc = 1.35; crowding changes the lift by +0.0 %)
+    terminals: 0.053 + j0.998 Ω, 2.44 kV rms, 5932 kVA; current equal along the coil to 2e-06; kronspice twin 5e-10
+    a series capacitor of 3189 µF cancels the reactance; the supply then gives 427 kW
+    the water carries the coil's heat away at 3.7 kg/s with a 20 K rise, fed to the turns in parallel; twice the heat floats twice the total mass
+  WHERE THE WEIGHT GOES
+    the field hands all 31688 N to the plate (stress on it 31688 N); mean radius of the weight 3.40 m, of the push on the plate 3.35 m
+    beyond the rim (5 m) lands 2.6 %, beyond 4 m 33 %, inside 0.5 m 0.07 %
+    sideways, the turns are pressed outward with 3658 N in all, 0.12 times the weight, balanced round the ring by 582 N of pull in the tubes
+  FLOATING AND SENDING E×H OUTWARD: a load at the rim, current held at the lifting value
+    load       through the middle   flows back   voltage at the source   of corona limit   momentum rate P/c   against the weight
+     0.001 Ω          221.7 kW         83.9 %             3.4 kV peak           0.016            0.00074 N           2.3e-08
+      0.03 Ω          393.8 kW         73.3 %             3.5 kV peak           0.016             0.0013 N           4.1e-08
+       0.3 Ω         1996.0 kW         22.0 %             3.6 kV peak           0.016             0.0067 N           2.1e-07
+         3 Ω        18017.5 kW          0.1 %            11.1 kV peak           0.026               0.06 N           1.9e-06
+        30 Ω       178232.7 kW          0.0 %           103.6 kV peak           0.255               0.59 N           1.9e-05
+        60 Ω       356249.6 kW          0.0 %           206.9 kV peak           0.509                1.2 N           3.8e-05
+    to carry the weight by P/c the outward flow would have to be 9.5e+12 W and all turned downward
+  TAKE-OFF from 80 mm stops: it lifts off at 2239 A rms, floats at 0.25 m with a bounce of 0.56 Hz (stiffness 40 kN/m); vertical is stable by itself, sideways and tilt need guides
+
+LIFT WITHOUT A PLATE: a second bifilar coil on the ground, currents opposed, direct current
+  floating coil          on the ground         apart    currents: up / ground     heat: up / ground     voltage up / ground   bounce    rocks level at   sideways error grows e-fold in
+  tube 40 × 8 mm   3231 kg  tube 40 × 8 mm       0.50 m     2427 /  2427 A       227.3 /  227.3 kW         94 /   94 V     0.40 Hz      0.36 Hz          0.57 s
+  tube 40 × 8 mm   3231 kg  tube 80 × 10 mm      0.50 m     2088 /  4206 A       168.2 /  168.2 kW         81 /   40 V     0.40 Hz      0.36 Hz          0.57 s
+  tube 40 × 8 mm   3231 kg  tube 80 × 10 mm      0.25 m     1924 /  3876 A       142.8 /  142.8 kW         74 /   37 V     0.41 Hz      0.40 Hz          0.54 s
+  tube 40 × 8 mm   3231 kg  tube 80 × 10 mm      1.00 m     2425 /  4885 A       226.9 /  226.9 kW         94 /   46 V     0.38 Hz      0.32 Hz          0.60 s
+  10 AWG copper      92 kg  tube 80 × 10 mm      0.10 m       55 /  2179 A        16.9 /   45.1 kW        308 /   21 V     0.44 Hz      0.45 Hz          0.51 s
+  10 AWG copper      92 kg  tube 80 × 10 mm      0.30 m       55 /  2515 A        16.9 /   60.1 kW        308 /   24 V     0.41 Hz      0.39 Hz          0.55 s
+  10 AWG copper      92 kg  tube 80 × 10 mm      0.50 m       55 /  2864 A        16.9 /   78.0 kW        308 /   27 V     0.40 Hz      0.36 Hz          0.57 s
+  10 AWG copper      92 kg  tube 80 × 10 mm      1.00 m       55 /  3864 A        16.9 /  142.0 kW        308 /   37 V     0.38 Hz      0.32 Hz          0.60 s
+  10 AWG copper      92 kg  tube 80 × 10 mm      2.00 m       55 /  6676 A        16.9 /  423.8 kW        308 /   63 V     0.36 Hz      0.28 Hz          0.62 s
+  a plate acts as a mirror: a coil h above it feels an equal, opposed coil 2h away. So 2427 A floats the tube coil 0.5 m above its twin, as 2436 A rms did 0.25 m above the plate, and the plate's own heat and the AC crowding are gone
+  sideways the coil is pushed off by −0.50 of the vertical stiffness (Earnshaw: exactly −1/2), so direct current alone cannot hold it
+  with the ground coil merely shorted and 50 Hz in the tube coil, 0.3 m up: 2447 A rms, against 1957 A opposed if both are fed
+
+  TAKE-OFF of the 10 AWG coil from 0.1 m stops, ground coil at 2515 A: it leaves them at 49 A and floats at 0.30 m at 55 A (guided sideways)
+
+ONE COIL ON DC, THE OTHER ON 50 Hz: the 10 AWG coil 0.3 m over the ground coil, weight 907 N; L 35.7 and 6.14 mH, M 12.61 mH
+  drive                                         top: DC + AC rms      bottom: DC + AC rms     force: mean      swings between          induced in the DC coil
+  both DC, opposed                                55 +    0 A          2515 +    0 A          +907 N        +907 …   +907 N       –
+  top DC, bottom AC, choke in the DC supply       55 +    0 A             0 + 2515 A            +0 N       -1282 …  +1282 N       14090 V peak
+  top AC, bottom DC, choke in the DC supply        0 +   55 A          2515 +    0 A            +0 N       -1282 …  +1282 N       308 V peak
+  both AC, opposed                                 0 +   55 A             0 + 2515 A          +907 N          +0 …  +1813 N       –
+  top DC, bottom AC, no choke                     55 +  221 A             0 +  700 A          +907 N        -203 …  +2268 N       –
+  top AC, bottom DC, no choke                      0 +  260 A          2515 +  533 A          +907 N       -4238 …  +7864 N       –
+  E×H through the middle radius (2.77 m), all heights together:
+    both DC, opposed                             peak       0.0 kW, mean +0.00 kW
+    top DC, bottom AC, choke in the DC supply    peak    2936.4 kW, mean -0.00 kW
+    top AC, bottom DC, choke in the DC supply    peak     204.4 kW, mean +0.00 kW
+    both AC, opposed                             peak    2511.0 kW, mean -0.00 kW
+    top DC, bottom AC, no choke                  peak      66.5 kW, mean -0.03 kW
+    top AC, bottom DC, no choke                  peak     125.9 kW, mean +0.00 kW
+  top DC, bottom AC: the direct current adds a flow of 203.7 kW peak at 50 Hz to the AC coil's own at 100 Hz; both average to nothing
+  a free coil would shake by only ±0.14 mm at 50 Hz and fall
+
+TWELVE DC PAIRS ROUND THE AC PAIR: 17.6 m across, coils 0.3 m apart
+  ring coil: 3.2 m across, 28 turns of 10 AWG, 163 m, 7.7 kg, 0.58 Ω; under it 12 turns of tube 80 × 10 mm, 1.02 mΩ
+  craft with frame: centre 92 kg + ring 115 kg = 2035 N
+  what the ring carries                       ground ring current   push per ring coil   ring lifts   centre lifts   heat: craft / ground
+  itself; the centre carries itself            3883 A                 94 N               1128 N        907 N        38.0 / 363.8 kW
+  itself and 100 kg of load                    7257 A                176 N               2109 N        907 N        38.0 / 821.8 kW
+  itself and the centre, whose AC is off       7003 A                170 N               2035 N          0 N        21.1 / 597.4 kW
+  the ground heat counts the centre tube's crowding at 50 Hz, 3.00 times its DC resistance
+  the centre's AC shakes each ring coil by ±1 N at 50 Hz beside its steady 93 N, neighbours in opposite directions: 2.7 N on the whole craft
+  induced in each ring coil: 47 V peak on the craft, 27 V on the ground; twelve in series wound one way 566 and 263 V, wound alternately 0 and 4.8 V
+  neighbours wound alternately lift +1.5 % against the same coils alone, wound the same way -1.6 %
+  setting the ground coils 300 mm off their partners costs 7.8 % of the ring's lift
+  E×H from the centre to the ring (through r = 5.3 m): peak 805 kW at 100 Hz, mean -0.000 kW; the ring's steady field adds nothing to the total, out through one coil and in through the next
+  height: returns, 0.54 Hz; tilt: returns, 0.60 Hz; sideways: runs away, e-fold in 0.41 s; turning about the axis: runs away, e-fold in 0.40 s
+  steering by the twelve ground currents alone, twice the runaway push: 34.9 % of the current for 20 mm sideways, 37.3 % for 30 mm of turn at the ring
+
+THE SAME CRAFT WITH TUBE IN THE RING: water-cooled aluminium at 50 °C, 0.3 m up, the centre pair as before
+  heat in all coils [kW], currents split for the least heat (10 AWG held at 55 A); the centre's 50 Hz pair included
+  ring coil                 turns   ring with frame   load    0 kg  load  100 kg  load  250 kg  load  500 kg  load 1000 kg
+  10 AWG copper               28        115 kg               404           862          2069          5468         17470   
+  tube 12 × 2 mm at 50 mm     28        537 kg               417           457           518           619           822   
+  tube 16 × 2 mm at 50 mm     28        856 kg               492           526           578           664           835   
+  tube 20 × 3 mm at 50 mm     28       1432 kg               563           588           626           689           816   
+  tube 30 × 3 mm at 60 mm     24       2345 kg               716           738           771           826           937   
+  tube 30 × 5 mm at 60 mm     24       2829 kg               701           719           746           790           879   
+  tube 40 × 8 mm at 80 mm     18       4095 kg               784           798           820           856           927   
+  the least heat for a load comes when the ring weighs about as much as everything else it lifts
+  the centre's ground tube has 3.00 times its DC resistance at 50 Hz, its turns solved together
+  DESIGN for 500 kg: tube 12 × 2 mm at 50 mm, 28 turns and 163 m a coil, 36 kg with water; craft 629 kg + load = 11074 N
+    ring: 463 A on the craft, 4154 A on the ground, 847 N a coil; twelve in series take 454 V and 51 V
+    heat: craft 227 kW, ground 392 kW; the centre's 50 Hz pair takes 197 kW of it and stirs up 1.9 kW in the ring's ground tubes and 0.01 kW in its upper ones
+    ring tube: 108 W/m, 7.4 A/mm²; 0.21 kg/s of water in a coil at a 20 K rise, 35.6 bar end to end, 0.8 bar in four parallel sections; in free air alone it would rise 285 K
+    with the centre's AC off and the ring carrying the centre coil too: 484 and 4335 A, 458 kW in all instead of 619 kW
+    10 AWG for the same load: 20756 A on the ground, 5468 kW
+    sideways an error grows e-fold in 0.36 s; twice the runaway push takes 27 % of the ground ring current at 20 mm, 37 % for 30 mm of turn at the ring
+  DESIGN for 1000 kg: tube 20 × 3 mm at 50 mm, 28 turns and 163 m a coil, 95 kg with water; craft 1524 kg + load = 24754 N
+    ring: 897 A on the craft, 5034 A on the ground, 1987 N a coil; twelve in series take 344 V and 61 V
+    heat: craft 326 kW, ground 491 kW; the centre's 50 Hz pair takes 197 kW of it and stirs up 1.9 kW in the ring's ground tubes and 0.08 kW in its upper ones
+    ring tube: 158 W/m, 5.6 A/mm²; 0.31 kg/s of water in a coil at a 20 K rise, 4.9 bar end to end, 0.1 bar in four parallel sections; in free air alone it would rise 252 K
+    with the centre's AC off and the ring carrying the centre coil too: 914 and 5129 A, 641 kW in all instead of 816 kW
+    10 AWG for the same load: 37630 A on the ground, 17470 kW
+    sideways an error grows e-fold in 0.36 s; twice the runaway push takes 27 % of the ground ring current at 20 mm, 37 % for 30 mm of turn at the ring
+
+STEERING: the 20 × 3 mm craft with 1,000 kg, twelve ground currents under feedback
+  each ground ring coil: 0.209 mH, 1.02 mΩ, 5034 A at rest; its own supply gives up to ±60 V and may move the current by ±50 %
+  the controller sees positions 0.5 mm rough and 5 ms old; the centre induces up to 27 V at 50 Hz, which the supplies cancel to 5 %
+  start or push                                       outcome              worst error   settled by   ground currents move by   supply   heat, ground ring
+  no steering, 5 mm off                               LOST at 1.39 s       120.2 mm            –          0.4 %               31 V     308.7 kW
+  20 mm sideways                                      held                  20.0 mm       1.22 s         28.8 %               60 V     309.5 kW
+  30 mm of turn at the ring                           held                  30.0 mm       0.97 s         40.0 %               60 V     310.0 kW
+  15 mm off, 15 mm of turn, 20 mm high, 0.25° tilt    held                  15.0 mm       1.30 s         41.4 %               60 V     312.1 kW
+  200 N sideways for 2 s                              held                  10.1 mm            –         17.9 %               35 V     309.8 kW
+  400 N sideways for 2 s                              held                  20.1 mm            –         31.3 %               36 V     312.4 kW
+  at rest, noise and the 50 Hz pair move the craft by 0.16 mm at most and the currents by 6.0 %; heat 308.9 kW, 308.7 with quiet currents
+  with currents free to move by ±25 %, it recovers from 50 mm sideways and 30 mm of turn at the ring (tried: 30, 40, 50, 60, 80, 100 mm)
+  with currents free to move by ±50 %, it recovers from 100 mm sideways and 60 mm of turn at the ring (tried: 30, 40, 50, 60, 80, 100 mm)
+  the supplies' energy goes to heat, field and work on the craft to 1e-13
+
+OFF-CENTRE LOADS AND A WHOLE FLIGHT: the 20 × 3 mm craft with 1,000 kg
+  the controller now also learns a lasting push, over about 0.6 s
+  hovering at 0.3 m:
+    load jumps off centre, untold      0.10 m   held: edge dips   3 mm, sideways  0.2 mm, currents move by  7.1 %
+    load jumps off centre, untold      0.30 m   held: edge dips  10 mm, sideways  0.4 mm, currents move by  9.1 %
+    load jumps off centre, untold      0.60 m   held: edge dips  20 mm, sideways  0.6 mm, currents move by 12.0 %
+    load jumps off centre, untold      1.00 m   held: edge dips  33 mm, sideways  1.0 mm, currents move by 16.6 %
+    load jumps off centre, untold      1.50 m   held: edge dips  50 mm, sideways  1.6 mm, currents move by 23.5 %
+    load jumps off centre, untold      2.00 m   held: edge dips  67 mm, sideways  2.1 mm, currents move by 30.3 %
+    load jumps off centre, untold      3.00 m   held: edge dips 103 mm, sideways  3.1 mm, currents move by 43.5 %
+    load off centre, 90 % of it known  1.00 m   held: edge dips   3 mm, sideways  0.2 mm, currents move by 15.9 %
+    load off centre, 90 % of it known  2.00 m   held: edge dips   7 mm, sideways  0.3 mm, currents move by 27.8 %
+    load off centre, 90 % of it known  3.00 m   held: edge dips  11 mm, sideways  0.4 mm, currents move by 40.0 %
+    load off centre, 90 % of it known  4.00 m   held: edge dips  15 mm, sideways  0.5 mm, currents move by 50.4 %
+    load off centre, 90 % of it known  5.00 m   held: edge dips  36 mm, sideways  0.9 mm, currents move by 50.4 %
+    load centred but this high up      1.00 m   held: edge dips   0 mm, sideways 10.0 mm, currents move by 16.6 %
+    load centred but this high up      3.00 m   held: edge dips   1 mm, sideways 10.0 mm, currents move by 16.5 %
+    load centred but this high up      6.00 m   held: edge dips   1 mm, sideways 10.0 mm, currents move by 16.4 %
+    load centred but this high up      10.00 m   held: edge dips   2 mm, sideways 10.0 mm, currents move by 16.4 %
+    load centred but this high up      15.00 m   held: edge dips   5 mm, sideways 10.0 mm, currents move by 16.3 %
+  the flight: stops at 0.1 m, fields up by 3 s, lift-off, 0.3 m at 8 s, down from 10 s, on the stops by 15 s; it starts 10 mm off and 10 mm turned
+  ground ring current that carries it:  0.10 m 3589 A  0.15 m 3913 A  0.20 m 4261 A  0.25 m 4634 A  0.30 m 5034 A 
+    load centred                                       flew and landed   touches at 34 mm/s; sideways 10.0 mm at most, 0.4 mm from 7 s on; edge dips 0 mm; currents move by 10 %
+    load 0.5 m off and 1 m up, weighed on the stops    flew and landed   touches at 34 mm/s; sideways 10.0 mm at most, 0.3 mm from 7 s on; edge dips 2 mm; currents move by 14 %
+    the same, not weighed                              flew and landed   touches at 34 mm/s; sideways 10.0 mm at most, 0.6 mm from 7 s on; edge dips 19 mm; currents move by 14 %
+    weighed, with 200 N sideways from 5 to 7 s         flew and landed   touches at 34 mm/s; sideways 10.0 mm at most, 8.6 mm from 7 s on; edge dips 2 mm; currents move by 23 %
+    load centred, no steering                          LOST at 3.61 s  
+

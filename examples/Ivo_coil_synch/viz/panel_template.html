@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-only OR LicenseRef-kronspice-Commercial
+     Copyright (C) 2026 Franklin Amador
+     Edit viz/panel_template.html; `go run ./examples/Ivo_coil_synch -part panel -data examples/Ivo_coil_synch/viz` writes ivo_coil_synch.html. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ivo_coil_synch control panel</title>
+<style>
+:root{color-scheme:light;--page:#f5f5f3;--surface:#fff;--ink:#191919;--ink2:#5c5c5c;--line:#dedede;--c1:#257de0;--c3:#f47230;--out:#00b894;--bad:#dc3c3d}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#111;--surface:#191919;--ink:#efefef;--ink2:#a5a5a5;--line:#363636;--c1:#338ced;--c3:#e76624;--out:#00a888;--bad:#eb6263}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 system-ui,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 2px}h2{font-size:15px;margin:0 0 8px}
+p{margin:0}.sub{color:var(--ink2)}
+.grid{display:grid;gap:12px;margin-top:12px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:860px){.g4,.g3,.g2{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;min-width:0}
+.key{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:7px}
+.row{display:grid;grid-template-columns:66px 1fr 96px 28px;gap:8px;align-items:center;margin:7px 0}
+#two .row{grid-template-columns:62px 1fr 84px 26px;gap:6px}.row input:disabled{opacity:.55}input[type=checkbox]{width:16px;height:16px;accent-color:var(--out)}
+.row input[type=range]{width:100%;min-width:0;height:24px;background:none;-webkit-appearance:none;appearance:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--acc)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:var(--acc)}
+input[type=number],select,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 7px;width:100%}
+button{width:auto;cursor:pointer;padding:6px 11px}button:hover{border-color:var(--ink2)}
+:focus-visible{outline:2px solid var(--c1);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bar label{display:flex;gap:8px;align-items:center;min-width:0;max-width:100%}.bar select{width:auto;min-width:0;max-width:100%}@media (max-width:860px){.bar label:has(select){flex-wrap:wrap}}
+.cw{display:grid;grid-template-columns:66px 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.cw b{font-size:20px;line-height:1.1}.cw .sub{font-size:13.5px}
+.big{font-size:34px;font-weight:650;line-height:1.15}
+.tile .sub{font-size:13.5px}
+.warn{margin-top:12px;border-left:3px solid var(--bad);padding:4px 10px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}
+svg text{fill:var(--ink2);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--ink2);margin-bottom:4px}
+.tip{position:fixed;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:13px;box-shadow:0 2px 8px #0003;display:none;z-index:9}
+.tip b{margin-right:6px}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{color:var(--ink2);font-weight:500}.scroll{overflow-x:auto}
+details{margin-top:12px}summary{cursor:pointer}details p{margin:8px 0;max-width:80ch}
+[hidden]{display:none!important}
+</style>
+</head>
+<body><main>
+<h1>Ivo_coil_synch</h1>
+<p class="sub" id="lead">Set coil 1 (high voltage) and coil 3 (high amps); read what coil 2 gives the load. All volts and amps are rms.</p>
+
+<div class="bar">
+<label>How the coils join <select id="mode">
+<option value="core">On one core (ideal transformer)</option>
+<option value="ivo">Simulated Ivo_coil_synch machine in oil</option>
+<option value="matched">Matched machine: all three coils at one resonance, quarter-wave wires</option>
+<option value="signals">Matched machine run by two signals, with feedback</option>
+<option value="series">Wired in series</option>
+<option value="parallel">Wired in parallel</option>
+</select></label>
+<button id="sync">Bring into step</button>
+<button id="match">Match the load</button>
+<button id="reset">Reset</button>
+</div>
+
+<div id="two" hidden>
+<div class="grid g4">
+<section class="card" style="--acc:var(--c1)"><h2><span class="key" style="background:var(--c1)"></span>Signal 1 → coil 1, high voltage</h2><div id="t1"></div><p class="sub" id="t1n"></p></section>
+<section class="card" style="--acc:var(--c3)"><h2><span class="key" style="background:var(--c3)"></span>Signal 2 → coil 3, high amps</h2><div id="t2"></div><p class="sub">Drives both half-bridges. It is the clock, so its phase is 0°.</p></section>
+<section class="card" style="--acc:var(--out)"><h2><span class="key" style="background:var(--out)"></span>Clock and load</h2><div id="t3"></div><p class="sub">The clock runs both signals.</p></section>
+<section class="card" style="--acc:var(--ink2)"><h2>What drifts</h2><div id="t4"></div><p class="sub">Driver: how late signal 1's driver is. Oil: its permittivity. Feed: the Tesla coil's series capacitor.</p></section>
+</div>
+<div class="bar card"><b>Feedback</b>
+<label><input type="checkbox" id="lv">Voltage loop: hold</label><label><input type="number" id="nset" min="1" max="2000" step="any" style="width:84px" aria-label="Load voltage to hold">V on the load</label>
+<label><input type="checkbox" id="lp">Phase loop: keep both in step</label>
+<label><input type="checkbox" id="lf">Frequency loop: follow coil 1's resonance</label></div>
+<div class="grid g4" aria-live="polite">
+<div class="card tile"><div class="sub">Output power</div><div class="big" id="tp"></div><div class="sub" id="tp2"></div></div>
+<div class="card tile"><div class="sub">Load voltage</div><div class="big" id="tv"></div><div class="sub" id="tv2"></div></div>
+<div class="card tile"><div class="sub">Load current</div><div class="big" id="ti"></div><div class="sub" id="ti2"></div></div>
+<div class="card tile"><div class="sub">Power drawn from both bridges</div><div class="big" id="tw"></div><div class="sub" id="tw2"></div></div>
+</div>
+<p class="warn" id="twarn" hidden></p>
+<div class="grid g3" aria-live="polite">
+<div class="card tile"><h2><span class="key" style="background:var(--c1)"></span>Watts in coil 1, high voltage</h2><div class="big" id="w1"></div><div class="sub" id="w1n"></div></div>
+<div class="card tile"><h2><span class="key" style="background:var(--out)"></span>Watts in coil 2, output</h2><div class="big" id="w2"></div><div class="sub" id="w2n"></div></div>
+<div class="card tile"><h2><span class="key" style="background:var(--c3)"></span>Watts in coil 3, high amps</h2><div class="big" id="w3"></div><div class="sub" id="w3n"></div></div>
+</div>
+<p class="sub" id="wsum" style="margin-top:8px"></p>
+<section class="card" style="margin-top:12px"><h2>Where the output power comes from</h2>
+<div class="legend"><span><span class="key" style="background:var(--c1)"></span>signal 1 alone</span><span><span class="key" style="background:var(--c3)"></span>signal 2 alone</span><span><span class="key" style="background:var(--out)"></span><span id="crossname"></span></span></div>
+<svg id="sum" viewBox="0 0 1100 62" role="img" aria-label="Output power as the sum of three parts"></svg>
+<p id="why" style="margin:6px 0 12px;max-width:95ch"></p>
+<div class="scroll"><table><thead><tr><th>Signals on</th><th>Volts on the load</th><th>Load power</th><th>From signal 1</th><th>From signal 2</th><th>Lost as heat</th></tr></thead><tbody id="ttab"></tbody></table></div></section>
+<div class="grid g2">
+<section class="card"><h2>Output power against signal 1's lead</h2><div class="legend"><span>Amplitudes and clock as they are now. The dashed line is the two signals' powers simply added.</span></div><svg id="plead" viewBox="0 0 540 270" role="img" aria-label="Output power against signal 1's lead"></svg></section>
+<section class="card"><h2>Output power against the clock</h2><div class="legend"><span>Amplitudes and lead as they are now. The dot is the present clock.</span></div><svg id="pclock" viewBox="0 0 540 270" role="img" aria-label="Output power against clock frequency"></svg></section>
+</div>
+</div>
+<div id="classic">
+<div class="grid g3">
+<section class="card" style="--acc:var(--c1)"><h2><span class="key" style="background:var(--c1)"></span>Coil 1: high voltage</h2><div id="in1"></div><div class="cw"><span>Watts</span><div><b id="cw1"></b><div class="sub" id="cw1n"></div></div></div></section>
+<section class="card" style="--acc:var(--c3)"><h2><span class="key" style="background:var(--c3)"></span>Coil 3: high amps</h2><div id="in3"></div><div class="cw"><span>Watts</span><div><b id="cw3"></b><div class="sub" id="cw3n"></div></div></div></section>
+<section class="card" style="--acc:var(--out)"><h2><span class="key" style="background:var(--out)"></span>Coil 2: output and load</h2><div id="in2"></div><p class="sub" id="gapinfo"></p><div class="cw"><span>Watts</span><div><b id="cw2"></b><div class="sub" id="cw2n"></div></div></div></section>
+</div>
+
+<div class="grid g3" aria-live="polite">
+<div class="card tile"><div class="sub">Output voltage</div><div class="big" id="ov"></div><div class="sub" id="ov2"></div></div>
+<div class="card tile"><div class="sub">Output current</div><div class="big" id="oi"></div><div class="sub" id="oi2"></div></div>
+<div class="card tile"><div class="sub">Output power</div><div class="big" id="op"></div><div class="sub" id="op2"></div></div>
+</div>
+<p class="warn" id="warn" hidden></p>
+
+<div class="grid g2">
+<section class="card"><h2>Voltage on the load over one cycle</h2>
+<div class="legend"><span><span class="key" style="background:var(--c1)"></span>from coil 1</span><span><span class="key" style="background:var(--c3)"></span>from coil 3</span><span><span class="key" style="background:var(--out)"></span>both, on the load</span></div>
+<svg id="wave" viewBox="0 0 540 270" role="img" aria-label="Load voltage waveforms"></svg></section>
+<section class="card"><h2>Output voltage against the phase of coil 1</h2>
+<div class="legend"><span>rms volts on the load; the dot is the present setting. Current follows the same curve, divided by the load.</span></div>
+<svg id="sweep" viewBox="0 0 540 270" role="img" aria-label="Output voltage against coil 1 phase"></svg></section>
+</div>
+
+<section class="card" style="margin-top:12px"><h2>What each coil actually carries</h2><div class="scroll"><table><thead><tr><th>Coil</th><th>Set</th><th>Volts</th><th>Amps</th><th>Power into the machine</th><th>Alone, on the load</th></tr></thead><tbody id="tab"></tbody></table></div></section>
+</div>
+
+<details class="card"><summary>How this is calculated</summary>
+<p><b>Sources.</b> A coil set to V and I delivers exactly V at I into a matched load, and V × I is the most power it can give. It is modelled as 2V behind a resistance V / I. Into any other load its actual volts and amps differ from the setting; the table shows them.</p>
+<p><b>One core.</b> Coils 1, 2 and 3 share all their flux, so each source appears at coil 2 scaled by its turns ratio. No losses. If the volts per turn of coils 1 and 3 differ, one source drives current back into the other.</p>
+<p><b>Simulated machine.</b> The KVA design of this example: parallel bifilar HV coil on a Tesla secondary, output coil, two series bifilar coils, in degassed oil, with losses. Its response was computed at each gap from 5 to 80 mm, with frequency and series capacitors retuned each time. Coil 1's source is connected at the top of the HV coil and coil 3's source feeds both series bifilar coils. The numbers match a kronspice AC run of the whole circuit to one part in a million. It is a linear model: it does not stop you from exceeding what the wire or oil can take, but it warns you.</p>
+<p><b>Matched machine.</b> A larger machine with the coils spaced farther apart. Each coil is held at its lower end and free at its upper end, and its wire is cut until it resonates at 8.23 MHz, which makes it a quarter wave long. Coil 1's source feeds the lower end of the HV coil, coil 3's source the lower ends of both series bifilar coils.</p>
+<p><b>Two signals.</b> The same matched machine with its real drives: signal 1 is the HV bridge ahead of the Tesla primary, signal 2 both half-bridges, each up to 255 V peak. The page solves the network at your clock, load and drifts; it agrees with the full network to one part in a million. Each loop shows where it settles, not how it gets there: the time runs are in two_signals.png. The simulated phase loop settles within about 6°; here it is exact.</p>
+<p><b>Power of two signals.</b> The volts of the two signals add at the load, and power goes with the square of the volts: P = P₁ + P₂ + 2·√(P₁P₂)·cos δ, with δ the angle between them at the load. The last part is not free energy. While both run, each bridge works against the other's voltage as well, so what the bridges deliver changes too; the table's rows balance.</p>
+<p><b>Energy.</b> Volts from two sources add in series and amps add in parallel, but no connection adds both at once. The output power never exceeds V₁I₁ + V₃I₃.</p>
+</details>
+</main><div class="tip" id="tip"></div>
+<script>
+const PORTS=/*PORTS*/[],MATCHED=/*MATCHED*/null,RED=/*SIGNALS*/null;
+const portOf=s=>s.mode==="matched"?MATCHED:s.mode==="ivo"?PORTS[Math.round(s.gap)-PORTS[0].gap]:null;
+// ---- model (Go twin: panel.go) ----
+const C=(r,i=0)=>[r,i],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],
+mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],div=(a,b)=>{const d=b[0]*b[0]+b[1]*b[1];return[(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d]},
+sc=(a,k)=>[a[0]*k,a[1]*k],abs=a=>Math.hypot(a[0],a[1]),arg=a=>Math.atan2(a[1],a[0])*180/Math.PI,re=(v,i)=>v[0]*i[0]+v[1]*i[1];
+function solve(a,b){const n=b.length;a=a.map(r=>r.slice());b=b.slice();
+ for(let k=0;k<n;k++){let p=k;for(let i=k+1;i<n;i++)if(abs(a[i][k])>abs(a[p][k]))p=i;[a[k],a[p]]=[a[p],a[k]];[b[k],b[p]]=[b[p],b[k]];
+  for(let i=k+1;i<n;i++){const m=div(a[i][k],a[k][k]);for(let j=k;j<n;j++)a[i][j]=sub(a[i][j],mul(m,a[k][j]));b[i]=sub(b[i],mul(m,b[k]))}}
+ const x=[];for(let i=n-1;i>=0;i--){let s=b[i];for(let j=i+1;j<n;j++)s=sub(s,mul(a[i][j],x[j]));x[i]=div(s,a[i][i])}return x}
+// one linear solution for given EMFs e1, e3 (complex, rms)
+function run(s,e1,e3){const r1=s.v1/s.i1,r3=s.v3/s.i3,rl=s.rl;
+ if(s.mode==='series'){const i=sc(add(e1,e3),1/(r1+r3+rl)),v2=sc(i,rl);return{v2,v1:sub(e1,sc(i,r1)),i1:i,v3:sub(e3,sc(i,r3)),i3:i}}
+ if(portOf(s)){const p=portOf(s),h=(i,j)=>[p.h[6*i+2*j],p.h[6*i+2*j+1]],a=[],b=[];
+  for(let i=0;i<3;i++){a[i]=[sc(h(i,0),1/r1),sc(h(i,1),1/rl),sc(h(i,2),r3)];a[i][i]=add(a[i][i],C(1));b[i]=add(sc(mul(h(i,0),e1),1/r1),mul(h(i,2),e3))}
+  const x=solve(a,b);return{v1:x[0],v2:x[1],i3:x[2],i1:sc(sub(e1,x[0]),1/r1),v3:sub(e3,sc(x[2],r3))}}
+ const k1=s.mode==='core'?s.n1/s.n2:1,k3=s.mode==='core'?s.n3/s.n2:1; // volts of coil 1, 3 per volt of coil 2
+ const g=k1*k1/r1+k3*k3/r3+1/rl,v2=sc(add(sc(e1,k1/r1),sc(e3,k3/r3)),1/g),v1=sc(v2,k1),v3=sc(v2,k3);
+ return{v2,v1,v3,i1:sc(sub(e1,v1),1/r1),i3:sc(sub(e3,v3),1/r3)}}
+const emf=(v,ph)=>[2*v*Math.cos(ph*Math.PI/180),2*v*Math.sin(ph*Math.PI/180)];
+function model(s){const e1=emf(s.v1,s.p1),e3=emf(s.v3,s.p3),z=C(0),o=run(s,e1,e3);
+ o.a1=run(s,e1,z).v2;o.a3=run(s,z,e3).v2;o.volts=abs(o.v2);o.amps=o.volts/s.rl;o.watts=o.volts*o.amps;
+ o.w1=re(o.v1,o.i1);o.w3=re(o.v3,o.i3);o.avail=s.v1*s.i1+s.v3*s.i3;
+ o.off=((arg(o.a1)-arg(o.a3)+540)%360+360)%360-180;return o}
+const wrap=p=>((p+180)%360+360)%360-180;
+const inStep=s=>wrap(s.p1-model(s).off);
+function bestLoad(s){let lo=-3,hi=8;for(let k=0;k<4;k++){const st=(hi-lo)/60;let b=-1,at=lo;for(let i=0;i<=60;i++){const x=lo+i*st,w=model({...s,rl:10**x}).watts;if(w>b){b=w;at=x}}lo=at-st;hi=at+st}return 10**((lo+hi)/2)}
+// ---- two signals on the matched machine (Go twin: signals.go) ----
+const PK=255,LIM1=500,LIM2=1500,RAD=Math.PI/180;
+// per volt of signal 1 alone and of signal 2 alone: load volts, coil 1's free end, both bridge currents, section currents
+function net(f,rl,oil,feed){const R=RED,m=R.out.length,w=2*Math.PI*f,a=[],N=m+2;
+ for(let i=0;i<m;i++){const r=a[i]=new Float64Array(2*N);
+  for(let j=0;j<m;j++){r[2*j]=R.k0[i][j]+oil*R.k1[i][j]+R.out[i]*R.out[j]/rl;r[2*j+1]=w*(R.e0[i][j]+oil*R.e1[i][j]+feed*R.c*R.cap[i]*R.cap[j])}
+  r[2*m]=R.hv[i];r[2*m+2]=R.hb[i]/R.rsrc}
+ for(let k=0;k<m;k++){let p=k,b=-1;for(let i=k;i<m;i++){const q=a[i][2*k]**2+a[i][2*k+1]**2;if(q>b){b=q;p=i}}[a[k],a[p]]=[a[p],a[k]];const u=a[k];
+  for(let i=k+1;i<m;i++){const r=a[i],x=(r[2*k]*u[2*k]+r[2*k+1]*u[2*k+1])/b,y=(r[2*k+1]*u[2*k]-r[2*k]*u[2*k+1])/b;
+   for(let j=k;j<N;j++){r[2*j]-=x*u[2*j]-y*u[2*j+1];r[2*j+1]-=x*u[2*j+1]+y*u[2*j]}}}
+ return[0,1].map(c=>{const z=[];for(let i=m-1;i>=0;i--){let s=[a[i][2*(m+c)],a[i][2*(m+c)+1]];for(let j=i+1;j<m;j++)s=sub(s,mul([a[i][2*j],a[i][2*j+1]],z[j]));z[i]=div(s,[a[i][2*i],a[i][2*i+1]])}
+  const dot=v=>{let x=0,y=0;for(let i=0;i<m;i++){x+=v[i]*z[i][0];y+=v[i]*z[i][1]}return[x,y]};
+  return{out:dot(R.out),free:dot(R.free),ih:dot(R.hv),ia:sc(sub(C(2*c),dot(R.hb)),1/R.rsrc),z,dot}})}
+const polar=(r,d)=>[r*Math.cos(d*RAD),r*Math.sin(d*RAD)];
+// t: v1, v2 [V pk], lead [deg], f [MHz], rl, delay [ns], oil, feed [%], set [V rms], lv, lp, lf
+function two(t){t={...t};const oil=1+t.oil/100,feed=1+t.feed/100,at=f=>net(f*1e6,t.rl,oil,feed),w=[];
+ if(t.lf){let lo=RED.f/1e6*.98,hi=RED.f/1e6*1.02;const g=f=>{const d=at(f)[0].free;return Math.sin((arg(d)-RED.ref/RAD)*RAD)};
+  for(let i=0;i<40;i++){const m=(lo+hi)/2;g(m)>0?lo=m:hi=m}t.f=(lo+hi)/2}
+ const n=at(t.f),late=.36*t.f*t.delay,d0=arg(n[1].out)-arg(n[0].out);
+ if(t.lp)t.lead=wrap(d0+late);
+ const calc=(v1,v2)=>{const h=polar(v1,t.lead-late),a=C(v2),o1=mul(h,n[0].out),o2=mul(a,n[1].out),mix=k=>add(mul(h,n[0][k]),mul(a,n[1][k])),out=add(o1,o2);
+  const p1=re(h,mix('ih'))/2,p2=re(a,mix('ia'))/2,load=abs(out)**2/2/t.rl;return{h,a,o1,o2,out,p1,p2,load,volts:abs(out)/Math.SQRT2,lost:p1+p2-load,top:abs(mix('free'))}};
+ if(t.lv){const v=calc(t.v1,t.v2).volts,k=v>0?t.set/v:1,big=Math.max(t.v1,t.v2)*k,c=big>PK?PK/big:1;t.v1*=k*c;t.v2*=k*c;if(c<1-1e-9)w.push('Both bridges are at their limit; the load cannot be held at '+t.set+' V.')}
+ const o=calc(t.v1,t.v2);o.t=t;o.n=n;o.late=late;o.calc=calc;o.one=calc(t.v1,0);o.two=calc(0,t.v2);o.off=wrap(t.lead-late-d0);
+ o.cross=o.load-o.one.load-o.two.load;
+ let heat=0;for(const r of RED.heat)heat=Math.max(heat,abs(add(mul(o.h,n[0].dot(r)),mul(o.a,n[1].dot(r)))));
+ // watts coil by coil
+ const both=v=>add(mul(o.h,n[0].dot(v)),mul(o.a,n[1].dot(v))),pw=(v,i)=>re(v,i)/2,S=RED.heat.length/RED.watt.length;
+ o.in1=-pw(both(RED.sec),both(RED.is));o.in3=[RED.a,RED.b].reduce((s,k)=>{const v=both(k);return s+pw(v,sc(sub(o.a,v),1/RED.rsrc))},0);
+ o.wire=[0,0,0];RED.heat.forEach((r,i)=>{const k=Math.floor(i/S);o.wire[Math.min(k,2)]+=abs(both(r))**2*RED.watt[k]});
+ o.feedloss=o.p1+o.p2-o.in1-o.in3;o.oil=o.in1+o.in3-o.wire[0]-o.wire[1]-o.wire[2]-o.load;
+ if(o.p1>LIM1*1.001)w.push('Signal 1 delivers '+Math.round(o.p1)+' W, above its '+LIM1+' W rating.');
+ if(o.p2>LIM2*1.001)w.push('Signal 2 delivers '+Math.round(o.p2)+' W, above its '+LIM2+' W rating.');
+ if(o.p1<-.5)w.push('Signal 1 is being driven backwards: it absorbs '+Math.round(-o.p1)+' W.');
+ if(o.p2<-.5)w.push('Signal 2 is being driven backwards: it absorbs '+Math.round(-o.p2)+' W.');
+ if(heat>1.001)w.push('The hottest wire carries '+Math.round(100*heat)+' % of its rated current.');
+ o.heat=heat;o.warn=w;return o}
+const TWO={v1:252,v2:255,lead:19,f:8.23,rl:1000,delay:0,oil:0,feed:0,set:500,lv:true,lp:true,lf:true};
+// ---- page ----
+if(typeof document!=='undefined'){
+const $=i=>document.getElementById(i);
+const START={core:{v1:1000,i1:.001,p1:0,v3:10,i3:100,p3:0,rl:999,n1:1000,n2:1000,n3:10,gap:57},
+ series:{v1:1000,i1:.001,p1:0,v3:10,i3:100,p3:0,rl:10.1,n1:1000,n2:1000,n3:10,gap:57},
+ parallel:{v1:1000,i1:.001,p1:0,v3:10,i3:100,p3:0,rl:.1,n1:1000,n2:1000,n3:10,gap:57},
+ ivo:{v1:10000,i1:.05,p1:0,v3:25,i3:50,p3:0,rl:1000,n1:1000,n2:1000,n3:10,gap:57}};
+START.matched={v1:80,i1:8,p1:0,v3:180,i3:2.5,p3:0,rl:1000,n1:1000,n2:1000,n3:10,gap:57,mode:'matched'};START.matched.p1=Math.round(inStep(START.matched));
+START.ivo.mode='ivo';START.ivo.p1=Math.round(inStep(START.ivo));
+START.signals={mode:'signals'};
+let t2={...TWO};
+const first=START[location.hash.slice(1)]?location.hash.slice(1):'core'; // e.g. …html#ivo
+let s={...START[first],mode:first};
+const F=[['in1','v1','Volts','V',.1,1e5,1],['in1','i1','Amps','A',1e-4,100,1],['in1','p1','Phase','°',-180,180,0],
+['in3','v3','Volts','V',.1,1e4,1],['in3','i3','Amps','A',1e-3,1000,1],['in3','p3','Phase','°',-180,180,0],
+['in2','rl','Load','Ω',.001,1e6,1],['in2','n2','Turns 2','',1,10000,1,'core'],['in2','n1','Turns 1','',1,10000,1,'core'],['in2','n3','Turns 3','',1,10000,1,'core'],['in2','gap','HV gap','mm',5,80,0,'ivo']];
+const sig=(x,n=4)=>x===0?'0':Number(x.toPrecision(n));
+for(const [box,k,name,unit,lo,hi,log] of F){const d=document.createElement('div');d.className='row';d.id='r_'+k;
+ const l=document.createElement('label');l.textContent=name;l.htmlFor='n_'+k;
+ const r=document.createElement('input');r.type='range';r.id='s_'+k;r.setAttribute('aria-label',box.replace('in','Coil ')+' '+name);r.min=log?Math.log10(lo):lo;r.max=log?Math.log10(hi):hi;r.step=log?.005:1;
+ const n=document.createElement('input');n.type='number';n.id='n_'+k;n.step='any';n.min=lo;
+ const u=document.createElement('span');u.className='sub';u.textContent=unit;d.append(l,r,n,u);$(box).append(d);
+ const whole=k[0]==='n';
+ r.oninput=()=>{const x=log?10**r.value:+r.value;s[k]=whole?Math.max(1,Math.round(sig(x,2))):+sig(x,3);draw(r)};
+ n.oninput=()=>{const x=+n.value;if(n.value===''||!isFinite(x)||(log&&x<=0))return;s[k]=k==='gap'?Math.min(80,Math.max(5,Math.round(x))):x;draw(n)};n.onchange=()=>draw()}
+$('mode').onchange=e=>{s={...START[e.target.value],mode:e.target.value};draw()};
+$('reset').onclick=()=>{s={...START[s.mode],mode:s.mode};t2={...TWO};draw()};
+$('sync').onclick=()=>{s.p1=+inStep(s).toFixed(1);draw()};
+$('match').onclick=()=>{s.rl=+sig(bestLoad(s));draw()};
+function eng(x,u,n=4){const a=Math.abs(x);if(a<1e-12)return'0 '+u;for(const[p,q]of[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n']])if(a>=p*.99995)return(p===1e3&&a<1e4&&u!=='F'?Math.round(x).toLocaleString('en-US')+' '+u:sig(x/p,n)+' '+q+u);return x.toExponential(2)+' '+u}
+const G=[['t1','v1','Peak','V',0,255,1],['t1','lead','Lead','°',-180,180,.5],['t2','v2','Peak','V',0,255,1],
+['t3','f','Clock','MHz',8.07,8.39,.0005],['t3','rl','Load','Ω',100,1e4,0],
+['t4','delay','Driver','ns',-30,30,.5],['t4','oil','Oil','%',-3,3,.1],['t4','feed','Feed','%',-3,3,.1]];
+const LOOP={lead:'lp',f:'lf'};
+for(const [box,k,name,unit,lo,hi,st] of G){const d=document.createElement('div');d.className='row';
+ const l=document.createElement('label');l.textContent=name;l.htmlFor='tn_'+k;
+ const r=document.createElement('input');r.type='range';r.id='ts_'+k;r.setAttribute('aria-label',name);r.min=st?lo:Math.log10(lo);r.max=st?hi:Math.log10(hi);r.step=st||.005;
+ const n=document.createElement('input');n.type='number';n.id='tn_'+k;n.step='any';n.min=lo;n.max=hi;
+ const u=document.createElement('span');u.className='sub';u.textContent=unit;d.append(l,r,n,u);$(box).append(d);
+ // a hand on one amplitude sets their ratio; the voltage loop then scales both
+ const put=x=>{if(k[0]==='v'&&t2.lv){const o=two(t2).t;t2.v1=o.v1;t2.v2=o.v2}t2[k]=x};
+ r.oninput=()=>{put(st?+r.value:+sig(10**r.value,3));draw2(r)};
+ n.oninput=()=>{const x=+n.value;if(n.value===''||!isFinite(x)||x<lo||x>hi)return;put(x);draw2(n)};n.onchange=()=>draw2()}
+for(const k of['lv','lp','lf'])$(k).onchange=()=>{const o=two(t2).t;Object.assign(t2,{v1:o.v1,v2:o.v2,lead:o.lead,f:o.f});t2[k]=$(k).checked;draw2()};
+$('nset').oninput=()=>{const x=+$('nset').value;if(x>0&&isFinite(x)){t2.set=x;draw2($('nset'))}};
+const NS='http://www.w3.org/2000/svg';
+function el(p,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!==undefined)e.textContent=txt;p.append(e);return e}
+function nice(m){const p=10**Math.floor(Math.log10(m));for(const k of[1,2,2.5,5,10])if(k*p>=m*.999)return k*p;return 10*p}
+const X0=62,X1=518,Y0=10,Y1=238;
+function frame(svg,xs,xf,lo,hi,ticks,unit){svg.replaceChildren();const y=v=>Y1-(v-lo)/(hi-lo)*(Y1-Y0);
+ for(const t of ticks){el(svg,'line',{x1:X0,x2:X1,y1:y(t),y2:y(t),stroke:'var(--line)'});el(svg,'text',{x:X0-7,y:y(t)+4,'text-anchor':'end'},eng(t,unit))}
+ for(const t of xs)el(svg,'text',{x:xf(t),y:Y1+18,'text-anchor':'middle'},t+'°');return y}
+function hover(svg,xf,inv,rows,unit='°'){const g=el(svg,'line',{y1:Y0,y2:Y1,stroke:'var(--ink2)',visibility:'hidden'});
+ svg.onpointermove=e=>{const b=svg.getBoundingClientRect(),x=inv((e.clientX-b.left)/b.width*540);if(x===null)return svg.onpointerleave();
+  g.setAttribute('x1',xf(x));g.setAttribute('x2',xf(x));g.setAttribute('visibility','visible');const t=$('tip');t.replaceChildren();
+  const h=document.createElement('div');h.className='sub';h.textContent=x+unit;t.append(h);
+  for(const[c,v,n]of rows(x)){const d=document.createElement('div'),k=document.createElement('span'),w=document.createElement('b');k.className='key';k.style.background=c;w.textContent=v;d.append(k,w,n);t.append(d)}
+  t.style.display='block';t.style.left=Math.min(innerWidth-t.offsetWidth-8,e.clientX+14)+'px';t.style.top=(e.clientY+14)+'px'};
+ svg.onpointerleave=()=>{$('tip').style.display='none';g.setAttribute('visibility','hidden')}}
+const path=(n,f)=>{let d='';for(let i=0;i<=n;i++){const[x,y]=f(i);d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+function draw2(from){const o=two(t2),t=o.t,W=x=>eng(x,'W',3),V=x=>eng(x,'V',3),r2=Math.SQRT2,v1=abs(o.o1)/r2,v2=abs(o.o2)/r2;
+ for(const[,k,,,,,st]of G){const x=t[k],dp=k==='f'?4:k==='rl'?0:1;if(from!==$('ts_'+k))$('ts_'+k).value=st?x:Math.log10(x);if(from!==$('tn_'+k))$('tn_'+k).value=k==='rl'?sig(x):+x.toFixed(dp);
+  $('ts_'+k).disabled=$('tn_'+k).disabled=!!(LOOP[k]&&t[LOOP[k]])}
+ for(const k of['lv','lp','lf'])$(k).checked=t[k];if(from!==$('nset'))$('nset').value=t.set;$('nset').disabled=!t.lv;
+ const ns=t.lead/360/t.f*1e3;$('t1n').textContent=Math.abs(t.lead).toFixed(1)+'° '+(t.lead<0?'behind':'ahead of')+' signal 2 = '+Math.abs(ns).toFixed(1)+' ns'+(t.delay?'; '+(t.lead-o.late).toFixed(1)+'° at the coil after the driver':'');
+ const pin=o.p1+o.p2,far=Math.abs(o.off),step=far<.5?'in step':far.toFixed(0)+'° apart';
+ $('tp').textContent=W(o.load);$('tp2').textContent='volts × amps on the load';
+ $('tv').textContent=V(o.volts);$('tv2').textContent='signal 1 '+V(v1)+', signal 2 '+V(v2)+', '+step;
+ $('ti').textContent=eng(o.volts/t.rl,'A',3);$('ti2').textContent='into '+eng(t.rl,'Ω',3);
+ $('tw').textContent=W(pin);$('tw2').textContent=pin>0?(100*o.load/pin).toFixed(0)+' % reaches the load, '+W(o.lost)+' is heat':'';
+ $('twarn').hidden=!o.warn.length;$('twarn').textContent='⚠ '+o.warn.join(' ');
+ const coil=(x,h)=>x>=0?W(x)+' goes in: '+W(h)+' heats its wire, '+W(x-h)+' passes on':'driven backwards: it gives '+W(-x)+' back to its bridge';
+ $('w1').textContent=W(o.in1);$('w1n').textContent=coil(o.in1,o.wire[0]);
+ $('w3').textContent=W(o.in3);$('w3n').textContent=coil(o.in3,o.wire[2]);
+ $('w2').textContent=W(o.load+o.wire[1]);$('w2n').textContent=W(o.load+o.wire[1])+' arrives: '+W(o.wire[1])+' heats its wire, '+W(o.load)+' goes to the load';
+ $('wsum').textContent='The bridges draw '+W(pin)+' = '+W(o.load)+' in the load + '+W(o.wire[0]+o.wire[1]+o.wire[2])+' heat in the three coils + '+W(o.oil)+' heat in the oil + '+W(o.feedloss)+' lost in the bridges and the Tesla transformer before the coils.';
+ // the sum: P1 + P2 ± cross
+ const P1=o.one.load,P2=o.two.load,X=o.cross,full=Math.max(P1+P2,o.load,1e-9),BW=Math.max(260,$('sum').clientWidth||1100),k=(BW-4)/full;let svg=$('sum');svg.replaceChildren();svg.setAttribute('viewBox','0 0 '+BW+' 62');
+ $('crossname').textContent=X>=0?'gained because their volts add':'lost because their volts oppose';
+ const seg=(x,w,c,txt,extra)=>{if(w>3)el(svg,'rect',{x:x+1,y:8,width:w-2,height:28,rx:3,fill:c,...extra});if(w>56)el(svg,'text',{x:x+w/2,y:54,'text-anchor':'middle'},txt)};
+ seg(2,P1*k,'var(--c1)',W(P1));seg(2+P1*k,P2*k,'var(--c3)',W(P2));
+ if(X>=0)seg(2+(P1+P2)*k,X*k,'var(--out)','+ '+W(X));
+ else{const x=2+o.load*k;el(svg,'rect',{x:x,y:4,width:-X*k,height:36,fill:'var(--surface)',opacity:.72});el(svg,'line',{x1:x,x2:x,y1:2,y2:42,stroke:'var(--out)','stroke-width':3})}
+ const parts=[];
+ if(P1<1e-3||P2<1e-3)parts.push('Only one signal is on, so the load gets that signal’s power and nothing more: '+W(o.load)+'.');
+ else{parts.push('Signal 1 alone would put '+V(v1)+' on the load ('+W(P1)+') and signal 2 alone '+V(v2)+' ('+W(P2)+').');
+  parts.push(far<.5?'They arrive in step, so the volts add in full: '+V(v1)+' + '+V(v2)+' = '+V(o.volts)+'.':'They arrive '+far.toFixed(0)+'° apart, so the volts '+(far>120?'mostly cancel':'add only in part')+': '+V(o.volts)+' instead of '+V(v1+v2)+'.');
+  parts.push('Power goes with the square of the volts: ('+V(o.volts)+')² ÷ '+eng(t.rl,'Ω',3)+' = '+W(o.load)+(X>=0?', '+W(X)+' more than the two separately.':', '+W(-X)+' less than the two separately.'));
+  const alone=o.one.p1+o.two.p2;parts.push((X>=0?'That is not free: the':'The')+' two bridges supply '+W(pin)+' together. Run one at a time, they would supply '+W(o.one.p1)+' and '+W(o.two.p2)+' and lose '+W(o.one.lost+o.two.lost)+' as heat, against '+W(o.lost)+' now.')}
+ $('why').textContent=parts.join(' ');
+ const tb=$('ttab');tb.replaceChildren();
+ for(const[n,c]of[['Signal 1 alone',o.one],['Signal 2 alone',o.two],['Both',o]]){const tr=document.createElement('tr');for(const x of[n,V(c.volts),W(c.load),W(Math.abs(c.p1)<1e-9?0:c.p1),W(Math.abs(c.p2)<1e-9?0:c.p2),W(c.lost)]){const td=document.createElement('td');td.textContent=x;tr.append(td)}tb.append(tr)}
+ // power against the lead
+ const pl=x=>{const d=(x-t.lead)*RAD;return abs(add(mul(o.o1,[Math.cos(d),Math.sin(d)]),o.o2))**2/2/t.rl},top=nice((v1+v2)**2/t.rl||1e-9),tk=[0,top/4,top/2,3*top/4,top];
+ svg=$('plead');const xg=x=>X0+(x+180)/360*(X1-X0);let y=frame(svg,[-180,-90,0,90,180],xg,0,top,tk,'W');
+ const curve=(xf,a,b,f)=>el(svg,'path',{d:path(180,i=>{const x=a+(b-a)*i/180;return[xf(x),y(f(x))]}),fill:'none',stroke:'var(--out)','stroke-width':2,'stroke-linejoin':'round'}),dot=(x,v)=>el(svg,'circle',{cx:x,cy:y(v),r:6,fill:'var(--out)',stroke:'var(--surface)','stroke-width':2});
+ el(svg,'line',{x1:X0,x2:X1,y1:y(P1+P2),y2:y(P1+P2),stroke:'var(--ink2)','stroke-dasharray':'5 4'});
+ curve(xg,-180,180,pl);dot(xg(wrap(t.lead)),o.load);
+ hover(svg,xg,u=>u<X0-4||u>X1+4?null:Math.min(180,Math.max(-180,Math.round((u-X0)/(X1-X0)*360-180))),x=>[['var(--out)',W(pl(x)),V(Math.sqrt(pl(x)*t.rl))]]);
+ // power against the clock, the lead in degrees and the volts held
+ const pf=f=>{const n=net(f*1e6,t.rl,1+t.oil/100,1+t.feed/100),h=polar(t.v1,t.lead-.36*f*t.delay);return abs(add(mul(h,n[0].out),sc(n[1].out,t.v2)))**2/2/t.rl};
+ const lo=8.07,hi=8.39,S=160,ps=[];for(let i=0;i<=S;i++)ps.push(pf(lo+(hi-lo)*i/S));
+ const tf=nice(Math.max(...ps,o.load,1e-9)),xc=f=>X0+(f-lo)/(hi-lo)*(X1-X0);svg=$('pclock');y=frame(svg,[],xc,0,tf,[0,tf/4,tf/2,3*tf/4,tf],'W');
+ for(const x of[8.1,8.15,8.2,8.25,8.3,8.35])el(svg,'text',{x:xc(x),y:Y1+18,'text-anchor':'middle'},x.toFixed(2));el(svg,'text',{x:X1,y:Y1+31,'text-anchor':'end'},'MHz');
+ el(svg,'path',{d:path(S,i=>[xc(lo+(hi-lo)*i/S),y(ps[i])]),fill:'none',stroke:'var(--out)','stroke-width':2,'stroke-linejoin':'round'});dot(xc(t.f),o.load);
+ hover(svg,xc,u=>u<X0-4||u>X1+4?null:Math.min(hi,Math.max(lo,Math.round((lo+(u-X0)/(X1-X0)*(hi-lo))*1e3)/1e3)),x=>[['var(--out)',W(pf(x)),V(Math.sqrt(pf(x)*t.rl))]],' MHz')}
+function draw(from){const sg=s.mode==='signals';$('two').hidden=!sg;$('classic').hidden=sg;$('sync').hidden=$('match').hidden=sg;$('mode').value=s.mode;
+ $('lead').textContent=sg?'One clock, two signals: signal 1 drives coil 1, signal 2 drives coil 3. See how their volts meet on the load and what power that makes. Bridge volts are peak; load volts and amps are rms.':'Set coil 1 (high voltage) and coil 3 (high amps); read what coil 2 gives the load. All volts and amps are rms.';
+ if(sg)return draw2();
+ const o=model(s);
+ for(const[,k,,,, ,log,only]of F){$('r_'+k).hidden=!!only&&only!==s.mode;if(from!==$('s_'+k))$('s_'+k).value=log?Math.log10(s[k]):s[k];if(from!==$('n_'+k))$('n_'+k).value=s[k]}
+ $('ov').textContent=eng(o.volts,'V');$('oi').textContent=eng(o.amps,'A');$('op').textContent=eng(o.watts,'W');
+ $('ov2').textContent='V₁ + V₃ = '+eng(s.v1+s.v3,'V',6);$('oi2').textContent='I₁ + I₃ = '+eng(s.i1+s.i3,'A',6);
+ $('op2').textContent=(100*o.watts/o.avail).toFixed(1)+' % of the '+eng(o.avail,'W')+' the two coils can give';
+ for(const[i,w,v,a]of[[1,o.w1,s.v1,s.i1],[3,o.w3,s.v3,s.i3]]){const z=Math.abs(w)<1e-9*o.avail?0:w;
+  $('cw'+i).textContent=eng(z,'W');$('cw'+i+'n').textContent=(z<0?'driven backwards: it absorbs power':'goes into the machine')+'; set for up to '+eng(v,'V')+' × '+eng(a,'A')+' = '+eng(v*a,'W')}
+ const lost=o.w1+o.w3-o.watts;$('cw2').textContent=eng(o.watts,'W');
+ $('cw2n').textContent='goes to the load'+(lost>1e-6*o.avail?'; '+eng(lost,'W')+' is lost as heat in the machine':'');
+ const P=portOf(s),M=s.mode==='matched',w=[];
+ $('gapinfo').textContent=M?'All three coils resonate at '+(P.f/1e6).toFixed(2)+' MHz; each wire is a quarter wave long':P?'Retuned to '+(P.f/1e3).toFixed(1)+' kHz; '+(P.c*1e12).toFixed(0)+' pF, '+eng(1/(2*Math.PI*P.f*P.c),'Ω')+' across the gap':'';
+ if(o.w1<-1e-9*o.avail)w.push('Coil 1 is being driven backwards: it absorbs '+eng(-o.w1,'W')+'.');
+ if(o.w3<-1e-9*o.avail)w.push('Coil 3 is being driven backwards: it absorbs '+eng(-o.w3,'W')+'.');
+ if(M&&abs(o.i3)>P.i3max)w.push('Coil 3 takes '+eng(abs(o.i3),'A')+', above the '+eng(P.i3max,'A',2)+' its wire is rated for.');
+ if(P&&!M){const vp=abs(o.v1)*Math.SQRT2;if(vp>Math.min(5e4,P.vmax))w.push('Coil 1 is at '+eng(vp,'V')+' peak, above the '+eng(Math.min(5e4,P.vmax),'V')+' rating at this gap.');
+  if(abs(o.i3)>70)w.push('Coil 3 carries '+eng(abs(o.i3),'A')+' in total, above the 2 × 35 A its wire is rated for.')}
+ $('warn').hidden=!w.length;$('warn').textContent='⚠ '+w.join(' ');
+ const tb=$('tab');tb.replaceChildren();
+ for(const r of[['1, high voltage',eng(s.v1,'V')+', '+eng(s.i1,'A')+', '+s.p1+'°',eng(abs(o.v1),'V'),eng(abs(o.i1),'A'),eng(o.w1,'W'),eng(abs(o.a1),'V')+' at '+Math.round(arg(o.a1))+'°'],
+  ['3, high amps',eng(s.v3,'V')+', '+eng(s.i3,'A')+', '+s.p3+'°',eng(abs(o.v3),'V'),eng(abs(o.i3),'A'),eng(o.w3,'W'),eng(abs(o.a3),'V')+' at '+Math.round(arg(o.a3))+'°'],
+  ['2, output',eng(s.rl,'Ω')+' load',eng(o.volts,'V'),eng(o.amps,'A'),'gives '+eng(o.watts,'W'),Math.abs(o.off)<.05?'in step':'coil 1 '+Math.abs(o.off).toFixed(1)+'° '+(o.off>0?'ahead of':'behind')+' coil 3']]){
+  const tr=document.createElement('tr');for(const c of r){const td=document.createElement('td');td.textContent=c;tr.append(td)}tb.append(tr)}
+ // waves
+ const at=(p,x)=>Math.SQRT2*abs(p)*Math.sin((x+arg(p))*Math.PI/180),m=nice(Math.SQRT2*Math.max(abs(o.a1),abs(o.a3),o.volts,1e-12));
+ let svg=$('wave');const xf=x=>X0+x/360*(X1-X0);let y=frame(svg,[0,90,180,270,360],xf,-m,m,[-m,-m/2,0,m/2,m],'V');
+ for(const[p,c,wd]of[[o.v2,'var(--out)',7],[o.a1,'var(--c1)',2],[o.a3,'var(--c3)',2]])el(svg,'path',{d:path(180,i=>[xf(2*i),y(at(p,2*i))]),fill:'none',stroke:c,'stroke-width':wd,'stroke-linejoin':'round'});
+ hover(svg,xf,u=>u<X0-4||u>X1+4?null:Math.min(360,Math.max(0,Math.round((u-X0)/(X1-X0)*360))),x=>[['var(--c1)',eng(at(o.a1,x),'V'),'from coil 1'],['var(--c3)',eng(at(o.a3,x),'V'),'from coil 3'],['var(--out)',eng(at(o.v2,x),'V'),'on the load']]);
+ // sweep: |a1·e^jφ + a3|
+ const v=ph=>{const d=(ph-s.p1)*Math.PI/180;return abs(add(mul(o.a1,[Math.cos(d),Math.sin(d)]),o.a3))},top=nice((abs(o.a1)+abs(o.a3))||1e-12);
+ svg=$('sweep');const xg=x=>X0+(x+180)/360*(X1-X0);y=frame(svg,[-180,-90,0,90,180],xg,0,top,[0,top/4,top/2,3*top/4,top],'V');
+ el(svg,'path',{d:path(180,i=>[xg(2*i-180),y(v(2*i-180))]),fill:'none',stroke:'var(--out)','stroke-width':2,'stroke-linejoin':'round'});
+ el(svg,'circle',{cx:xg(wrap(s.p1)),cy:y(o.volts),r:6,fill:'var(--out)',stroke:'var(--surface)','stroke-width':2});
+ hover(svg,xg,u=>u<X0-4||u>X1+4?null:Math.min(180,Math.max(-180,Math.round((u-X0)/(X1-X0)*360-180))),x=>[['var(--out)',eng(v(x),'V'),eng(v(x)/s.rl,'A')+', '+eng(v(x)**2/s.rl,'W')]]);
+}
+draw();
+onresize=()=>{if(s.mode==='signals')draw2()};
+}else if(typeof module!=='undefined')module.exports={two,net,TWO,model,inStep,bestLoad,PORTS};
+</script></body></html>
