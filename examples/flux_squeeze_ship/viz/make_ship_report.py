@@ -75,6 +75,18 @@ def build(out):
     r.figure(os.path.join(HERE, "flux_ship_circuit.png"),
              "Figure 2. The design's three circuits: the squeeze, the pickup and the Tesla coil.", max_height_mm=150)
 
+    r.h2("The ship's circuit that the coil belongs to")
+    r.p("Panel (c) fires the coil of the present ship. Figure 3 shows that ship's whole circuit, from the "
+        "examples/tesla_ship study: a globe and a primary at each end of the coil, a change-over switch at each end, and "
+        "the quartz layers under the floor. The switches choose the direction. With the top globe and the bottom primary "
+        "connected, as drawn, the E×B flow goes up; with both switches moved over, it goes down.")
+    r.p("The voltage, current and 20 kW printed in the figure belong to the present ship's steady 75.7 kHz drive, not to "
+        "a squeeze shot. The squeeze runs use only the setting drawn here: the 4-turn primary at the foot, the globe at the "
+        "top as a resistance, and the coil's foot joined straight to ground, without the quartz layers. Firing the pulses "
+        "downward has not been simulated.")
+    r.figure(os.path.join(HERE, "..", "..", "tesla_ship", "viz", "ship_circuit.png"),
+             "Figure 3. The present ship's whole circuit, set for up (from examples/tesla_ship).", max_height_mm=165)
+
     r.h1("One shot")
     r.p("The spark's 121 kA squeezes the plasma from 65 mm to 16 mm across in 0.75 µs, and the field rises from 0.23 T to "
         "4.6 T. Each shot spends 1,145 J and delivers 78 J, or 6.8 %, to the pickup's capacitor. A separate kronspice "
@@ -85,7 +97,7 @@ def build(out):
         "<b>Globe lit and matched:</b> the top reaches 0.22 MV, and 71 J flows up once with almost nothing coming back.",
     ])
     r.figure(os.path.join(HERE, "flux_ship_shot.png"),
-             "Figure 3. Where one shot's energy goes, and the voltage at the top of the Tesla coil.", max_height_mm=115)
+             "Figure 4. Where one shot's energy goes, and the voltage at the top of the Tesla coil.", max_height_mm=115)
 
     r.h1("Against the present ship")
     r.table([
@@ -128,7 +140,7 @@ def build(out):
         "20 upright Marx generators in sealed oil stand round the core. The tube's place, the helium and the 20 generators "
         "are FDA's; the voltages, energies and can sizes are Claude's.")
     r.figure(os.path.join(HERE, "flux_ship_column.png"),
-             "Figure 4. The variant with the helium tube and the 20 Marx generators.", max_height_mm=128)
+             "Figure 5. The variant with the helium tube and the 20 Marx generators.", max_height_mm=128)
     r.table([
         ["part", "value"],
         ["tube", "6.5 cm across, 5 m tall, helium at 0.5 Torr, 0.23 T to start"],
@@ -168,10 +180,10 @@ def build(out):
         "law, whose constant for air is quoted as 0.5 to 1; both ends were run. The gaps' losses were then put back into "
         "the tube's own run as a resistance.")
     r.figure(os.path.join(HERE, "flux_ship_marx_can.png"),
-             "Figure 5. The Marx generator inside one oil can, drawn upright as it stands, stage 1 at the bottom. "
+             "Figure 6. The Marx generator inside one oil can, drawn upright as it stands, stage 1 at the bottom. "
              "Stages 4 to 18 repeat stage 3.", max_height_mm=150)
     r.figure(os.path.join(HERE, "flux_ship_marx.png"),
-             "Figure 6. (a) When each gap breaks. (b) One generator's current, stage by stage and erected.",
+             "Figure 7. (a) When each gap breaks. (b) One generator's current, stage by stage and erected.",
              max_height_mm=70)
     r.table([
         ["Rompe–Weizel constant", "1", "0.5"],
@@ -190,12 +202,12 @@ def build(out):
 
     r.h2("Proposed: charged by the Tesla coil, fired one at a time")
     r.p("FDA proposed two changes: the Tesla coil charges the Marx generators, and the 20 generators fire one at a time "
-        "in sequence. Figure 7 draws the system that way. A tap near the coil's foot is rectified onto a 40 kV charging bus, "
+        "in sequence. Figure 8 draws the system that way. A tap near the coil's foot is rectified onto a 40 kV charging bus, "
         "and each can charges from it through its own resistor. A sequencer triggers the cans in turn. Each can reaches the "
         "shared bus to the tube through an output gap, which has to hold off the bus voltage while that can is charging. "
         "The charging of one can is simulated below; the sequence itself is drawn, not simulated.")
     r.figure(os.path.join(HERE, "flux_ship_marx_sequence.png"),
-             "Figure 7. The proposed system: the coil charges the cans, and the sequencer fires them one at a time.",
+             "Figure 8. The proposed system: the coil charges the cans, and the sequencer fires them one at a time.",
              max_height_mm=110)
     r.table([
         ["into the 5 m helium tube", "current", "compression", "energy to the pickup"],
@@ -248,12 +260,12 @@ def build(out):
 
     r.h2("Two travelling modes")
     r.p("FDA asked for a second travelling mode: charge the cans in turn and fire all 20 together. The hardware of "
-        "Figure 7 does both; only the sequencer changes. In mode 1 it fires each trigger as soon as its can and the seed "
+        "Figure 8 does both; only the sequencer changes. In mode 1 it fires each trigger as soon as its can and the seed "
         "field are charged. In mode 2 it charges G1 to G20 one after another, 54 ms each, then the seed field (65 ms), "
         "then fires T1 to T20 at once. Both run on the 20 kW supply with resonant charging (charge.go, TravelModes; "
         "lit-globe figures from the same coil run as above).")
     r.figure(os.path.join(HERE, "flux_ship_modes.png"),
-             "Figure 8. The two modes over 2.4 s. Stems: tube current of each shot. Grey: energy drawn from the supply "
+             "Figure 9. The two modes over 2.4 s. Stems: tube current of each shot. Grey: energy drawn from the supply "
              "since the last shot.", max_height_mm=120)
     r.table([
         ["on 20 kW", "mode 1: each can alone", "mode 2: in turn, then together"],

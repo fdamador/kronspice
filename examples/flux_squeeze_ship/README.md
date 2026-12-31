@@ -61,6 +61,13 @@ with the shell (`CoreTwin`), (c) the pickup's capacitor through the gap into the
 
 ![The design's circuits](viz/flux_ship_circuit.png)
 
+The coil in (c) is the present ship's. Its whole circuit, with a globe and a primary at
+each end and switches for up or down, is from [examples/tesla_ship](../tesla_ship); the
+values in it are for that ship's steady 20 kW drive. The squeeze runs use only the
+setting drawn (up), with the coil's foot grounded directly.
+
+![The present ship's whole circuit, set for up](../tesla_ship/viz/ship_circuit.png)
+
 ## Studied variant: the tube inside the Tesla coil, 20 Marx generators in oil
 
 User questions, 2026-12-24: the squeeze tube on the Tesla coil's axis from the
