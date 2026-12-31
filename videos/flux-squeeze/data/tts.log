@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "C:\go\github.com\fdamador\kronspice\videos\flux-squeeze\tts.py", line 49, in <module>
+    samples() if a == "samples" else record(a)
+                                     ^^^^^^^^^
+  File "C:\go\github.com\fdamador\kronspice\videos\flux-squeeze\tts.py", line 44, in record
+    p = min(c, key=lambda p: abs((p[0] + p[1]) / 2 - est) - (p[1] - p[0]) * 1.5); starts.append(round(p[1] - .05, 3)); msg.append(f"{est:.2f}>{starts[-1]:.2f}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: min() iterable argument is empty
