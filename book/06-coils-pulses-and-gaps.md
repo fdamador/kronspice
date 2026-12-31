@@ -415,6 +415,63 @@ the load comes back, and the supplies deliver 125 W, which is exactly the
 losses. Nothing is kept, so the net input falls but the efficiency does
 not rise: recycling lowers the bill to the losses and never below them.
 
+### Volts from one coil, amps from another
+
+[Ivo_coil_synch](../examples/Ivo_coil_synch) asks for both at once. A
+parallel bifilar coil on a Tesla secondary supplies high voltage through the
+oil to an output coil, and series bifilar coils inside it supply high current
+through the magnetic field. To the load the two are one source: one EMF
+behind one impedance, with a best phase that does not depend on the load.
+
+What they add is power. A 1000 V, 1 mA source and a 10 V, 100 A source give a
+shared coil 1001 W, as 1000 V at 1 A or 10 V at 100 A, and never 1010 V at
+100 A. The evolved machine gives 1011 V at 1.01 A from 1384 W.
+
+The distance between the coils sets the resonance of the high-voltage one.
+Moving it 3 mm puts the sources 67° out of step, and a frequency loop brings
+them back. The output coil also screens the low-voltage side from the
+high-voltage coil, electrically by a factor of thousands and magnetically not
+at all. With the frequency left free, the high-current coils alone give more
+power inside the same ratings, so the second source has to earn its place.
+
+A second version tunes all three coils to one frequency with no capacitor:
+each is held at one end, free at the other, and cut to a quarter wave of wire
+(6.1 to 6.2 m at 8.23 MHz). It needs the coils well apart, because close
+coupling splits a shared resonance. Either source alone gives a 1 kΩ load
+about 120 W and the two in step 490 W, four times as much, out of 934 W in.
+
+Two signals from one clock are enough to run it. The first drives the
+high-voltage coil and leads by about 19°; the second drives both half-bridges.
+Feedback on the lead cancels a 10 ns delay in a driver. Feedback on the clock
+matters most for the feed: if its series capacitor drifts by 2 %, a fixed
+clock leaves the load at 366 V instead of 500 V, and a clock that follows
+coil 1's free end brings it back.
+
+### A pulse is not 50 Hz
+
+[Kapanadze](../examples/Kapanadze) builds a circulated drawing of a
+"Kapanadze generator". A spark gap fires a capacitor through a stack of
+flyback cores into a wire between two earth rods, and a tank tuned to 50 Hz
+sits in the wire to feed the load. The gap fires 50 times a second, so it
+looks as if the tank should ring up.
+
+It does not. Each pulse swings both ways and is over in microseconds. A
+transformer's voltage is the rate of change of its flux, and the flux comes
+back to where it began, so almost nothing is left at 50 Hz: 0.8 mV out of a
+12.8 kV pulse. The pulser draws 129 W and the load gets 3 nW. The rest heats
+the earth rods, the arc and the supply. A diode in the wire makes the pulses
+one-way and lets some charge stay, but the best version passes 6 %.
+
+A genetic search over the parts finds what the drawing lacks. It winds 69 : 16
+turns on the cores, tunes the tank to 4.85 kHz so that it rings with the pulse,
+and needs a wire in place of the earth. Then 379 W of 549 W reach the load.
+Put any one of the three back and less than 2 W is left. With the earth rods
+kept, the best is 41 W.
+
+The tank does respond to a 50 Hz voltage already between the rods, with the
+pulser on or off. That gives the bench test: switch the pulser off and see
+whether the load notices.
+
 ### A magnet that holds itself
 
 [leedskalning_pmh](../examples/leedskalning_pmh) simulates the "perpetual
@@ -522,6 +579,50 @@ on the strand capacitance, which the ladder does hold, but no published
 measurement of this coil is known, so an impedance sweep of a wound one is
 the test still to make.
 
+### Which way the energy goes
+
+[flat_bifilar_exh](../examples/flat_bifilar_exh) asks where the energy of a
+flat bifilar coil sits, on one 10 m across wound with 10 AWG wire. Each turn is
+a ring, so the energy inside any radius, and the E×H flow through it, can be
+added up exactly.
+
+Driven at the centre, the coil keeps its magnetic energy near the source at low
+frequency. As resonance nears, the current evens out along the wire and that
+energy moves outward. Half of it lies past the middle of the winding above
+14.4 kHz, with resonance at 20 kHz. The number belongs to this coil 3 m above
+ground. At 10 m it is 20 kHz.
+
+A pulse goes outward at once. Half its energy passes the middle in 0.6 µs,
+against 2.2 µs in an ordinary spiral, because the strands hand charge straight
+to their neighbours. Then it reflects at the open end and comes back.
+
+Averaging the field round the axis hides part of the flow. The strands sit far
+apart in potential, and each guides power close along itself. Leave that out
+and 78 % of the power arrives at a load that only 34 % was seen heading for.
+The books caught it.
+
+The outward flow cannot hold the coil up. It is the same all round, so it
+pushes nowhere, and its whole momentum rate is a millinewton against a weight
+of 725 N. Current over a metal plate does lift, at low frequency and close
+range, and takes four times the current the wire can carry.
+
+Left open, the coil holds a standing wave: 97 % of what flows out comes back
+every cycle. A resistor at the rim lets the wave travel. A signal generator can
+do better still. The coil is linear, so the best signal can be computed rather
+than guessed, and one shaped for the job sends 43 % of the generator's energy
+outward with almost nothing returning.
+
+Thick tube does float. 3.2 tonnes hang 0.25 m above an aluminium plate on
+2,436 A and 427 kW. Thicker metal does not lower that power, because the weight
+grows along with the conductance. The field carries the weight straight down to
+the plate, whatever flows outward.
+
+The plate can go. A second bifilar coil on the ground, its current opposed,
+pushes the first one up on direct current. Only the upper coil has to be
+lifted, so the ground coil can be heavy and carry most of the current. The
+10 AWG coil then floats 0.3 m up on its own 55 A. It must be held sideways:
+Earnshaw's theorem allows no steady currents that do that by themselves.
+
 ## 6.10 What to keep
 
 - Tesla's 250,000× is an idealized ratio of turn-to-turn energies,
@@ -557,9 +658,12 @@ go run ./examples/sparkgap_diode
 go run ./examples/sparkgap_diodebridge
 go run ./examples/b3_transformer
 go run ./examples/three_coil_sync -quick                # the full GA runs take ~25 min each
+go run ./examples/Ivo_coil_synch                        # a few seconds; open viz/ivo_coil_synch.html to try settings
+go run ./examples/Kapanadze                             # about 20 seconds
 go run ./examples/leedskalning_pmh                      # under a minute
 go run ./examples/magnetic_gas                          # a few seconds
 go run ./examples/bifilar_ladder                        # about a minute
+go run ./examples/flat_bifilar_exh                      # about 40 seconds
 go run ./cmd/kronspice examples/bifilar_ladder/viz/tube_bifilar.cir
 ```
 
