@@ -415,6 +415,21 @@ the load comes back, and the supplies deliver 125 W, which is exactly the
 losses. Nothing is kept, so the net input falls but the efficiency does
 not rise: recycling lowers the bill to the losses and never below them.
 
+### A magnet that holds itself
+
+[leedskalning_pmh](../examples/leedskalning_pmh) simulates the "perpetual
+motion holder" of Edward Leedskalnin's booklet *Magnetic Current* (1945). A
+battery magnetizes an iron U through two coils while an iron bar closes the
+prongs. With the battery gone the bar stays stuck, and pulling it off flashes
+a bulb.
+
+The model holds 0.60 T and grips with 326 N, and the flash is the same
+after an hour or ten days, as he reported for six months. Holding takes no
+power because nothing changes: a constant flux induces no voltage. The light
+comes from the hand, which gives 0.66 J for the bulb's 0.19 J. Pulling the
+bar also demagnetizes the iron, so a second pull without the battery gives
+2 % of the light.
+
 ## 6.8 Gas gaps under pressure
 
 [magnetic_gas](../examples/magnetic_gas) asks whether a gas can be made
@@ -542,6 +557,7 @@ go run ./examples/sparkgap_diode
 go run ./examples/sparkgap_diodebridge
 go run ./examples/b3_transformer
 go run ./examples/three_coil_sync -quick                # the full GA runs take ~25 min each
+go run ./examples/leedskalning_pmh                      # under a minute
 go run ./examples/magnetic_gas                          # a few seconds
 go run ./examples/bifilar_ladder                        # about a minute
 go run ./cmd/kronspice examples/bifilar_ladder/viz/tube_bifilar.cir
