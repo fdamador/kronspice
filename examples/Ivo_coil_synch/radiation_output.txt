@@ -1,0 +1,32 @@
+== Field check: two radiating sources and a load, Maxwell's equations on a grid (em/fdtd.go) ==
+  wavelength 120 mm; source 1 an electric dipole, source 3 a current loop; receiving wire 55 mm
+
+  A. Does what a source sends depend on the load?  (each source alone, energy in nJ)
+    far (1.9 wavelengths)   no wire   source 1 sends 0.3216, load takes 0.0000;  source 3 sends 0.4283, load takes 0.0000
+    far (1.9 wavelengths)        1 Ω  source 1 sends 0.3216, load takes 0.0000;  source 3 sends 0.4283, load takes 0.0000
+    far (1.9 wavelengths)       73 Ω  source 1 sends 0.3216, load takes 0.0012;  source 3 sends 0.4283, load takes 0.0014
+    far (1.9 wavelengths)   100000 Ω  source 1 sends 0.3216, load takes 0.0000;  source 3 sends 0.4283, load takes 0.0000
+    close (0.18 wavelength) no wire   source 1 sends 0.3215, load takes 0.0000;  source 3 sends 0.4278, load takes 0.0000
+    close (0.18 wavelength)      1 Ω  source 1 sends 0.2745, load takes 0.0015;  source 3 sends 0.4600, load takes 0.0019
+    close (0.18 wavelength)     73 Ω  source 1 sends 0.2837, load takes 0.0408;  source 3 sends 0.4631, load takes 0.0540
+    close (0.18 wavelength) 100000 Ω  source 1 sends 0.2913, load takes 0.0003;  source 3 sends 0.4880, load takes 0.0004
+
+  B. Does the load receive both?  (far, 73 Ω, energy in nJ)
+                                        sent     load    escaped   sum of the two loads alone   V(both) − V1 − V3
+    source 1 alone                     0.3216   0.0012   0.3204
+    source 3 alone                     0.4282   0.0014   0.4269
+    both, in step                      0.7499   0.0052   0.7447    0.0026                      3e-16   (source 3 alone sends 0.4282)
+    both, a quarter cycle apart        0.7498   0.0026   0.7472    0.0026                      3e-16   (source 3 alone sends 0.4283)
+    both, half a cycle apart           0.7499   0.0000   0.7499    0.0026                      3e-15   (source 3 alone sends 0.4282)
+    both, one after the other          0.7517   0.0026   0.7491    0.0026                      2e-16   (source 3 alone sends 0.4282)
+    energy ledger residual ≤ 8e-15 of the energy sent; ∫v²/R at the resistor against the solver's heat 0.0e+00
+
+  C. Before and at the load, both sources in step
+    close to the sources, no load there (time-rms field over the pulse, source 1 alone: E = 1):
+      source 1  E 1.000, cB 1.300, E/cB 0.77, field energy there 1.000
+      source 3  E 0.956, cB 2.042, E/cB 0.47, field energy there 1.890
+      both      E 0.654, cB 2.453, E/cB 0.27, field energy there 2.397
+    in the load (peak values):
+         5 Ω:  source 1 0.055 V, 11.090 mA;  source 3 0.057 V, 11.467 mA;  both 0.113 V, 22.557 mA  (V/I = 5 Ω each time)
+        73 Ω:  source 1 0.555 V, 7.609 mA;  source 3 0.579 V, 7.928 mA;  both 1.134 V, 15.537 mA  (V/I = 73 Ω each time)
+      1000 Ω:  source 1 1.430 V, 1.430 mA;  source 3 1.580 V, 1.580 mA;  both 3.010 V, 3.010 mA  (V/I = 1000 Ω each time)

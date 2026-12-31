@@ -1,0 +1,108 @@
+== 1. The question: 1000 V / 1 mA and 10 V / 100 A into coil 2 ==
+  wired in series, the load that would take 1010 V, 100 A     0.0204 V    0.00202 A  4.121e-05 W  (sources can give 1001 W)
+  wired in series, no load (volts only)                         2020 V   2.02e-09 A  4.08e-06 W  (sources can give 1001 W)
+  wired in parallel, shorted (amps only)                      0.0002 V        200 A      0.04 W  (sources can give 1001 W)
+  on one core, coil 2 wound for 1000 V                          1000 V      1.001 A      1001 W  (sources can give 1001 W)
+  on one core, coil 2 wound for 100 V                            100 V      10.01 A      1001 W  (sources can give 1001 W)
+  on one core, coil 2 wound for 10 V                              10 V      100.1 A      1001 W  (sources can give 1001 W)
+
+== 2. The two designs ==
+  Tesla transformer: Ls 11.24 mH, self-C 14.3 pF in oil, primary 10.98 µH, k 0.267
+KVA: output coil 98 t, series bifilar 2 × 22 t, HV coil 2 × 6 t, gap 57.0 mm, load 1000 Ω ∥ 6.70 nF
+  tuned: f 174.53 kHz, series capacitors 171.9 nF, HV phase 261°
+  load: 1011 V × 1.011 A = 1023 W;  inputs: HV 45 W + half-bridges 1339 W, efficiency 0.739
+  HV coil 15.1 kV peak, 0.95 A rms in the Tesla secondary; series coils 30.6 / 28.0 A at 32.5 V peak; output coil 7.9 A; field 0.45 kV/mm; over ratings 0.000
+  HV drive alone 238 V, 56.8 W (takes 305 W);  half-bridges alone 773 V, 597.8 W (take 1027 W)
+  sum of powers 655 W;  in step (√P1 + √P2)² = 1023 W;  both 1023 W
+  kronspice AC on the same circuit: 1022.97 W at the load, inflow 1383.646 W, dissipation 1383.646 W, residual 0.0e+00
+Balanced: output coil 110 t, series bifilar 2 × 20 t, HV coil 2 × 10 t, gap 58.8 mm, load 3000 Ω ∥ 4.52 nF
+  tuned: f 175.57 kHz, series capacitors 259.9 nF, HV phase 290°
+  load: 1485 V × 0.495 A = 735 W;  inputs: HV 302 W + half-bridges 757 W, efficiency 0.694
+  HV coil 14.3 kV peak, 0.87 A rms in the Tesla secondary; series coils 34.2 / 26.2 A at 17.9 V peak; output coil 7.4 A; field 0.38 kV/mm; over ratings 0.000
+  HV drive alone 911 V, 276.9 W (takes 736 W);  half-bridges alone 573 V, 109.5 W (take 294 W)
+  sum of powers 386 W;  in step (√P1 + √P2)² = 735 W;  both 735 W
+
+== 3. One source, as the load sees it ==
+  KVA       open-circuit 2064 V (HV part 486, half-bridges 1577, 0.0° apart), short-circuit 1.83 A, impedance 946 +612j Ω
+  Balanced  open-circuit 2299 V (HV part 1411, half-bridges 888, 0.0° apart), short-circuit 1.36 A, impedance 1620 +486j Ω
+  same machine and drives, other loads (frequency and phase untouched):
+        10 Ω      18 V   1.818 A      33 W  over ratings 1.04  best phase moved +0.00°
+        50 Ω      88 V   1.765 A     156 W  over ratings 0.88  best phase moved +0.00°
+       100 Ω     170 V   1.702 A     290 W  over ratings 0.70  best phase moved -0.00°
+       250 Ω     384 V   1.536 A     590 W  over ratings 0.26  best phase moved +0.00°
+       500 Ω     657 V   1.314 A     863 W  over ratings 0.00  best phase moved +0.00°
+      1000 Ω    1011 V   1.011 A    1023 W  over ratings 0.00  best phase moved +0.00°
+      2000 Ω    1372 V   0.686 A     941 W  over ratings 1.40  best phase moved +0.00°
+      5000 Ω    1726 V   0.345 A     596 W  over ratings 3.38  best phase moved +0.00°
+     10000 Ω    1882 V   0.188 A     354 W  over ratings 4.26  best phase moved +0.00°
+
+== 4. Which knob does what (KVA, fixed 1 kΩ load) ==
+  as designed          1011 V  1.011 A   1023 W   inputs    45 +  1339 W
+  HV drive off          773 V  0.773 A    598 W   inputs    -0 +  1027 W
+  HV drive × 2         1250 V  1.250 A   1562 W   inputs   699 +  1650 W
+  half-bridges off      238 V  0.238 A     57 W   inputs   305 +     0 W
+  half-bridges × 0.5    625 V  0.625 A    390 W   inputs   175 +   413 W
+  both × 0.5            506 V  0.506 A    256 W   inputs    11 +   335 W
+  HV phase off by 0 / 45 / 90 / 180°: KVA 1023 / 915 / 655 / 286 W, Balanced 735 / 633 / 386 / 38 W
+
+== 5. Distance between the HV coil and the output coil (KVA) ==
+  gap    C_gap  |X_gap|   HV coil Z      source Z at load   V rated |  fixed settings   | phase only | retuned          | retuned + matched load
+  mm      pF      kΩ        kΩ               Ω               kV     |  W    out of step |    W       |  f kHz  phase  W | Ω      V     A     W
+    5   232.3     7.4   0.02   -6.4j     84   -180j       38    |  1004     +98°   |  1021      |   93.0  109°   249 |   198   325  1.64   532
+   10   122.0    11.0   0.01   -8.5j     13    +52j       72    |   997     +98°   |  1017      |  118.8  268°   104 |    53   207  3.88   802
+   15    85.1    14.0   0.03   -9.8j    191   +327j      104    |   994     +98°   |  1016      |  133.8  244°   372 |   379   434  1.15   498
+   20    66.6    16.6   0.04  -10.8j    365   +439j      132    |   991     +97°   |  1017      |  144.2  244°   534 |   571   579  1.01   586
+   30    47.9    21.1   0.06  -12.1j    608   +530j      184    |   983     +96°   |  1021      |  157.4  249°   736 |   806   776  0.96   746
+   40    38.5    25.0   0.06  -13.0j    751   +565j      229    |   968     +94°   |  1030      |  165.7  255°   861 |   940   900  0.96   862
+   50    32.8    28.3   0.06  -13.6j    873   +595j      269    |   921     +86°   |  1047      |  171.5  259°   963 |  1056  1009  0.96   963
+   54    31.0    29.6   0.06  -13.8j    916   +605j      284    |   868     +67°   |  1022      |  173.3  260°   998 |  1098  1048  0.95  1001
+   57    29.9    30.5   0.06  -14.0j    946   +612j      295    |  1023      +0°   |  1023      |  174.5  261°  1023 |  1127  1076  0.95  1027
+   60    28.9    31.4   0.06  -14.1j    975   +619j      305    |  1147     -52°   |  1256      |  175.7  262°  1046 |  1155  1102  0.95  1052
+   70    26.1    34.1   0.05  -14.5j   1061   +637j      338    |  1055     -72°   |  1117      |  178.9  263°  1115 |  1238  1182  0.95  1128
+   80    24.0    36.6   0.05  -14.8j   1133   +652j      368    |  1034     -76°   |  1074      |  181.5  265°  1171 |  1307  1249  0.96  1193
+  largest current the oil lets across the gap: 5.1 A peak at 5 mm, 10.0 A at 80 mm (ω·ε·area·E: only the frequency changes it)
+
+== 6. The captions: what each winding does to E and B (KVA geometry) ==
+  HV coil at 10 kV peak, half-bridges at 0 V; field energy stored by the coil, and its effect at the load:
+    parallel, same direction           electric 0.00163 J, magnetic 1.86e-07 J (ratio 8788);  at the load: both 92 V, electric only 83 V, magnetic only 5 V
+    parallel, opposed, bottom open     electric 0.00163 J, magnetic 2.11e-08 J (ratio 77375);  at the load: both 83 V, electric only 83 V, magnetic only 0 V
+    parallel, opposed, bottom joined   electric 0.00163 J, magnetic 1.23e-06 J (ratio 1321);  at the load: both 71 V, electric only 83 V, magnetic only 0 V
+  Series bifilar coil A: 5.37 µH, one strand alone 1.58 µH (×3.39): the strands' magnetic fields add
+  Coils A and B on the output coil: M 21.5 and 31.2 µH; currents together 52.7 µH, opposed (the drawing's arrows, if simultaneous) 9.6 µH
+    half-bridges in phase      at 30 A: 994 V at the load, 1699 W from the bus, 989 W delivered
+    half-bridges in antiphase  at 30 A: 226 V at the load, 263 W from the bus, 51 W delivered
+  Series coils' electric field on the output coil: load 773.2 V with it, 772.1 V without
+
+== 7. Coil 2 as a shield between the HV and the high-current coils (KVA) ==
+  electric: screening factor 8806; HV → series coil capacitance 0.0069 pF against 20.0 pF with coil 2 taken away
+            current it carries into the low-voltage coil 0.080 mA rms against 234 mA; coil 2's own voltage drives 33 mA
+  magnetic: not a shield: k(HV, series) 0.236, k(HV, output) 0.370, k(output, series) 0.637
+
+== 8. Degassed oil against air (KVA geometry, each retuned) ==
+  oil  f 174.5 kHz, C_gap 29.9 pF, HV coil rated 295 kV peak, at most 9.66 A peak across the gap (1423 kVA)
+  air  f 259.0 kHz, C_gap 13.6 pF, HV coil rated 55 kV peak, at most 1.22 A peak across the gap (34 kVA)
+
+== Feedback: voltage, phase and frequency loops (PID gains {VKp:0.09 VKi:3200 VKd:3.1e-06 PKp:0.094 PKi:1 FKp:69 FKi:74000}) ==
+  kva       closed        rms voltage error 1.11 %, peak 1150 V;  out of step: rms 11°, worst 34°, settled within 8.8° / 4.7° / 2.1° (design gap, −3 mm, +2 mm);  end: 800 V, f 175.31 kHz
+  kva       voltage_only  rms voltage error 1.10 %, peak 1150 V;  out of step: rms 46°, worst 67°, settled within 0.0° / 67.3° / 43.0° (design gap, −3 mm, +2 mm);  end: 800 V, f 174.53 kHz
+  kva       open          rms voltage error 8.39 %, peak 935 V;  out of step: rms 46°, worst 67°, settled within 0.0° / 67.3° / 43.0° (design gap, −3 mm, +2 mm);  end: 850 V, f 174.53 kHz
+  balanced  closed        rms voltage error 0.91 %, peak 1623 V;  out of step: rms 21°, worst 53°, settled within 8.1° / 16.4° / 9.8° (design gap, −3 mm, +2 mm);  end: 1201 V, f 176.42 kHz
+  balanced  voltage_only  rms voltage error 0.87 %, peak 1620 V;  out of step: rms 40°, worst 55°, settled within 0.0° / 43.6° / 55.1° (design gap, −3 mm, +2 mm);  end: 1200 V, f 175.57 kHz
+  balanced  open          rms voltage error 6.54 %, peak 1404 V;  out of step: rms 40°, worst 55°, settled within 0.0° / 43.6° / 55.1° (design gap, −3 mm, +2 mm);  end: 1093 V, f 175.57 kHz
+  What the voltage loop hides: input needed for the same load voltage after the move, steady state
+    kva       +0 mm, settings fixed  800 V,  640 W out;  HV    28 + half-bridges   838 =   866 W in, efficiency 0.739;  most inside the ratings  1058 W
+    kva       +0 mm, loops following 800 V,  640 W out;  HV    28 + half-bridges   838 =   866 W in, efficiency 0.739;  most inside the ratings  1058 W
+    kva       -3 mm, settings fixed  800 V,  640 W out;  HV   -53 + half-bridges   876 =   824 W in, efficiency 0.777;  most inside the ratings  1095 W
+    kva       -3 mm, loops following 800 V,  640 W out;  HV    59 + half-bridges   847 =   905 W in, efficiency 0.707;  most inside the ratings   658 W
+    kva       +2 mm, settings fixed  800 V,  640 W out;  HV    63 + half-bridges   766 =   829 W in, efficiency 0.772;  most inside the ratings  1092 W
+    kva       +2 mm, loops following 800 V,  640 W out;  HV    14 + half-bridges   832 =   846 W in, efficiency 0.757;  most inside the ratings  1067 W
+    balanced  +0 mm, settings fixed  1200 V,  480 W out;  HV   197 + half-bridges   494 =   692 W in, efficiency 0.694;  most inside the ratings   770 W
+    balanced  +0 mm, loops following 1200 V,  480 W out;  HV   197 + half-bridges   494 =   692 W in, efficiency 0.694;  most inside the ratings   770 W
+    balanced  -3 mm, settings fixed  1200 V,  480 W out;  HV   163 + half-bridges   524 =   687 W in, efficiency 0.699;  most inside the ratings   748 W
+    balanced  -3 mm, loops following 1200 V,  480 W out;  HV   191 + half-bridges   496 =   686 W in, efficiency 0.699;  most inside the ratings   770 W
+    balanced  +2 mm, settings fixed  1200 V,  480 W out;  HV   160 + half-bridges   526 =   686 W in, efficiency 0.700;  most inside the ratings   788 W
+    balanced  +2 mm, loops following 1200 V,  480 W out;  HV   211 + half-bridges   493 =   703 W in, efficiency 0.682;  most inside the ratings   719 W
+
+== Switching half-bridges on a 51.1 V bus (kronspice transient) ==
+  after 80 cycles: load 1007.5 V, 1015.0 W; bus 1312.6 W, HV drive 28.8 W;  sinusoidal model 1011.4 V, 1023.0 W; 1338.8 W, 44.8 W
+  ledger: residual 0.0e+00, integration mismatch 8.5e-05 of the energy in; 21936 steps, 12s
