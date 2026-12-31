@@ -1,0 +1,47 @@
+== 1. The drawing as it stands: where the power goes (means over 5 cycles) ==
+  source   C1 at firing  C1's energy × 50 Hz |  input   arc   earth rods  source+choke+diode  primary loop  cores  iron loss    load      books
+  1 kV      1559 V        6.1 W            |   24.8    9.5     4.0        10.9                0.24         0.23  4.7e-08    4.9e-10 W  4e-05
+  2 kV      3761 V       35.4 W            |   62.9   20.2    21.3        17.0                3.81         0.63  1.2e-07    1.9e-09 W  2e-04
+  3 kV      6237 V       97.3 W            |  129.4   40.5    49.7        20.5               17.60         1.10  2.0e-07    3.4e-09 W  3e-04
+  check at 3 kV with 10× finer steps: input 129.38 W (129.43), load 3.37e-09 W (3.37e-09)
+
+== 2. Why the load gets nothing ==
+  1 kV: heavy wire 3.3 kV and 24 A peak in the pulse; 50 Hz part of its EMF 0.00026 V peak, at most 0.54 V with these cores (0.00024 W in the load); tank peak 0.56 V
+  2 kV: heavy wire 7.7 kV and 58 A peak in the pulse; 50 Hz part of its EMF 0.00062 V peak, at most 0.54 V with these cores (0.00024 W in the load); tank peak 0.61 V
+  3 kV: heavy wire 12.8 kV and 82 A peak in the pulse; 50 Hz part of its EMF 0.00083 V peak, at most 0.54 V with these cores (0.00024 W in the load); tank peak 0.62 V
+
+== 3. Changing the pulse side (3 kV) ==
+  as drawn                        input  129.4 W, earth or wire  49.70 W, tank peak    0.6 V, load 3.5e-09 W, efficiency 3e-11, books 5e-05
+  best load, 7.4 Ω                input  129.4 W, earth or wire  49.70 W, tank peak    0.6 V, load 3.1e-09 W, efficiency 2e-11, books 6e-05
+  10 : 30 turns                   input  129.4 W, earth or wire  92.00 W, tank peak    6.3 V, load 6.6e-05 W, efficiency 5e-07, books 1e-04
+  10 : 3 turns                    input  129.4 W, earth or wire  22.17 W, tank peak    0.7 V, load 1.5e-07 W, efficiency 1e-09, books 4e-04
+  wire instead of earth (0.1 Ω)   input  129.4 W, earth or wire   0.78 W, tank peak    4.5 V, load 1.5e-06 W, efficiency 1e-08, books 1e-04
+  diode in the heavy wire         input  129.4 W, earth or wire  34.94 W, tank peak    8.3 V, load 3.1e-02 W, efficiency 2e-04, books 5e-05
+  diode and wire                  input  129.4 W, earth or wire   1.17 W, tank peak   89.8 V, load 2.8e+00 W, efficiency 2e-02, books 8e-05
+  diode, wire, 10 : 30 turns      input  129.5 W, earth or wire   2.86 W, tank peak  153.4 V, load 7.5e+00 W, efficiency 6e-02, books 2e-04
+
+== 4. What the 50 Hz tank does pick up: a 50 Hz voltage already between the rods (pulser off) ==
+  loop earth  best load | load power at 1 V      5 V     230 V | needed between the rods for 1 kW, with loop current and power taken
+   116.1 Ω     7.40 Ω   |     0.00186 W    0.0465 W    98.35 W |   733 V,   3.5 A,   2594 W
+    50.0 Ω     3.49 Ω   |      0.0046 W     0.115 W    243.4 W |   466 V,   4.8 A,   2256 W
+    20.0 Ω     1.51 Ω   |      0.0115 W     0.288 W    609.2 W |   295 V,   7.1 A,   2087 W
+    10.0 Ω     0.84 Ω   |      0.0218 W     0.544 W     1151 W |   214 V,   9.4 A,   1989 W
+     4.0 Ω     0.47 Ω   |      0.0435 W      1.09 W     2301 W |   152 V,  12.5 A,   1788 W
+     1.0 Ω     0.34 Ω   |       0.076 W       1.9 W     4022 W |   115 V,  14.8 A,   1434 W
+
+== 5. The bench test: 1 V between the rods, pulser on and off ==
+  load 0.0016359 W with the 3 kV pulser on (129 W into it), 0.0016368 W with it off
+
+== 6. Evolved designs, rounded (3 kV; -evolve all repeats the search) ==
+  earth rods kept                    load     40.7 W of 711.2 W in ( 5.7 %); arc 297, earth or wire 180.5, supply 18, windings 166.4, cores 2.9, diode 0.0, load transformer 5.8 W; heavy wire 26 A, load 143 V peak, C1 7.2 kV, C2 939 V, books 1e-04, over limits 0
+    windings with 5× the resistance  load     22.3 W of 711.1 W in ( 3.1 %); arc 158, earth or wire 94.0, supply 18, windings 414.1, cores 1.8, diode 0.0, load transformer 3.2 W; heavy wire 26 A, load 141 V peak, C1 7.2 kV, C2 913 V, books 2e-04, over limits 0
+  wire, most power                   load      596 W of 1098.5 W in (54.2 %); arc 157, earth or wire 32.5, supply 54, windings 109.2, cores 0.6, diode 0.0, load transformer 149.0 W; heavy wire 279 A, load 620 V peak, C1 5.8 kV, C2 612 V, books 1e-04, over limits 0
+  wire, balanced                     load      379 W of 548.9 W in (69.1 %); arc 47, earth or wire 20.2, supply 11, windings 24.0, cores 0.5, diode 0.0, load transformer 66.7 W; heavy wire 296 A, load 634 V peak, C1 7.3 kV, C2 736 V, books 2e-04, over limits 0
+    windings with 5× the resistance  load      319 W of 548.8 W in (58.1 %); arc 42, earth or wire 16.9, supply 11, windings 102.4, cores 0.5, diode 0.0, load transformer 56.8 W; heavy wire 283 A, load 617 V peak, C1 7.3 kV, C2 717 V, books 2e-04, over limits 0
+    earth rods back                  load     1.65 W of 549.3 W in ( 0.3 %); arc 269, earth or wire 136.8, supply 11, windings 126.4, cores 3.4, diode 0.0, load transformer 0.3 W; heavy wire 14 A, load 19 V peak, C1 7.3 kV, C2 22 V, books 1e-04, over limits 0
+    printed 50 Hz, 20 µF tank back   load    0.222 W of 549.2 W in ( 0.0 %); arc 215, earth or wire 219.1, supply 11, windings 96.2, cores 2.6, diode 0.0, load transformer 4.8 W; heavy wire 499 A, load 5 V peak, C1 7.3 kV, C2 582 V, books 2e-04, over limits 0
+    1 : 3 turns back                 load   0.0488 W of 549.4 W in ( 0.0 %); arc 268, earth or wire 1.6, supply 11, windings 266.7, cores 2.3, diode 0.0, load transformer 0.0 W; heavy wire 101 A, load 20 V peak, C1 7.3 kV, C2 35 V, books 2e-04, over limits 0
+  wire, small                        load     30.3 W of  36.8 W in (82.3 %); arc 2, earth or wire 1.1, supply 0, windings 0.2, cores 0.2, diode 0.0, load transformer 2.7 W; heavy wire 114 A, load 291 V peak, C1 5.2 kV, C2 506 V, books 2e-04, over limits 0
+  best with diode and wire           load      356 W of 786.6 W in (45.3 %); arc 159, earth or wire 25.4, supply 25, windings 94.2, cores 1.1, diode 21.8, load transformer 103.5 W; heavy wire 295 A, load 618 V peak, C1 6.9 kV, C2 880 V, books 1e-04, over limits 0
+    diode removed                    load      502 W of 787.0 W in (63.8 %); arc 117, earth or wire 18.2, supply 25, windings 65.3, cores 0.9, diode 0.0, load transformer 58.4 W; heavy wire 250 A, load 647 V peak, C1 6.9 kV, C2 909 V, books 2e-04, over limits 0
+  separate solver (twin.go):  40.94 of 711.4 W  596.2 of 1099 W  379.4 of 549 W  30.38 of 36.77 W
